@@ -807,6 +807,19 @@
   .fx-module { padding: 12px 13px 11px; }
 }
 
+/* Row actions that reveal on hover have nothing to wait for on a touch
+   screen — they sat at opacity 0 with no way to summon them. A per-row "more"
+   control now reveals them on demand; keeping four icons permanently visible
+   would leave no room for the title in the rail. Hover and keyboard focus
+   behave exactly as before, and the pinned star stays visible as a marker. */
+.fx-row-more { display: none; }
+@media (hover: none) {
+  .fx-row-more { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; }
+  .fx-row-reveal { display: none !important; }
+  [data-more="true"] .fx-row-reveal { display: flex !important; opacity: 1 !important; }
+  [data-more="true"] .fx-row-reveal button { min-width: 32px; min-height: 32px; }
+}
+
 @media (pointer: coarse) {
   .fx-press:active { transform: scale(0.985); }
   /* Touch targets: grow the hit area, not the layout. */

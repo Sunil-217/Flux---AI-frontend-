@@ -110,6 +110,24 @@ export function Sidebar({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  // Touch: which row's actions are revealed (see .fx-row-more in fx.css).
+  const [moreId, setMoreId] = useState<string | null>(null);
+  const moreButton = (id: string, label: string) => (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        setMoreId((cur) => (cur === id ? null : id));
+      }}
+      aria-label={label}
+      aria-expanded={moreId === id}
+      className="fx-row-more rounded-lg text-[var(--ink-4)] hover:text-[var(--ink)]"
+    >
+      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" />
+      </svg>
+    </button>
+  );
   const [promptCfg, setPromptCfg] = useState<{
     title: string;
     placeholder?: string;
@@ -148,6 +166,7 @@ export function Sidebar({
     <div
       key={s.id}
       className={`group/ci flex items-center rounded-lg ${s.id === activeCodeSessionId ? 'bg-[var(--fill-strong)]' : 'hover:bg-[var(--fill)]'}`}
+      data-more={moreId === `code:${s.id}` ? 'true' : 'false'}
     >
       <button
         onClick={() => onSelectCodeSession(s.id)}
@@ -162,7 +181,8 @@ export function Sidebar({
           {s.folderName && <span className="block truncate text-[10px] text-[var(--ink-4)]">{s.folderName}</span>}
         </span>
       </button>
-      <div className="flex items-center pr-1 opacity-0 group-hover/ci:opacity-100 transition-opacity">
+      {moreButton(`code:${s.id}`, 'Code chat actions')}
+      <div className="fx-row-reveal flex items-center pr-1 opacity-0 group-hover/ci:opacity-100 transition-opacity">
         <button
           onClick={() =>
             setPromptCfg({
@@ -186,7 +206,7 @@ export function Sidebar({
             })
           }
           title="Delete"
-          className="p-1 rounded text-[var(--ink-4)] hover:text-red-400"
+          className="p-1 rounded text-[var(--ink-4)] hover:text-[var(--fx-danger)]"
         >
           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
         </button>
@@ -406,7 +426,7 @@ export function Sidebar({
                   const isCollapsed = collapsed.has(f.id) && !searching;
                   return (
                     <div key={f.id}>
-                      <div className="group/folder flex items-center rounded-lg hover:bg-[var(--fill)]">
+                      <div className="group/folder flex items-center rounded-lg hover:bg-[var(--fill)]" data-more={moreId === `folder:${f.id}` ? 'true' : 'false'}>
                         <button
                           onClick={() => toggleCollapse(f.id)}
                           className="flex items-center gap-1.5 flex-1 min-w-0 px-2 py-2.5 text-left text-[13px] font-medium text-[var(--ink-2)]"
@@ -423,7 +443,8 @@ export function Sidebar({
                           <span className="truncate">{f.name}</span>
                           <span className="text-[var(--ink-4)] text-xs">{items.length}</span>
                         </button>
-                        <div className="flex items-center pr-1 opacity-0 group-hover/folder:opacity-100 transition-opacity">
+                        {moreButton(`folder:${f.id}`, 'Project actions')}
+                        <div className="fx-row-reveal flex items-center pr-1 opacity-0 group-hover/folder:opacity-100 transition-opacity">
                           <button
                             onClick={() => onNewChatInFolder(f.id)}
                             title="New chat in this folder"
