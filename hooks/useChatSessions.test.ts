@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/services/api', () => ({
   getChats: vi.fn().mockResolvedValue([]),
   saveChats: vi.fn().mockResolvedValue(undefined),
+  deleteChat: vi.fn().mockResolvedValue(undefined),
 }));
 
 import { useChatSessions } from '@/hooks/useChatSessions';
@@ -179,5 +180,42 @@ describe('flushSave', () => {
     const { result } = await mount();
     vi.mocked(saveChats).mockRejectedValueOnce(new Error('network down'));
     await expect(result.current.flushSave()).rejects.toThrow('network down');
+  });
+});
+
+
+describe('temporary chats', () => {
+  it('reach the server as id-only stubs — never their messages', async () => {
+    const { saveChats } = await import('@/services/api');
+    const { result } = await mount();
+    let id = '';
+    act(() => {
+      id = result.current.createSession({ temporary: true });
+    });
+    act(() => {
+      result.current.addMessage(id, userMsg('u1', 'something private'));
+    });
+    await act(async () => {
+      await result.current.flushSave();
+    });
+    const saved = vi.mocked(saveChats).mock.calls.at(-1)![0];
+    const stub = saved.find((s) => s.id === id)!;
+    expect(stub.temporary).toBe(true);
+    expect(stub.messages).toEqual([]);
+    expect(JSON.stringify(saved)).not.toContain('something private');
+    // The live session in the browser still has its message.
+    expect(result.current.sessions.find((s) => s.id === id)!.messages).toHaveLength(1);
+  });
+
+  it('are dropped and purged on the next load, ordinary chats are kept', async () => {
+    const api = await import('@/services/api');
+    vi.mocked(api.getChats).mockResolvedValueOnce([
+      { id: 't1', title: 'Temporary chat', messages: [], temporary: true, createdAt: 1, updatedAt: 1 },
+      { id: 'k1', title: 'Kept', messages: [userMsg('u', 'hi')], createdAt: 1, updatedAt: 1 },
+    ]);
+    const { result } = await mount();
+    expect(result.current.sessions.some((s) => s.id === 't1')).toBe(false);
+    expect(result.current.sessions.some((s) => s.id === 'k1')).toBe(true);
+    expect(vi.mocked(api.deleteChat)).toHaveBeenCalledWith('t1');
   });
 });

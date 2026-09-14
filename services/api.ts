@@ -454,6 +454,7 @@ export const AGENT_TASKS_ENABLED = process.env.NEXT_PUBLIC_AGENT_TASKS !== 'fals
 export const STYLE_KEY = 'close_ai_style';
 export const CUSTOM_INSTRUCTIONS_KEY = 'close_ai_custom_instructions';
 export const WEB_SEARCH_KEY = 'close_ai_web_search'; // 'off' disables live web grounding
+export const REASONING_KEY = 'close_ai_reasoning'; // 'on' asks for a slower, deeper answer
 // Instructions for the folder the active chat belongs to (kept in sync by AppLayout).
 export const FOLDER_INSTRUCTIONS_KEY = 'close_ai_folder_instructions';
 // Active persona's system prompt (set in Settings → Personas).
@@ -506,6 +507,29 @@ function activeDocsFor(chatId: string): string[] | undefined {
   }
 }
 
+/** Whether the user has switched "Think longer" on in the composer. */
+export function thinkLonger(): boolean {
+  try {
+    return localStorage.getItem(REASONING_KEY) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+/** Rate an assistant reply. `null` clears the rating. */
+export async function sendFeedback(
+  chatId: string,
+  messageId: string,
+  rating: 1 | -1 | null,
+  comment?: string
+): Promise<void> {
+  if (rating === null) {
+    await client.delete(`/feedback/${encodeURIComponent(messageId)}`);
+    return;
+  }
+  await client.post('/feedback', { chat_id: chatId, message_id: messageId, rating, comment });
+}
+
 export async function streamQuestion(
   chatId: string,
   question: string,
@@ -532,6 +556,7 @@ export async function streamQuestion(
       image,
       ...responseStylePrefs(),
       ...(active_docs ? { active_docs } : {}),
+      ...(thinkLonger() ? { reasoning: true } : {}),
     }),
     signal,
   });

@@ -26,6 +26,7 @@ export interface Message {
   quizData?: { q: string; options: string[]; answer: number; explanation: string }[]; // interactive quiz (via /quiz)
   variants?: string[]; // alternate regenerated answers (assistant only)
   variantIndex?: number; // which variant is currently shown
+  feedback?: 1 | -1; // the user's rating of this reply (assistant only)
 }
 
 export interface ChatSession {
@@ -37,6 +38,7 @@ export interface ChatSession {
   pinned?: boolean; // starred to the top of the sidebar
   folderId?: string | null; // folder/project this chat belongs to
   archived?: boolean; // hidden from the main list
+  temporary?: boolean; // never saved with its messages, not remembered, gone on reload
   createdAt: number;
   updatedAt: number;
 }

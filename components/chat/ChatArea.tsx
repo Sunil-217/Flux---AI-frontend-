@@ -63,6 +63,7 @@ interface Props {
   onStop: () => void;
   onRegenerate: () => void;
   onRegenerateMedia: (kind: 'image' | 'video' | 'pdf' | 'excel' | 'word' | 'ppt', prompt: string) => void;
+  onFeedback?: (messageId: string, rating: 1 | -1 | null, comment?: string) => void;
   onVariant: (messageId: string, index: number) => void;
   onAddUrl: () => void;
   followups: string[];
@@ -95,6 +96,7 @@ export function ChatArea({
   onStop,
   onRegenerate,
   onRegenerateMedia,
+  onFeedback,
   onVariant,
   onAddUrl,
   followups,
@@ -335,7 +337,9 @@ export function ChatArea({
           </h1>
           {session && (
             <p className="fx-label truncate leading-none mt-1 !tracking-[0.16em]">
-              {uploadedFiles.length > 1
+              {session.temporary
+                ? 'Temporary · not saved · not remembered'
+                : uploadedFiles.length > 1
                 ? `${uploadedFiles.length} documents · web-connected`
                 : uploadedFile
                 ? `Document · ${uploadedFile}`
@@ -554,6 +558,15 @@ export function ChatArea({
         <div className="divider-glow absolute bottom-0 inset-x-0 h-px" />
       </header>
 
+      {session?.temporary && (
+        <div className="fx-label flex items-center justify-center gap-2 border-b border-[var(--line)] bg-[var(--panel)] px-4 py-2 text-center !tracking-[0.14em] !text-[var(--ink-3)]">
+          <svg className="h-3.5 w-3.5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" strokeDasharray="3 3" />
+          </svg>
+          Temporary chat — not saved to history, not added to memory, gone when you leave
+        </div>
+      )}
+
       {/* Messages */}
       <div ref={scrollRef} onScroll={handleScroll} className="flex-1 overflow-y-auto">
         {!hasMessages ? (
@@ -577,6 +590,7 @@ export function ChatArea({
                 onDelete={onDeleteMessage}
                 onVariant={onVariant}
                 onRegenerateMedia={onRegenerateMedia}
+                onFeedback={onFeedback}
                 streaming={
                   isLoading && i === session!.messages.length - 1 && msg.role === 'assistant'
                 }

@@ -18,6 +18,7 @@ interface Props {
   folders: Folder[];
   onClose: () => void;
   onNewChat: () => void;
+  onNewTemporaryChat?: () => void;
   onSelectSession: (id: string) => void;
   onDeleteSession: (id: string) => void;
   onRenameSession: (id: string, title: string) => void;
@@ -78,6 +79,7 @@ export function Sidebar({
   folders,
   onClose,
   onNewChat,
+  onNewTemporaryChat,
   onSelectSession,
   onDeleteSession,
   onRenameSession,
@@ -194,8 +196,9 @@ export function Sidebar({
 
   const active = filtered.filter((s) => !s.archived);
   const archivedList = filtered.filter((s) => s.archived).sort(byRecent);
-  const pinned = active.filter((s) => s.pinned).sort(byRecent);
-  const unpinned = active.filter((s) => !s.pinned);
+  const temporary = active.filter((s) => s.temporary).sort(byRecent);
+  const pinned = active.filter((s) => s.pinned && !s.temporary).sort(byRecent);
+  const unpinned = active.filter((s) => !s.pinned && !s.temporary);
   const dateGroups = groupByDate(unpinned.filter((s) => !s.folderId));
   const folderHasMatch = (id: string) => unpinned.some((s) => s.folderId === id);
 
@@ -236,6 +239,7 @@ export function Sidebar({
     });
 
   const hasResults =
+    temporary.length > 0 ||
     pinned.length > 0 ||
     dateGroups.length > 0 ||
     folders.some((f) => folderHasMatch(f.id)) ||
@@ -285,6 +289,19 @@ export function Sidebar({
           </svg>
           Library
         </button>
+        {!isCode && onNewTemporaryChat && (
+          <button
+            onClick={onNewTemporaryChat}
+            title="Not saved to history, not added to memory, gone when you leave"
+            className="fx-touch w-full flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] font-medium text-[var(--ink-3)] hover:text-[var(--ink)] hover:bg-[var(--fill)] transition-colors"
+          >
+            <svg className="w-4 h-4 text-[var(--ink-4)]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" strokeDasharray="3 3" />
+              <path strokeLinecap="round" d="M12 8v4l2.5 2.5" />
+            </svg>
+            Temporary chat
+          </button>
+        )}
         {!isCode && (
           <button
             onClick={newFolder}
@@ -343,6 +360,18 @@ export function Sidebar({
         ) : (
           <>
             {/* Pinned */}
+            {temporary.length > 0 && (
+              <div className="space-y-1">
+                <p className="flex items-center gap-1.5 px-2 pb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-4)]">
+                  <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" strokeDasharray="3 3" />
+                  </svg>
+                  Temporary
+                </p>
+                {temporary.map(renderItem)}
+              </div>
+            )}
+
             {pinned.length > 0 && (
               <div className="space-y-1">
                 <p className="flex items-center gap-1.5 px-2 pb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-4)]">

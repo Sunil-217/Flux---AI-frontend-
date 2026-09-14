@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { useT } from '@/lib/i18n';
 import { useFeatures } from '@/components/providers/FeatureProvider';
 import type { FeatureKey } from '@/lib/features';
+import { REASONING_KEY } from '@/services/api';
 
 interface Props {
   onSend: (content: string, image?: string) => void;
@@ -233,6 +234,25 @@ export function ChatInput({ onSend, disabled, placeholder, isStreaming, onStop, 
     el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
   }, [injectedN]);
 
+  // "Think longer": sent as `reasoning` with every message while on. Read once
+  // on mount — this component only renders after sign-in, never on the server.
+  const [think, setThink] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(REASONING_KEY) === 'on';
+    } catch {
+      return false;
+    }
+  });
+  const toggleThink = () => {
+    const next = !think;
+    setThink(next);
+    try {
+      localStorage.setItem(REASONING_KEY, next ? 'on' : 'off');
+    } catch {
+      /* private mode */
+    }
+  };
+
   const canSend = !disabled && (value.trim().length > 0 || !!image);
 
   const slashQuery = value.startsWith('/') && !value.includes(' ') ? value.slice(1).toLowerCase() : null;
@@ -449,6 +469,26 @@ export function ChatInput({ onSend, disabled, placeholder, isStreaming, onStop, 
             e.target.value = '';
           }}
         />
+
+        {/* Think longer — one slower, deeper answer. Stays on until turned off. */}
+        <button
+          type="button"
+          onClick={toggleThink}
+          disabled={disabled}
+          aria-pressed={think}
+          aria-label="Think longer"
+          title={think ? 'Think longer is on — slower, deeper answers' : 'Think longer — slower, deeper answers'}
+          className={`fx-press flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+            think
+              ? 'text-[var(--accent-fg)] bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] shadow-[0_0_0_1px_var(--fx-edge-soft)]'
+              : 'text-[var(--ink-3)] hover:text-[var(--ink)] hover:bg-[var(--fill)]'
+          }`}
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 3a6 6 0 00-4 10.47V16a1 1 0 001 1h6a1 1 0 001-1v-2.53A6 6 0 0012 3z" />
+            <path strokeLinecap="round" d="M10 20h4M9.5 18h5" />
+          </svg>
+        </button>
 
         {/* Attach: files / photos / folder (Claude-style menu). The whole control
             is hidden when an admin has disabled every upload/link feature. */}

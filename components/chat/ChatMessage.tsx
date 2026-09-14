@@ -503,10 +503,11 @@ interface Props {
   onDelete?: (messageId: string) => void;
   onVariant?: (messageId: string, index: number) => void;
   onRegenerateMedia?: (kind: 'image' | 'video' | 'pdf' | 'excel' | 'word' | 'ppt', prompt: string) => void;
+  onFeedback?: (messageId: string, rating: 1 | -1 | null, comment?: string) => void;
   streaming?: boolean;
 }
 
-function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMedia, streaming }: Props) {
+function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMedia, onFeedback, streaming }: Props) {
   const isUser = message.role === 'user';
   const { enabled } = useFeatures();
 
@@ -520,6 +521,7 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
   const synthRef = useRef(false); // true while the browser speechSynthesis fallback is active
   const ttsReqRef = useRef(0); // bumping this invalidates an in-flight ttsSpeak request
   const [translated, setTranslated] = useState<string | null>(null);
+  const [whyOpen, setWhyOpen] = useState(false); // thumbs-down reason picker
   const [tLang, setTLang] = useState('');
   const [translating, setTranslating] = useState(false);
   const [tMenu, setTMenu] = useState(false);
@@ -1107,10 +1109,51 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
             );
           })()}
 
+        {whyOpen && onFeedback && (
+          <div className="fx-glass mt-2 max-w-md p-3">
+            <p className="fx-label mb-2">What went wrong?</p>
+            <div className="flex flex-wrap gap-1.5">
+              {['Inaccurate', 'Too long', "Didn't follow instructions", 'Unsafe or inappropriate', 'Just not helpful'].map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => { onFeedback(message.id, -1, r); setWhyOpen(false); }}
+                  className="fx-press rounded-full border border-[var(--line)] bg-[var(--fill)] px-2.5 py-1 text-[11.5px] text-[var(--ink-2)] hover:bg-[var(--fill-hover)]"
+                >
+                  {r}
+                </button>
+              ))}
+              <button type="button" onClick={() => setWhyOpen(false)} className="fx-press px-2 py-1 text-[11.5px] text-[var(--ink-4)] hover:text-[var(--ink)]">
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="flex items-center gap-0.5 mt-1.5 -ml-1.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 transition-opacity duration-150">
           <IconButton onClick={handleCopy} title="Copy">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
           </IconButton>
+          {onFeedback && (
+            <>
+              <IconButton
+                onClick={() => onFeedback(message.id, message.feedback === 1 ? null : 1)}
+                title={message.feedback === 1 ? 'Remove rating' : 'Good response'}
+              >
+                <svg className={`w-3.5 h-3.5 ${message.feedback === 1 ? 'text-[var(--accent-fg)]' : ''}`} fill={message.feedback === 1 ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3" />
+                </svg>
+              </IconButton>
+              <IconButton
+                onClick={() => { if (message.feedback === -1) onFeedback(message.id, null); else setWhyOpen((o) => !o); }}
+                title={message.feedback === -1 ? 'Remove rating' : 'Bad response'}
+              >
+                <svg className={`w-3.5 h-3.5 ${message.feedback === -1 ? 'text-[var(--fx-danger)]' : ''}`} fill={message.feedback === -1 ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M10 15v4a3 3 0 003 3l4-9V2H5.72a2 2 0 00-2 1.7l-1.38 9a2 2 0 002 2.3H10zM17 2h2.67A2.31 2.31 0 0122 4v7a2.31 2.31 0 01-2.33 2H17" />
+                </svg>
+              </IconButton>
+            </>
+          )}
           {enabled('read_aloud') && (
             <IconButton onClick={speak} title={ttsLoading ? 'Cancel' : speaking ? 'Stop' : 'Read aloud'}>
               {ttsLoading ? (

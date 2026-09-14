@@ -55,6 +55,7 @@ import {
   uploadGithub,
   uploadVideo,
   extractMemory,
+  sendFeedback,
 } from '@/services/api';
 import {
   detectImageRequest,
@@ -176,6 +177,23 @@ export function AppLayout() {
     createSession();
     setIsSidebarOpen(false);
   };
+
+  // A chat that is never written to history or memory and vanishes on reload.
+  const handleNewTemporaryChat = () => {
+    createSession({ temporary: true });
+    setIsSidebarOpen(false);
+  };
+
+  // Message feedback: optimistic in the session, persisted server-side.
+  const handleFeedback = useCallback(
+    (messageId: string, rating: 1 | -1 | null, comment?: string) => {
+      const sid = activeSessionId;
+      if (!sid) return;
+      patchMessage(sid, messageId, { feedback: rating ?? undefined });
+      sendFeedback(sid, messageId, rating, comment).catch(() => {});
+    },
+    [activeSessionId, patchMessage]
+  );
 
   const handleSelectSession = (id: string) => {
     setActiveSessionId(id);
@@ -917,7 +935,8 @@ export function AppLayout() {
     if (!userBefore) return;
     // Fire-and-forget: distill durable user facts from this exchange into
     // long-term memory. Skipped for slash commands — they aren't conversational.
-    if (!userBefore.content.trim().startsWith('/')) {
+    // …and never from a temporary chat: that is the promise it makes.
+    if (!userBefore.content.trim().startsWith('/') && !activeSession.temporary) {
       extractMemory(userBefore.content, last.content);
     }
     let cancelled = false;
@@ -954,6 +973,7 @@ export function AppLayout() {
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
         onNewChat={handleNewChat}
+        onNewTemporaryChat={handleNewTemporaryChat}
         onSelectSession={handleSelectSession}
         onDeleteSession={handleDeleteSession}
         onRenameSession={handleRenameSession}
@@ -1018,6 +1038,7 @@ export function AppLayout() {
         <ChatArea
           session={activeSession}
           isLoading={isLoading}
+          onFeedback={handleFeedback}
           scan={scan}
           status={status}
           isUploading={isUploading}

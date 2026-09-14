@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { getChats, saveChats } from '@/services/api';
+import { deleteChat, getChats, saveChats } from '@/services/api';
 import type { ChatSession, Folder, Message } from '@/types';
 
 // Per-tab key: remembers which chat you're in so a REFRESH restores it, while a
@@ -69,7 +69,13 @@ export function useChatSessions() {
     getChats()
       .then((raw) => {
         if (cancelled) return;
-        const data = healStale(raw ?? []);
+        const healed = healStale(raw ?? []);
+        // Temporary chats do not survive a reload: their stubs are dropped here
+        // and whatever the server indexed for them is purged, best-effort.
+        for (const stub of healed.filter((s) => s.temporary)) {
+          deleteChat(stub.id).catch(() => {});
+        }
+        const data = healed.filter((s) => !s.temporary);
         const past = (data ?? []).filter((s) => (s.messages?.length ?? 0) > 0);
         const restored = savedId ? past.find((s) => s.id === savedId) : undefined;
         if (restored) {
@@ -101,6 +107,18 @@ export function useChatSessions() {
     }
   }, [activeSessionId, loaded]);
 
+  // What the server is allowed to keep. A temporary chat goes up as an id-only
+  // stub: the server decides ownership of every per-chat action by finding the
+  // id in this blob, so the id must exist there — but its messages, title and
+  // documents never leave the browser, and the stub is dropped and purged on
+  // the next load (see the loader above).
+  const forServer = (list: ChatSession[]): ChatSession[] =>
+    list.map((s) =>
+      s.temporary
+        ? { id: s.id, title: 'Temporary chat', messages: [], temporary: true, createdAt: s.createdAt, updatedAt: s.updatedAt }
+        : s
+    );
+
   // Persist to the server whenever sessions change (debounced — handles streaming).
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Latest sessions, readable from flushSave without making it change identity
@@ -114,7 +132,7 @@ export function useChatSessions() {
     if (!loaded) return;
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
-      saveChats(sessions).catch(() => {
+      saveChats(forServer(sessions)).catch(() => {
         /* best-effort — flushSave covers the cases that must not be */
       });
     }, 600);
@@ -142,18 +160,19 @@ export function useChatSessions() {
       clearTimeout(saveTimer.current);
       saveTimer.current = null;
     }
-    await saveChats(sessionsRef.current);
+    await saveChats(forServer(sessionsRef.current));
   }, [loaded]);
 
   const activeSession = sessions.find((s) => s.id === activeSessionId) ?? null;
 
-  const createSession = useCallback((): string => {
+  const createSession = useCallback((opts?: { temporary?: boolean }): string => {
     const session: ChatSession = {
       id: uuidv4(),
-      title: 'New Chat',
+      title: opts?.temporary ? 'Temporary chat' : 'New Chat',
       messages: [],
       createdAt: Date.now(),
       updatedAt: Date.now(),
+      ...(opts?.temporary ? { temporary: true } : {}),
     };
     setSessions((prev) => [session, ...prev]);
     setActiveSessionId(session.id);
