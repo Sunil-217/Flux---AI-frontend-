@@ -65,8 +65,8 @@ export function AppRoot() {
             boxShadow: '0 12px 40px rgba(0,0,0,0.28)',
             backdropFilter: 'blur(12px)',
           },
-          success: { iconTheme: { primary: '#7c6cff', secondary: 'var(--elevated)' } },
-          error: { iconTheme: { primary: '#f87171', secondary: 'var(--elevated)' } },
+          success: { iconTheme: { primary: 'var(--fx-ok)', secondary: 'var(--elevated)' } },
+          error: { iconTheme: { primary: 'var(--fx-danger)', secondary: 'var(--elevated)' } },
         }}
       />
 

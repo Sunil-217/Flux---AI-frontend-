@@ -149,7 +149,7 @@ function CreateAppModal({
         ) : (
           <>
             <div className="relative flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-emerald-500/12 text-emerald-400 flex items-center justify-center flex-shrink-0">
+              <div className="w-11 h-11 rounded-2xl bg-[color-mix(in_srgb,var(--fx-ok)_12%,transparent)] text-[var(--fx-ok)] flex items-center justify-center flex-shrink-0">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
               </div>
               <div>
@@ -157,8 +157,8 @@ function CreateAppModal({
                 <p className="text-xs text-[var(--ink-3)] mt-0.5">Save your secret key — shown only once.</p>
               </div>
             </div>
-            <div className="relative rounded-xl border border-amber-500/30 bg-amber-500/8 p-3.5 space-y-2">
-              <p className="text-[10px] font-semibold text-amber-500 uppercase tracking-wider">Secret key · server-side use</p>
+            <div className="relative rounded-xl border border-[color-mix(in_srgb,var(--fx-warn)_30%,transparent)] bg-[color-mix(in_srgb,var(--fx-warn)_8%,transparent)] p-3.5 space-y-2">
+              <p className="text-[10px] font-semibold text-[var(--fx-warn)] uppercase tracking-wider">Secret key · server-side use</p>
               <div className="flex items-center gap-2">
                 <code className="flex-1 break-all text-[11px] font-mono text-[var(--ink)] bg-[var(--base)] rounded-lg px-2.5 py-2 border border-[var(--line)] select-all">
                   {freshKey.key}
@@ -249,7 +249,7 @@ function KnowledgeTab({ kb, onChange }: { kb: KbInfo; onChange: () => void }) {
         </div>
         <div className="h-2 rounded-full bg-[var(--fill-strong)] overflow-hidden">
           <div
-            className={`h-full rounded-full transition-all duration-500 ${atLimit && !unlimited ? 'bg-gradient-to-r from-amber-500 to-amber-400' : 'bg-gradient-to-r from-[var(--grad-from)] to-[var(--grad-to)]'}`}
+            className={`h-full rounded-full transition-all duration-500 ${atLimit && !unlimited ? 'bg-gradient-to-r from-[var(--fx-warn)] to-[var(--fx-warn)]' : 'bg-gradient-to-r from-[var(--grad-from)] to-[var(--grad-to)]'}`}
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -319,7 +319,7 @@ function KnowledgeTab({ kb, onChange }: { kb: KbInfo; onChange: () => void }) {
               <button
                 onClick={() => remove(doc)}
                 disabled={deletingId === doc.id}
-                className="flex-shrink-0 text-xs text-[var(--ink-4)] hover:text-red-400 px-2.5 py-1.5 rounded-lg hover:bg-red-500/10 transition-colors disabled:opacity-40 md:opacity-0 md:group-hover:opacity-100"
+                className="flex-shrink-0 text-xs text-[var(--ink-4)] hover:text-[var(--fx-danger)] px-2.5 py-1.5 rounded-lg hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)] transition-colors disabled:opacity-40 md:opacity-0 md:group-hover:opacity-100"
               >
                 {deletingId === doc.id ? '…' : 'Delete'}
               </button>
@@ -344,9 +344,9 @@ function CodeWindow({ code, filename }: { code: string; filename: string }) {
     <div className="rounded-xl border border-[var(--line)] bg-[var(--base)] overflow-hidden">
       <div className="flex items-center justify-between px-3.5 py-2 border-b border-[var(--line)] bg-[var(--fill)]">
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-red-400/70" />
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-400/70" />
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/70" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[color-mix(in_srgb,var(--fx-danger)_70%,transparent)]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[color-mix(in_srgb,var(--fx-warn)_70%,transparent)]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[color-mix(in_srgb,var(--fx-ok)_70%,transparent)]" />
           <span className="ml-2 text-[11px] font-mono text-[var(--ink-4)]">{filename}</span>
         </div>
         <button
@@ -631,9 +631,9 @@ function PlansTab({ kb, plans }: { kb: KbInfo; plans: PlanTier[] }) {
 // ── Appearance sub-tab (widget customization + live preview) ───────────────────
 function CssStatusBadge({ status, hasCss }: { status: string; hasCss: boolean }) {
   const map: Record<string, { label: string; cls: string }> = {
-    approved: { label: 'Live', cls: 'text-emerald-400 bg-emerald-400/10' },
-    pending: { label: 'Pending review', cls: 'text-amber-400 bg-amber-400/10' },
-    rejected: { label: 'Rejected', cls: 'text-red-400 bg-red-400/10' },
+    approved: { label: 'Live', cls: 'text-[var(--fx-ok)] bg-[color-mix(in_srgb,var(--fx-ok)_10%,transparent)]' },
+    pending: { label: 'Pending review', cls: 'text-[var(--fx-warn)] bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)]' },
+    rejected: { label: 'Rejected', cls: 'text-[var(--fx-danger)] bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)]' },
   };
   const s = map[status];
   if (!s || (status === 'approved' && !hasCss)) return null;
@@ -805,7 +805,7 @@ function AppearanceTab({ kb }: { kb: KbInfo }) {
             {draft.logoUrl.startsWith('data:') ? (
               <div className="flex-1 flex items-center gap-2 text-xs text-[var(--ink-3)]">
                 Uploaded image
-                <button onClick={() => set({ logoUrl: '' })} className="text-[var(--ink-4)] hover:text-red-400 transition-colors">Remove</button>
+                <button onClick={() => set({ logoUrl: '' })} className="text-[var(--ink-4)] hover:text-[var(--fx-danger)] transition-colors">Remove</button>
               </div>
             ) : (
               <input
@@ -888,7 +888,7 @@ function AppearanceTab({ kb }: { kb: KbInfo }) {
                 />
                 <button
                   onClick={() => set({ suggestions: draft.suggestions.filter((_, j) => j !== i) })}
-                  className="text-[var(--ink-4)] hover:text-red-400 transition-colors flex-shrink-0"
+                  className="text-[var(--ink-4)] hover:text-[var(--fx-danger)] transition-colors flex-shrink-0"
                   title="Remove"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -952,12 +952,12 @@ function AppearanceTab({ kb }: { kb: KbInfo }) {
           </p>
 
           {cssStatus === 'pending' && (
-            <div className="text-[11px] text-amber-300/90 bg-amber-400/10 border border-amber-400/20 rounded-lg px-3 py-2">
+            <div className="text-[11px] text-[color-mix(in_srgb,var(--fx-warn)_90%,transparent)] bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)] border border-[color-mix(in_srgb,var(--fx-warn)_20%,transparent)] rounded-lg px-3 py-2">
               Submitted for review — your live widget keeps its last approved styles until an admin approves this.
             </div>
           )}
           {cssStatus === 'rejected' && (
-            <div className="text-[11px] text-red-300/90 bg-red-400/10 border border-red-400/20 rounded-lg px-3 py-2">
+            <div className="text-[11px] text-[color-mix(in_srgb,var(--fx-danger)_90%,transparent)] bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)] border border-[color-mix(in_srgb,var(--fx-danger)_20%,transparent)] rounded-lg px-3 py-2">
               <strong>Rejected by admin.</strong> {cssNote ? `Reason: ${cssNote}` : 'Please revise and resubmit.'} Your live widget is unchanged.
             </div>
           )}
@@ -974,7 +974,7 @@ function AppearanceTab({ kb }: { kb: KbInfo }) {
           )}
 
           {cssLooksLikeCode && (
-            <div className="text-[11px] text-amber-300/90 bg-amber-400/10 border border-amber-400/20 rounded-lg px-3 py-2">
+            <div className="text-[11px] text-[color-mix(in_srgb,var(--fx-warn)_90%,transparent)] bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)] border border-[color-mix(in_srgb,var(--fx-warn)_20%,transparent)] rounded-lg px-3 py-2">
               ⚠ This looks like JavaScript/HTML, not CSS. This box styles the widget with <strong>CSS only</strong> — e.g.{' '}
               <code className="font-mono">{'.cai-title { color: #fff; }'}</code>. Other code won&apos;t apply and will be rejected in review.
             </div>
@@ -1130,8 +1130,8 @@ function InsightsTab({ kb }: { kb: KbInfo }) {
               <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4">
                 <p className="text-sm font-medium text-[var(--ink)] mb-3">Answer quality</p>
                 <div className="flex items-center gap-4 text-sm">
-                  <span className="text-emerald-400">👍 {analytics.helpful} helpful</span>
-                  <span className="text-red-400">👎 {analytics.unhelpful} not</span>
+                  <span className="text-[var(--fx-ok)]">👍 {analytics.helpful} helpful</span>
+                  <span className="text-[var(--fx-danger)]">👎 {analytics.unhelpful} not</span>
                 </div>
                 <p className="text-xs text-[var(--ink-4)] mt-2">{analytics.unanswered} answer{analytics.unanswered === 1 ? '' : 's'} had no matching content.</p>
               </div>
@@ -1145,7 +1145,7 @@ function InsightsTab({ kb }: { kb: KbInfo }) {
                     {analytics.content_gaps.map((q, i) => (
                       <div key={i} className="flex items-center justify-between gap-3 text-sm">
                         <span className="text-[var(--ink-2)] truncate">{q.question}</span>
-                        <span className="text-amber-400 tabular-nums flex-shrink-0">{q.count}×</span>
+                        <span className="text-[var(--fx-warn)] tabular-nums flex-shrink-0">{q.count}×</span>
                       </div>
                     ))}
                   </div>
@@ -1426,7 +1426,7 @@ export function DeveloperConsole({ onClose }: { onClose: () => void }) {
                 </div>
                 <button
                   onClick={() => handleRevoke(apps.find((a) => a.id === kb.key_id)!)}
-                  className="flex-shrink-0 text-xs text-[var(--ink-4)] hover:text-red-400 px-2.5 py-1.5 rounded-lg hover:bg-red-500/10 transition-colors"
+                  className="flex-shrink-0 text-xs text-[var(--ink-4)] hover:text-[var(--fx-danger)] px-2.5 py-1.5 rounded-lg hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)] transition-colors"
                 >
                   Delete app
                 </button>

@@ -642,7 +642,7 @@ export function AuthScreen() {
                 </form>
               )}
 
-              <p className="mt-7 pt-5 border-t border-[var(--line)] text-center text-[11px] text-[var(--ink-4)]">
+              <p className="mt-7 pt-5 border-t border-[var(--line)] text-center text-[11px] text-[var(--ink-4)] lg:hidden">
                 Powered by <span className="text-[var(--accent-fg)] font-medium">Fluxera</span>
               </p>
             </div>

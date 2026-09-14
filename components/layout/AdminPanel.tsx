@@ -195,7 +195,7 @@ function KpiCard({
 }
 
 function MiniStat({ label, value, tone }: { label: string; value: number; tone?: 'amber' | 'red' }) {
-  const color = tone === 'red' ? 'text-red-400' : tone === 'amber' ? 'text-amber-400' : 'text-[var(--ink)]';
+  const color = tone === 'red' ? 'text-[var(--fx-danger)]' : tone === 'amber' ? 'text-[var(--fx-warn)]' : 'text-[var(--ink)]';
   return (
     <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)] px-3 py-2.5">
       <p className={`text-lg font-semibold tabular-nums ${color}`}>{fmt(value)}</p>
@@ -254,7 +254,7 @@ function SystemHealth({ system }: { system: AdminStats['system'] }) {
       <div className="space-y-2 text-xs">
         <div className="flex items-center justify-between">
           <span className="text-[var(--ink-3)]">Database</span>
-          <span className={`font-medium ${isPg ? 'text-emerald-400' : 'text-amber-400'}`}>
+          <span className={`font-medium ${isPg ? 'text-[var(--fx-ok)]' : 'text-[var(--fx-warn)]'}`}>
             {system.database}
             {!isPg && <span className="text-[var(--ink-4)] font-normal"> · not persistent</span>}
           </span>
@@ -268,7 +268,7 @@ function SystemHealth({ system }: { system: AdminStats['system'] }) {
       <div className="grid grid-cols-2 gap-2">
         {providers.map(([name, on]) => (
           <div key={name} className="flex items-center gap-2 text-xs">
-            <span className={`w-2 h-2 rounded-full flex-shrink-0 ${on ? 'bg-emerald-400' : 'bg-[var(--ink-4)]'}`} />
+            <span className={`w-2 h-2 rounded-full flex-shrink-0 ${on ? 'bg-[var(--fx-ok)]' : 'bg-[var(--ink-4)]'}`} />
             <span className={on ? 'text-[var(--ink-2)]' : 'text-[var(--ink-4)]'}>{name}</span>
           </div>
         ))}
@@ -402,7 +402,7 @@ function DashboardTab() {
                   <p className="text-[11px] text-[var(--ink-4)] truncate">{s.email}</p>
                 </div>
                 {!s.is_verified && (
-                  <span className="flex-shrink-0 text-[10px] font-medium text-amber-400 bg-amber-400/10 rounded-full px-2 py-0.5">
+                  <span className="flex-shrink-0 text-[10px] font-medium text-[var(--fx-warn)] bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)] rounded-full px-2 py-0.5">
                     Unverified
                   </span>
                 )}
@@ -424,10 +424,10 @@ function Badge({ children, tone }: { children: React.ReactNode; tone: 'admin' | 
     tone === 'admin'
       ? 'text-[var(--accent-fg)] bg-[var(--accent)]/10'
       : tone === 'banned'
-        ? 'text-red-400 bg-red-400/10'
+        ? 'text-[var(--fx-danger)] bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)]'
         : tone === 'api'
-          ? 'text-orange-400 bg-orange-400/10'
-          : 'text-amber-400 bg-amber-400/10';
+          ? 'text-[var(--fx-warn)] bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)]'
+          : 'text-[var(--fx-warn)] bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)]';
   return (
     <span className={`flex-shrink-0 text-[10px] font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 ${cls}`}>
       {children}
@@ -592,7 +592,7 @@ function UserRow({
             disabled={busy || locked}
             title={locked ? 'Protected admin — cannot be banned' : undefined}
             onClick={() => onPatch({ is_banned: true })}
-            className={`${actionBtn} border-amber-400/40 text-amber-400 hover:bg-amber-400/10`}
+            className={`${actionBtn} border-[color-mix(in_srgb,var(--fx-warn)_40%,transparent)] text-[var(--fx-warn)] hover:bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)]`}
           >
             Ban
           </button>
@@ -610,7 +610,7 @@ function UserRow({
             disabled={busy}
             title="Disable this user's API keys and prevent new ones"
             onClick={() => onPatch({ api_blocked: true })}
-            className={`${actionBtn} border-orange-400/40 text-orange-400 hover:bg-orange-400/10`}
+            className={`${actionBtn} border-[color-mix(in_srgb,var(--fx-warn)_40%,transparent)] text-[var(--fx-warn)] hover:bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)]`}
           >
             Block API
           </button>
@@ -619,7 +619,7 @@ function UserRow({
           disabled={busy || locked}
           title={locked ? 'Protected admin — cannot be deleted' : undefined}
           onClick={onDelete}
-          className={`${actionBtn} border-red-400/40 text-red-400 hover:bg-red-400/10`}
+          className={`${actionBtn} border-[color-mix(in_srgb,var(--fx-danger)_40%,transparent)] text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)]`}
         >
           Delete
         </button>
@@ -658,7 +658,7 @@ function UserRow({
                     <button
                       disabled={keyBusy === k.id}
                       onClick={() => revokeKey(k.id)}
-                      className={`${actionBtn} border-amber-400/40 text-amber-400 hover:bg-amber-400/10`}
+                      className={`${actionBtn} border-[color-mix(in_srgb,var(--fx-warn)_40%,transparent)] text-[var(--fx-warn)] hover:bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)]`}
                     >
                       Revoke
                     </button>
@@ -666,7 +666,7 @@ function UserRow({
                   <button
                     disabled={keyBusy === k.id}
                     onClick={() => deleteKey(k.id)}
-                    className={`${actionBtn} border-red-400/40 text-red-400 hover:bg-red-400/10`}
+                    className={`${actionBtn} border-[color-mix(in_srgb,var(--fx-danger)_40%,transparent)] text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)]`}
                   >
                     Delete
                   </button>
@@ -1018,10 +1018,10 @@ function fmtBytes(n: number): string {
 
 const PLAN_PILL: Record<string, string> = {
   free: 'text-[var(--ink-3)] bg-[var(--fill-strong)]',
-  go: 'text-sky-400 bg-sky-400/10',
-  pro: 'text-violet-400 bg-violet-400/10',
-  max: 'text-amber-400 bg-amber-400/10',
-  enterprise: 'text-emerald-400 bg-emerald-400/10',
+  go: 'text-[var(--fx-info)] bg-[color-mix(in_srgb,var(--fx-info)_10%,transparent)]',
+  pro: 'text-[var(--fx-info)] bg-[color-mix(in_srgb,var(--fx-info)_10%,transparent)]',
+  max: 'text-[var(--fx-warn)] bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)]',
+  enterprise: 'text-[var(--fx-ok)] bg-[color-mix(in_srgb,var(--fx-ok)_10%,transparent)]',
 };
 const planPill = (plan: string) => PLAN_PILL[plan] ?? PLAN_PILL.free;
 
@@ -1198,7 +1198,7 @@ function AppCard({
         </button>
         <div className="hidden sm:flex items-center gap-5 flex-shrink-0 text-right">
           <div>
-            <p className={`text-sm font-semibold tabular-nums ${app.near_limit ? 'text-amber-400' : 'text-[var(--ink)]'}`}>
+            <p className={`text-sm font-semibold tabular-nums ${app.near_limit ? 'text-[var(--fx-warn)]' : 'text-[var(--ink)]'}`}>
               {app.doc_count}/{limitLabel}
             </p>
             <p className="text-[10px] text-[var(--ink-4)]">docs</p>
@@ -1250,8 +1250,8 @@ function AppCard({
               onClick={toggleOwnerBlock}
               className={`${actionBtn} ${
                 app.owner_api_blocked
-                  ? 'border-emerald-400/40 text-emerald-400 hover:bg-emerald-400/10'
-                  : 'border-orange-400/40 text-orange-400 hover:bg-orange-400/10'
+                  ? 'border-[color-mix(in_srgb,var(--fx-ok)_40%,transparent)] text-[var(--fx-ok)] hover:bg-[color-mix(in_srgb,var(--fx-ok)_10%,transparent)]'
+                  : 'border-[color-mix(in_srgb,var(--fx-warn)_40%,transparent)] text-[var(--fx-warn)] hover:bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)]'
               }`}
             >
               {app.owner_api_blocked ? 'Unblock owner' : 'Block owner API'}
@@ -1260,7 +1260,7 @@ function AppCard({
               <button
                 disabled={busy}
                 onClick={() => setConfirm({ kind: 'revoke' })}
-                className={`${actionBtn} border-amber-400/40 text-amber-400 hover:bg-amber-400/10`}
+                className={`${actionBtn} border-[color-mix(in_srgb,var(--fx-warn)_40%,transparent)] text-[var(--fx-warn)] hover:bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)]`}
               >
                 Revoke
               </button>
@@ -1268,7 +1268,7 @@ function AppCard({
             <button
               disabled={busy}
               onClick={() => setConfirm({ kind: 'delete' })}
-              className={`${actionBtn} border-red-400/40 text-red-400 hover:bg-red-400/10`}
+              className={`${actionBtn} border-[color-mix(in_srgb,var(--fx-danger)_40%,transparent)] text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)]`}
             >
               Delete app
             </button>
@@ -1304,7 +1304,7 @@ function AppCard({
                         <button
                           disabled={busy}
                           onClick={() => setConfirm({ kind: 'doc', docId: d.id, filename: d.filename })}
-                          className="text-[var(--ink-4)] hover:text-red-400 transition-colors flex-shrink-0 disabled:opacity-40"
+                          className="text-[var(--ink-4)] hover:text-[var(--fx-danger)] transition-colors flex-shrink-0 disabled:opacity-40"
                           title="Delete document"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -1589,7 +1589,7 @@ const planFieldLabel = 'text-[10px] font-medium uppercase tracking-wide text-[va
 
 function CheckIcon() {
   return (
-    <svg className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+    <svg className="w-3.5 h-3.5 text-[var(--fx-ok)] flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
     </svg>
   );
@@ -1678,7 +1678,7 @@ function PlanEditorCard({
         <button
           onClick={() => setHighlighted((h) => !h)}
           title="Mark as most popular"
-          className={`p-1.5 rounded-md transition-colors ${highlighted ? 'text-amber-400' : 'text-[var(--ink-4)] hover:text-[var(--ink-2)]'}`}
+          className={`p-1.5 rounded-md transition-colors ${highlighted ? 'text-[var(--fx-warn)]' : 'text-[var(--ink-4)] hover:text-[var(--ink-2)]'}`}
         >
           <svg className="w-4 h-4" fill={highlighted ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.5l2.3 4.66 5.14.75-3.72 3.62.88 5.12L11.48 15.9 6.9 17.65l.88-5.12L4.05 8.9l5.14-.75 2.29-4.66z" />
@@ -1738,7 +1738,7 @@ function PlanEditorCard({
               />
               <button
                 onClick={() => setFeatures((fs) => fs.filter((_, j) => j !== i))}
-                className="text-[var(--ink-4)] hover:text-red-400 transition-colors flex-shrink-0"
+                className="text-[var(--ink-4)] hover:text-[var(--fx-danger)] transition-colors flex-shrink-0"
                 title="Remove service"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -1764,7 +1764,7 @@ function PlanEditorCard({
           disabled={busy || plan.key === 'free'}
           onClick={() => onDelete(plan)}
           title={plan.key === 'free' ? 'The Free plan is the default tier and cannot be deleted' : 'Delete plan'}
-          className="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-red-400/40 text-red-400 hover:bg-red-400/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+          className="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[color-mix(in_srgb,var(--fx-danger)_40%,transparent)] text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
         >
           Delete
         </button>
@@ -2018,7 +2018,7 @@ function CodeReviewsTab() {
         <p className="text-xs text-[var(--ink-4)]">Loading…</p>
       ) : reviews.length === 0 ? (
         <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] py-12 text-center">
-          <svg className="w-8 h-8 mx-auto text-emerald-400/70 mb-2" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          <svg className="w-8 h-8 mx-auto text-[color-mix(in_srgb,var(--fx-ok)_70%,transparent)] mb-2" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           <p className="text-sm text-[var(--ink-3)]">All clear — no pending code reviews.</p>
         </div>
       ) : (
@@ -2048,7 +2048,7 @@ function CodeReviewsTab() {
                     className="w-full bg-[var(--base)] border border-[var(--line)] rounded-lg px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)]"
                   />
                   <div className="flex items-center gap-2">
-                    <button disabled={busyId === r.key_id} onClick={() => reject(r)} className="text-xs font-medium px-3 py-1.5 rounded-lg border border-red-400/40 text-red-400 hover:bg-red-400/10 transition-colors disabled:opacity-40">
+                    <button disabled={busyId === r.key_id} onClick={() => reject(r)} className="text-xs font-medium px-3 py-1.5 rounded-lg border border-[color-mix(in_srgb,var(--fx-danger)_40%,transparent)] text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)] transition-colors disabled:opacity-40">
                       Confirm reject
                     </button>
                     <button onClick={() => { setRejectingId(null); setNote(''); }} className="text-xs text-[var(--ink-4)] hover:text-[var(--ink)]">Cancel</button>
@@ -2059,14 +2059,14 @@ function CodeReviewsTab() {
                   <button
                     disabled={busyId === r.key_id}
                     onClick={() => approve(r)}
-                    className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-500/90 text-white hover:bg-emerald-500 transition-colors disabled:opacity-40"
+                    className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[color-mix(in_srgb,var(--fx-ok)_90%,transparent)] text-white hover:bg-[var(--fx-ok-strong)] transition-colors disabled:opacity-40"
                   >
                     Approve &amp; publish
                   </button>
                   <button
                     disabled={busyId === r.key_id}
                     onClick={() => { setRejectingId(r.key_id); setNote(''); }}
-                    className="text-xs font-medium px-3 py-1.5 rounded-lg border border-red-400/40 text-red-400 hover:bg-red-400/10 transition-colors disabled:opacity-40"
+                    className="text-xs font-medium px-3 py-1.5 rounded-lg border border-[color-mix(in_srgb,var(--fx-danger)_40%,transparent)] text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)] transition-colors disabled:opacity-40"
                   >
                     Reject
                   </button>
@@ -2243,11 +2243,11 @@ function AuditTab() {
 // ── Broadcast ───────────────────────────────────────────────────────────────
 const BROADCAST_LEVELS: { value: BroadcastLevel; label: string; dot: string }[] = [
   { value: 'info', label: 'Info', dot: 'bg-[var(--accent)]' },
-  { value: 'warning', label: 'Warning', dot: 'bg-amber-400' },
-  { value: 'success', label: 'Success', dot: 'bg-emerald-400' },
+  { value: 'warning', label: 'Warning', dot: 'bg-[var(--fx-warn)]' },
+  { value: 'success', label: 'Success', dot: 'bg-[var(--fx-ok)]' },
 ];
 const levelDot = (lvl: string) =>
-  lvl === 'warning' ? 'bg-amber-400' : lvl === 'success' ? 'bg-emerald-400' : 'bg-[var(--accent)]';
+  lvl === 'warning' ? 'bg-[var(--fx-warn)]' : lvl === 'success' ? 'bg-[var(--fx-ok)]' : 'bg-[var(--accent)]';
 
 function BroadcastTab() {
   const [list, setList] = useState<AdminBroadcast[]>([]);
@@ -2417,7 +2417,7 @@ function BroadcastTab() {
                 <div className="flex items-center gap-2 flex-wrap">
                   <p className="text-sm text-[var(--ink)] break-words">{b.message}</p>
                   {b.active && (
-                    <span className="flex-shrink-0 text-[10px] font-semibold uppercase tracking-wide text-emerald-400 bg-emerald-400/10 rounded-full px-2 py-0.5">
+                    <span className="flex-shrink-0 text-[10px] font-semibold uppercase tracking-wide text-[var(--fx-ok)] bg-[color-mix(in_srgb,var(--fx-ok)_10%,transparent)] rounded-full px-2 py-0.5">
                       Live
                     </span>
                   )}
@@ -2437,7 +2437,7 @@ function BroadcastTab() {
                 <button
                   disabled={busyId === b.id}
                   onClick={() => setConfirmDel(b)}
-                  className="text-xs font-medium px-2.5 py-1 rounded-lg border border-red-400/40 text-red-400 hover:bg-red-400/10 transition-colors disabled:opacity-40"
+                  className="text-xs font-medium px-2.5 py-1 rounded-lg border border-[color-mix(in_srgb,var(--fx-danger)_40%,transparent)] text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)] transition-colors disabled:opacity-40"
                 >
                   Delete
                 </button>
@@ -2521,9 +2521,9 @@ function InvitesTab() {
   };
 
   const statusBadge = (inv: AdminInvite) => {
-    if (inv.accepted) return <span className="text-[10px] font-semibold uppercase tracking-wide text-emerald-400 bg-emerald-400/10 rounded-full px-2 py-0.5">Accepted</span>;
+    if (inv.accepted) return <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--fx-ok)] bg-[color-mix(in_srgb,var(--fx-ok)_10%,transparent)] rounded-full px-2 py-0.5">Accepted</span>;
     if (inv.expired) return <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--ink-4)] bg-[var(--fill-strong)] rounded-full px-2 py-0.5">Expired</span>;
-    return <span className="text-[10px] font-semibold uppercase tracking-wide text-amber-400 bg-amber-400/10 rounded-full px-2 py-0.5">Pending</span>;
+    return <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--fx-warn)] bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)] rounded-full px-2 py-0.5">Pending</span>;
   };
 
   return (
@@ -2582,7 +2582,7 @@ function InvitesTab() {
                 <button
                   disabled={busyId === inv.id}
                   onClick={() => setConfirmDel(inv)}
-                  className="text-xs font-medium px-2.5 py-1 rounded-lg border border-red-400/40 text-red-400 hover:bg-red-400/10 transition-colors disabled:opacity-40"
+                  className="text-xs font-medium px-2.5 py-1 rounded-lg border border-[color-mix(in_srgb,var(--fx-danger)_40%,transparent)] text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)] transition-colors disabled:opacity-40"
                 >
                   {inv.accepted ? 'Remove' : 'Revoke'}
                 </button>
@@ -2705,8 +2705,8 @@ function WebhooksTab() {
 
   const statusTone = (s: string | null) => {
     if (!s) return 'text-[var(--ink-4)]';
-    if (/^2\d\d$/.test(s)) return 'text-emerald-400';
-    return 'text-red-400';
+    if (/^2\d\d$/.test(s)) return 'text-[var(--fx-ok)]';
+    return 'text-[var(--fx-danger)]';
   };
 
   return (
@@ -2816,7 +2816,7 @@ function WebhooksTab() {
                   <button
                     disabled={busyId === h.id}
                     onClick={() => setConfirmDel(h)}
-                    className="text-xs font-medium px-2.5 py-1 rounded-lg border border-red-400/40 text-red-400 hover:bg-red-400/10 transition-colors disabled:opacity-40"
+                    className="text-xs font-medium px-2.5 py-1 rounded-lg border border-[color-mix(in_srgb,var(--fx-danger)_40%,transparent)] text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)] transition-colors disabled:opacity-40"
                   >
                     Delete
                   </button>
@@ -2878,7 +2878,7 @@ function WebhooksTab() {
               <button
                 disabled={busyId === editingId}
                 onClick={saveEvents}
-                className="text-xs font-medium px-3 py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors disabled:opacity-40"
+                className="text-xs font-medium px-3 py-2 rounded-lg bg-[var(--fx-info)] text-white hover:bg-[var(--fx-info-strong)] transition-colors disabled:opacity-40"
               >
                 Save
               </button>
@@ -2897,7 +2897,7 @@ function WebhooksTab() {
 
 function EnabledCell({ on }: { on: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 text-sm font-medium ${on ? 'text-emerald-500' : 'text-red-500'}`}>
+    <span className={`inline-flex items-center gap-1.5 text-sm font-medium ${on ? 'text-[var(--fx-ok)]' : 'text-[var(--fx-danger)]'}`}>
       {on ? (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="9" />
@@ -3125,7 +3125,7 @@ function GatewayOnboardModal({
       <div key={key} className="mt-3">
         <label className="block text-xs text-[var(--ink-3)] mb-1.5">
           {label}
-          {req && <span className="text-red-400"> *</span>}
+          {req && <span className="text-[var(--fx-danger)]"> *</span>}
         </label>
         {control}
         {p.description && <p className="text-[11px] text-[var(--ink-4)] mt-1">{p.description}</p>}
@@ -3282,8 +3282,8 @@ function PaymentGatewaysTab() {
           <p className={subCls}>
             {loading ? 'Loading…' : `${gateways.length} configured`} · manage deposit & withdrawal methods.
             {canOnboard && (
-              <span className="ml-1.5 inline-flex items-center gap-1 text-emerald-500">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Fluxway connected
+              <span className="ml-1.5 inline-flex items-center gap-1 text-[var(--fx-ok)]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--fx-ok)]" /> Fluxway connected
               </span>
             )}
           </p>
@@ -3361,7 +3361,7 @@ function PaymentGatewaysTab() {
                 <td className={td}>
                   <button
                     onClick={() => toggle(g, { active: !g.active })}
-                    className={`text-sm font-medium transition-colors ${g.active ? 'text-emerald-500 hover:text-emerald-600' : 'text-[var(--ink-4)] hover:text-[var(--ink-3)]'}`}
+                    className={`text-sm font-medium transition-colors ${g.active ? 'text-[var(--fx-ok)] hover:text-[var(--fx-ok-strong)]' : 'text-[var(--ink-4)] hover:text-[var(--ink-3)]'}`}
                   >
                     {g.active ? 'Active' : 'Inactive'}
                   </button>
@@ -3382,7 +3382,7 @@ function PaymentGatewaysTab() {
                     </button>
                     <button
                       onClick={() => setConfirmDel(g)}
-                      className={`${actionBtn} border-red-400/40 text-red-400 hover:bg-red-400/10`}
+                      className={`${actionBtn} border-[color-mix(in_srgb,var(--fx-danger)_40%,transparent)] text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)]`}
                     >
                       Delete
                     </button>
@@ -3541,7 +3541,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
               {navIcon(n.key)}
               {n.label}
               {n.key === 'reviews' && reviewCount > 0 && (
-                <span className="ml-auto text-[10px] font-bold bg-red-500 text-white rounded-full px-1.5 py-0.5 min-w-[18px] text-center">{reviewCount}</span>
+                <span className="ml-auto text-[10px] font-bold bg-[var(--fx-danger)] text-white rounded-full px-1.5 py-0.5 min-w-[18px] text-center">{reviewCount}</span>
               )}
             </button>
           ))}

@@ -305,7 +305,7 @@ export function LibraryView({
                   </p>
                   <button
                     onClick={() => setConfirmWipe(true)}
-                    className="text-[11px] font-medium text-red-400 hover:text-red-300 transition-colors"
+                    className="text-[11px] font-medium text-[var(--fx-danger)] hover:text-[var(--fx-danger)] transition-colors"
                   >
                     Forget everything
                   </button>
@@ -324,7 +324,7 @@ export function LibraryView({
                         onClick={() => forget(i)}
                         title="Forget this"
                         aria-label={`Forget: ${f}`}
-                        className="opacity-0 group-hover:opacity-100 flex-shrink-0 mt-1 text-[var(--ink-4)] hover:text-red-400 transition-opacity"
+                        className="opacity-0 group-hover:opacity-100 flex-shrink-0 mt-1 text-[var(--ink-4)] hover:text-[var(--fx-danger)] transition-opacity"
                       >
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                       </button>

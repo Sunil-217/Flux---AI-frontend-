@@ -181,7 +181,7 @@ export function PyRunner({ code, runSignal, onRunningChange }: Props) {
       <div className="p-3 text-xs font-mono whitespace-pre-wrap text-[var(--ink-2)] max-h-80 overflow-y-auto">
         {statusText && <div className="text-[var(--ink-4)]">{statusText}</div>}
         {output && <div>{output}</div>}
-        {error && <div className="text-red-400 whitespace-pre-wrap">{error}</div>}
+        {error && <div className="text-[var(--fx-danger)] whitespace-pre-wrap">{error}</div>}
         {imgSrc && (
           // eslint-disable-next-line @next/next/no-img-element
           <img

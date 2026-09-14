@@ -230,7 +230,7 @@ function IconButton({ onClick, title, danger, children }: { onClick: () => void;
       title={title}
       aria-label={title}
       className={`p-1.5 rounded-lg text-[var(--ink-4)] transition-colors ${
-        danger ? 'hover:text-red-400 hover:bg-red-400/10' : 'hover:text-[var(--ink)] hover:bg-[var(--fill)]'
+        danger ? 'hover:text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)]' : 'hover:text-[var(--ink)] hover:bg-[var(--fill)]'
       }`}
     >
       {children}
@@ -305,8 +305,8 @@ function PDFViewer({ src, filename, onClose }: { src: string; filename: string; 
     >
       {/* Header bar */}
       <div className="flex items-center gap-3 px-4 py-2.5 bg-[var(--elevated)] border-b border-[var(--line)] flex-shrink-0">
-        <div className="w-7 h-8 flex-shrink-0 rounded bg-red-500/15 border border-red-500/30 flex items-center justify-center">
-          <span className="text-[9px] font-bold text-red-400 tracking-wide">PDF</span>
+        <div className="w-7 h-8 flex-shrink-0 rounded bg-[color-mix(in_srgb,var(--fx-danger)_15%,transparent)] border border-[color-mix(in_srgb,var(--fx-danger)_30%,transparent)] flex items-center justify-center">
+          <span className="text-[9px] font-bold text-[var(--fx-danger)] tracking-wide">PDF</span>
         </div>
         <span className="text-sm font-medium text-[var(--ink)] truncate flex-1 min-w-0">{filename}</span>
         <button
@@ -438,9 +438,9 @@ function Spinner() {
 
 // ── File download card (Excel / Word / PPT) ────────────────────────────────
 const FILE_META = {
-  excel: { bg: 'bg-emerald-500/10', border: 'border-emerald-500/30', text: 'text-emerald-400', label: 'XLSX' },
-  word:  { bg: 'bg-blue-500/10',    border: 'border-blue-500/30',    text: 'text-blue-400',    label: 'DOCX' },
-  ppt:   { bg: 'bg-orange-500/10',  border: 'border-orange-500/30',  text: 'text-orange-400',  label: 'PPTX' },
+  excel: { bg: 'bg-[color-mix(in_srgb,var(--fx-ok)_10%,transparent)]', border: 'border-[color-mix(in_srgb,var(--fx-ok)_30%,transparent)]', text: 'text-[var(--fx-ok)]', label: 'XLSX' },
+  word:  { bg: 'bg-[color-mix(in_srgb,var(--fx-info)_10%,transparent)]',    border: 'border-[color-mix(in_srgb,var(--fx-info)_30%,transparent)]',    text: 'text-[var(--fx-info)]',    label: 'DOCX' },
+  ppt:   { bg: 'bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)]',  border: 'border-[color-mix(in_srgb,var(--fx-warn)_30%,transparent)]',  text: 'text-[var(--fx-warn)]',  label: 'PPTX' },
 } as const;
 
 function FileCard({
@@ -777,8 +777,8 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
       <div className="group animate-msg-in flex gap-3 items-start">
         <AssistantAvatar />
         <div className="flex-1 min-w-0 pt-0.5">
-          <div className="inline-flex items-start gap-3 rounded-xl border border-red-400/30 bg-red-400/5 px-4 py-3 max-w-md">
-            <svg className="w-5 h-5 flex-shrink-0 text-red-400 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <div className="inline-flex items-start gap-3 rounded-xl border border-[color-mix(in_srgb,var(--fx-danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--fx-danger)_5%,transparent)] px-4 py-3 max-w-md">
+            <svg className="w-5 h-5 flex-shrink-0 text-[var(--fx-danger)] mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m0 3.75h.008M10.34 3.94l-7.36 12.74A1.5 1.5 0 004.28 19h15.44a1.5 1.5 0 001.3-2.32L13.66 3.94a1.5 1.5 0 00-2.6 0z" />
             </svg>
             <div className="min-w-0">
@@ -927,8 +927,8 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
               onKeyDown={(e) => e.key === 'Enter' && setPdfViewer(true)}
               className="mt-2 flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--fill)] px-3.5 py-3 max-w-sm cursor-pointer hover:bg-[var(--fill-hover)] hover:border-[var(--line-strong)] transition-colors group/pdf"
             >
-              <div className="w-10 h-12 flex-shrink-0 rounded-md bg-red-500/10 border border-red-500/30 flex items-center justify-center">
-                <span className="text-[10px] font-bold text-red-400 tracking-wide">PDF</span>
+              <div className="w-10 h-12 flex-shrink-0 rounded-md bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)] border border-[color-mix(in_srgb,var(--fx-danger)_30%,transparent)] flex items-center justify-center">
+                <span className="text-[10px] font-bold text-[var(--fx-danger)] tracking-wide">PDF</span>
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-[var(--ink)] truncate">{message.pdfName || 'document.pdf'}</p>

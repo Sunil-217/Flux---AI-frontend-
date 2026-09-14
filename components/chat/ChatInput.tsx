@@ -420,7 +420,7 @@ export function ChatInput({ onSend, disabled, placeholder, isStreaming, onStop, 
         disabled
           ? 'border-[var(--line)] opacity-60'
           : listening
-          ? 'border-rose-400/70 shadow-[0_0_30px_-8px_rgba(244,63,94,0.5)]'
+          ? 'border-[color-mix(in_srgb,var(--fx-danger)_70%,transparent)] shadow-[0_0_30px_-8px_rgba(244,63,94,0.5)]'
           : 'border-[var(--line)] focus-within:border-[var(--accent)] focus-within:shadow-[0_10px_34px_-12px_rgba(0,0,0,0.5)]'
       }`}
     >
@@ -586,7 +586,7 @@ export function ChatInput({ onSend, disabled, placeholder, isStreaming, onStop, 
             aria-label={listening ? 'Stop voice input' : 'Start voice input'}
             title={listening ? 'Stop listening' : 'Speak'}
             className={`flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-full transition-all duration-150 disabled:opacity-40 disabled:cursor-not-allowed ${
-              listening ? 'bg-rose-500 text-white animate-pulse' : 'text-[var(--ink-3)] hover:text-[var(--ink)] hover:bg-[var(--fill)]'
+              listening ? 'bg-[var(--fx-danger)] text-white animate-pulse' : 'text-[var(--ink-3)] hover:text-[var(--ink)] hover:bg-[var(--fill)]'
             }`}
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

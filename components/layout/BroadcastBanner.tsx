@@ -16,15 +16,15 @@ const STYLES: Record<Broadcast['level'], { bar: string; chip: string; icon: Reac
     ),
   },
   warning: {
-    bar: 'border-amber-400/40 bg-amber-400/10 text-[var(--ink)]',
-    chip: 'text-amber-400',
+    bar: 'border-[color-mix(in_srgb,var(--fx-warn)_40%,transparent)] bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)] text-[var(--ink)]',
+    chip: 'text-[var(--fx-warn)]',
     icon: (
       <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
     ),
   },
   success: {
-    bar: 'border-emerald-400/40 bg-emerald-400/10 text-[var(--ink)]',
-    chip: 'text-emerald-400',
+    bar: 'border-[color-mix(in_srgb,var(--fx-ok)_40%,transparent)] bg-[color-mix(in_srgb,var(--fx-ok)_10%,transparent)] text-[var(--ink)]',
+    chip: 'text-[var(--fx-ok)]',
     icon: <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />,
   },
 };

@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from 'react';
 type Kind = 'excel' | 'word' | 'ppt';
 
 const META: Record<Kind, { label: string; bg: string; border: string; text: string }> = {
-  excel: { label: 'XLSX', bg: 'bg-emerald-500/15', border: 'border-emerald-500/30', text: 'text-emerald-400' },
-  word: { label: 'DOCX', bg: 'bg-blue-500/15', border: 'border-blue-500/30', text: 'text-blue-400' },
-  ppt: { label: 'PPTX', bg: 'bg-orange-500/15', border: 'border-orange-500/30', text: 'text-orange-400' },
+  excel: { label: 'XLSX', bg: 'bg-[color-mix(in_srgb,var(--fx-ok)_15%,transparent)]', border: 'border-[color-mix(in_srgb,var(--fx-ok)_30%,transparent)]', text: 'text-[var(--fx-ok)]' },
+  word: { label: 'DOCX', bg: 'bg-[color-mix(in_srgb,var(--fx-info)_15%,transparent)]', border: 'border-[color-mix(in_srgb,var(--fx-info)_30%,transparent)]', text: 'text-[var(--fx-info)]' },
+  ppt: { label: 'PPTX', bg: 'bg-[color-mix(in_srgb,var(--fx-warn)_15%,transparent)]', border: 'border-[color-mix(in_srgb,var(--fx-warn)_30%,transparent)]', text: 'text-[var(--fx-warn)]' },
 };
 
 /** Decode a base64 data: URI into raw bytes (for the Office parsers). */

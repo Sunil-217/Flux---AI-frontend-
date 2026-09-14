@@ -345,7 +345,7 @@ function ReqItem({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   return (
     <li className="flex items-center gap-2 text-[11px]">
       <svg
-        className={`w-3.5 h-3.5 flex-shrink-0 ${ok ? 'text-emerald-400' : 'text-[var(--ink-4)]'}`}
+        className={`w-3.5 h-3.5 flex-shrink-0 ${ok ? 'text-[var(--fx-ok)]' : 'text-[var(--ink-4)]'}`}
         fill="none"
         stroke="currentColor"
         strokeWidth={2.2}
@@ -589,7 +589,7 @@ function PersonasPanel() {
                   </button>
                   <button
                     onClick={() => setDeleteId(p.id)}
-                    className="text-xs font-medium text-red-400 hover:text-red-300 transition-colors"
+                    className="text-xs font-medium text-[var(--fx-danger)] hover:text-[var(--fx-danger)] transition-colors"
                   >
                     Delete
                   </button>
@@ -705,7 +705,7 @@ function MemoryPanel() {
                 onClick={() => removeFact(i)}
                 aria-label="Forget this fact"
                 title="Forget this fact"
-                className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-md text-[var(--ink-4)] hover:text-red-400 hover:bg-[var(--fill-strong)] transition-colors"
+                className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-md text-[var(--ink-4)] hover:text-[var(--fx-danger)] hover:bg-[var(--fill-strong)] transition-colors"
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -720,7 +720,7 @@ function MemoryPanel() {
         <div className="mt-8 pt-5 border-t border-[var(--line)]">
           <button
             onClick={() => setConfirmWipe(true)}
-            className="text-sm font-medium text-red-400 hover:text-red-300 transition-colors"
+            className="text-sm font-medium text-[var(--fx-danger)] hover:text-[var(--fx-danger)] transition-colors"
           >
             Clear all memory
           </button>
@@ -1382,7 +1382,7 @@ export function SettingsModal({
                         {avatar && (
                           <button
                             onClick={() => setAvatar('')}
-                            className="text-xs font-medium text-[var(--ink-4)] hover:text-red-400 px-2 py-1.5 transition-colors"
+                            className="text-xs font-medium text-[var(--ink-4)] hover:text-[var(--fx-danger)] px-2 py-1.5 transition-colors"
                           >
                             Remove
                           </button>
@@ -1731,7 +1731,7 @@ export function SettingsModal({
                   </p>
                   <button
                     onClick={() => setConfirmClear(true)}
-                    className="text-sm font-medium text-red-400 hover:text-red-300 transition-colors"
+                    className="text-sm font-medium text-[var(--fx-danger)] hover:text-[var(--fx-danger)] transition-colors"
                   >
                     Clear all conversations
                   </button>
@@ -1809,7 +1809,7 @@ export function SettingsModal({
                       autoComplete="new-password"
                     />
                     {pwMismatch && (
-                      <p className="text-[11px] text-red-400 mt-1.5">Passwords don&apos;t match.</p>
+                      <p className="text-[11px] text-[var(--fx-danger)] mt-1.5">Passwords don&apos;t match.</p>
                     )}
                   </div>
                 </div>

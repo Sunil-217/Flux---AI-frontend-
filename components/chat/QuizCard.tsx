@@ -72,8 +72,8 @@ export function QuizCard({ questions }: Props) {
                 const isPicked = sel === oi;
                 let cls = 'border-[var(--line)] text-[var(--ink-2)] hover:bg-[var(--fill)]';
                 if (isAnswered) {
-                  if (isCorrect) cls = 'border-emerald-600 bg-emerald-600/10 text-emerald-600';
-                  else if (isPicked) cls = 'border-red-400 bg-red-400/10 text-red-400';
+                  if (isCorrect) cls = 'border-[var(--fx-ok-strong)] bg-[color-mix(in_srgb,var(--fx-ok-strong)_10%,transparent)] text-[var(--fx-ok-strong)]';
+                  else if (isPicked) cls = 'border-[var(--fx-danger)] bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)] text-[var(--fx-danger)]';
                   else cls = 'border-[var(--line)] text-[var(--ink-4)] opacity-70';
                 }
                 return (
@@ -94,7 +94,7 @@ export function QuizCard({ questions }: Props) {
             </div>
             {isAnswered && q.explanation && (
               <p className="text-[13px] leading-6 text-[var(--ink-3)] bg-[var(--fill)] border border-[var(--line)] rounded-lg px-3 py-2">
-                <span className={`font-medium ${sel === q.answer ? 'text-emerald-600' : 'text-red-400'}`}>
+                <span className={`font-medium ${sel === q.answer ? 'text-[var(--fx-ok-strong)]' : 'text-[var(--fx-danger)]'}`}>
                   {sel === q.answer ? 'Correct! ' : 'Not quite. '}
                 </span>
                 {q.explanation}

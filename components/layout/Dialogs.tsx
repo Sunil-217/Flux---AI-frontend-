@@ -143,7 +143,7 @@ export function ConfirmModal({
               onClose();
             }}
             className={`text-sm font-medium rounded-lg px-5 py-2 text-white transition-colors ${
-              danger ? 'bg-red-500 hover:bg-red-600' : 'bg-[var(--accent)] hover:bg-[var(--accent-strong)]'
+              danger ? 'bg-[var(--fx-danger)] hover:bg-[var(--fx-danger-strong)]' : 'bg-[var(--accent)] hover:bg-[var(--accent-strong)]'
             }`}
           >
             {confirmLabel}
