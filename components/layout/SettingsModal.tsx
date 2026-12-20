@@ -96,9 +96,9 @@ function applyDensity(d: string) {
 }
 
 const inputCls =
-  'w-full max-w-sm bg-[var(--fill)] border border-[var(--line)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)] transition-colors';
+  'w-full max-w-sm bg-[var(--fill)] border border-[var(--line)] rounded-xl px-4 py-2.5 focus:ring-4 focus:ring-[var(--accent)]/10 text-sm text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)] transition-colors';
 const btnCls =
-  'text-sm font-medium rounded-lg bg-[var(--accent)] text-white px-5 py-2 hover:bg-[var(--accent-strong)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors';
+  'text-sm font-medium rounded-full bg-[var(--accent)] text-white px-5 py-2 hover:bg-[var(--accent-strong)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors';
 const headingCls = 'text-2xl font-semibold tracking-tight text-[var(--ink)]';
 const subCls = 'text-sm text-[var(--ink-3)] mt-1';
 const fieldLabel = 'block text-xs font-medium text-[var(--ink-3)] mb-1.5';
@@ -146,10 +146,10 @@ function fileToAvatar(file: File): Promise<string> {
 // so it never remounts — important so inputs elsewhere keep focus.
 function Row({ title, desc, children }: { title: string; desc?: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6 py-4 border-b border-[var(--line)] last:border-0">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6 py-5 border-b border-[var(--line)] last:border-0">
       <div className="min-w-0">
-        <p className="text-sm font-medium text-[var(--ink)]">{title}</p>
-        {desc && <p className="text-xs text-[var(--ink-3)] mt-0.5">{desc}</p>}
+        <p className="text-[15px] font-medium text-[var(--ink)]">{title}</p>
+        {desc && <p className="text-[13px] leading-relaxed text-[var(--ink-3)] mt-0.5">{desc}</p>}
       </div>
       <div className="flex-shrink-0">{children}</div>
     </div>
@@ -220,7 +220,7 @@ function TemplatePicker({
           onChange={(e) => setQuery(e.target.value)}
           placeholder={`Search ${APP_TEMPLATES.length} templates…`}
           aria-label="Search templates"
-          className="w-full sm:w-56 flex-shrink-0 rounded-lg border border-[var(--line)] bg-[var(--base)] px-3 py-1.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-3)] outline-none focus:border-[var(--line-strong)]"
+          className="w-full sm:w-56 flex-shrink-0 rounded-full border border-[var(--line)] bg-[var(--base)] px-3 py-1.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-3)] outline-none focus:border-[var(--line-strong)]"
         />
       </div>
 
@@ -619,7 +619,7 @@ function PersonasPanel() {
           rows={4}
           maxLength={2000}
           placeholder="System prompt — who is this persona, and how should it reply?"
-          className="w-full bg-[var(--fill)] border border-[var(--line)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)] transition-colors resize-none"
+          className="w-full bg-[var(--fill)] border border-[var(--line)] rounded-xl px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)] transition-colors resize-none"
         />
         <div className="flex justify-end mt-2">
           <button onClick={create} disabled={!name.trim() || !prompt.trim()} className={btnCls}>
@@ -1401,7 +1401,7 @@ export function SettingsModal({
                       <div className="flex items-center gap-2 mt-2.5">
                         <button
                           onClick={() => fileRef.current?.click()}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium rounded-lg border border-[var(--line)] text-[var(--ink-2)] px-3 py-1.5 hover:bg-[var(--fill-strong)] hover:text-[var(--ink)] transition-colors"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium rounded-full border border-[var(--line)] text-[var(--ink-2)] px-3 py-1.5 hover:bg-[var(--fill-strong)] hover:text-[var(--ink)] transition-colors"
                         >
                           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
@@ -1508,7 +1508,7 @@ export function SettingsModal({
                   }}
                 />
                 <Row title="Theme" desc="Use a light or dark interface.">
-                  <div className="inline-flex rounded-lg border border-[var(--line)] bg-[var(--base)] p-0.5">
+                  <div className="inline-flex rounded-full border border-[var(--line)] bg-[var(--fill)] p-1">
                     {(['light', 'dark'] as const).map((t) => (
                       <button
                         key={t}
@@ -1517,7 +1517,7 @@ export function SettingsModal({
                           setHtmlTheme(t);
                           setTheme(t);
                         }}
-                        className={`px-3.5 py-1.5 rounded-md text-sm capitalize transition-colors ${
+                        className={`px-3.5 py-1.5 rounded-full text-sm capitalize transition-colors ${
                           theme === t ? 'bg-[var(--fill-strong)] text-[var(--ink)]' : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
                         }`}
                       >
@@ -1527,12 +1527,12 @@ export function SettingsModal({
                   </div>
                 </Row>
                 <Row title={t('Language')} desc="Display language for the interface.">
-                  <div className="inline-flex rounded-lg border border-[var(--line)] bg-[var(--base)] p-0.5">
+                  <div className="inline-flex rounded-full border border-[var(--line)] bg-[var(--fill)] p-1">
                     {([['en', 'English'], ['ta', 'தமிழ்']] as const).map(([code, label]) => (
                       <button
                         key={code}
                         onClick={() => pickLang(code)}
-                        className={`px-3 py-1.5 rounded-md text-sm transition-colors ${
+                        className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
                           lang === code
                             ? 'bg-[var(--fill-strong)] text-[var(--ink)]'
                             : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
@@ -1544,12 +1544,12 @@ export function SettingsModal({
                   </div>
                 </Row>
                 <Row title="Message text size" desc="Size of the chat conversation text.">
-                  <div className="inline-flex rounded-lg border border-[var(--line)] bg-[var(--base)] p-0.5">
+                  <div className="inline-flex rounded-full border border-[var(--line)] bg-[var(--fill)] p-1">
                     {(['small', 'medium', 'large'] as const).map((s) => (
                       <button
                         key={s}
                         onClick={() => pickTextSize(s)}
-                        className={`px-3 py-1.5 rounded-md text-sm capitalize transition-colors ${
+                        className={`px-3 py-1.5 rounded-full text-sm capitalize transition-colors ${
                           textSize === s ? 'bg-[var(--fill-strong)] text-[var(--ink)]' : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
                         }`}
                       >
@@ -1559,12 +1559,12 @@ export function SettingsModal({
                   </div>
                 </Row>
                 <Row title="Density" desc="How tightly the UI is packed.">
-                  <div className="inline-flex rounded-lg border border-[var(--line)] bg-[var(--base)] p-0.5">
+                  <div className="inline-flex rounded-full border border-[var(--line)] bg-[var(--fill)] p-1">
                     {(['compact', 'comfortable', 'spacious'] as const).map((d) => (
                       <button
                         key={d}
                         onClick={() => pickDensity(d)}
-                        className={`px-3 py-1.5 rounded-md text-sm capitalize transition-colors ${
+                        className={`px-3 py-1.5 rounded-full text-sm capitalize transition-colors ${
                           density === d ? 'bg-[var(--fill-strong)] text-[var(--ink)]' : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
                         }`}
                       >
@@ -1577,7 +1577,7 @@ export function SettingsModal({
                   <select
                     value={font}
                     onChange={(e) => pickFont(e.target.value)}
-                    className="bg-[var(--base)] border border-[var(--line)] rounded-lg px-2.5 py-1.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+                    className="bg-[var(--fill)] border border-[var(--line)] rounded-full px-3.5 py-2 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]"
                   >
                     {FONT_OPTIONS.map((o) => (
                       <option key={o.key} value={o.key}>
@@ -1590,7 +1590,7 @@ export function SettingsModal({
                   <select
                     value={codeFont}
                     onChange={(e) => pickCodeFont(e.target.value)}
-                    className="bg-[var(--base)] border border-[var(--line)] rounded-lg px-2.5 py-1.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+                    className="bg-[var(--fill)] border border-[var(--line)] rounded-full px-3.5 py-2 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]"
                   >
                     {CODE_FONT_OPTIONS.map((o) => (
                       <option key={o.key} value={o.key}>
@@ -1623,7 +1623,7 @@ export function SettingsModal({
                       <select
                         value={voice}
                         onChange={(e) => pickVoice(e.target.value)}
-                        className="bg-[var(--base)] border border-[var(--line)] rounded-lg px-2.5 py-1.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)] max-w-[180px]"
+                        className="bg-[var(--fill)] border border-[var(--line)] rounded-full px-3.5 py-2 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)] max-w-[180px]"
                       >
                         {TTS_VOICES.map((v) => (
                           <option key={v.key} value={v.key}>
@@ -1634,7 +1634,7 @@ export function SettingsModal({
                       <button
                         onClick={testVoice}
                         disabled={testingVoice}
-                        className="text-xs text-[var(--ink-3)] hover:text-[var(--ink)] border border-[var(--line)] rounded-lg px-2.5 py-1.5 transition-colors disabled:opacity-50"
+                        className="text-xs text-[var(--ink-3)] hover:text-[var(--ink)] border border-[var(--line)] rounded-full px-3 py-1.5 transition-colors disabled:opacity-50"
                       >
                         {testingVoice ? '…' : 'Test'}
                       </button>
@@ -1654,12 +1654,12 @@ export function SettingsModal({
                 </div>
                 {enabled('response_style') && (
                 <Row title="Response style" desc="Sets the tone and length of answers.">
-                  <div className="inline-flex rounded-lg border border-[var(--line)] bg-[var(--base)] p-0.5">
+                  <div className="inline-flex rounded-full border border-[var(--line)] bg-[var(--fill)] p-1">
                     {(['default', 'concise', 'explanatory', 'formal'] as const).map((s) => (
                       <button
                         key={s}
                         onClick={() => pickStyle(s)}
-                        className={`px-3 py-1.5 rounded-md text-xs sm:text-sm capitalize transition-colors ${
+                        className={`px-3 py-1.5 rounded-full text-xs sm:text-sm capitalize transition-colors ${
                           style === s
                             ? 'bg-[var(--fill-strong)] text-[var(--ink)]'
                             : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
@@ -1688,7 +1688,7 @@ export function SettingsModal({
                     rows={4}
                     maxLength={1200}
                     placeholder="Add custom instructions…"
-                    className="w-full bg-[var(--fill)] border border-[var(--line)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)] transition-colors resize-none"
+                    className="w-full bg-[var(--fill)] border border-[var(--line)] rounded-xl px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)] transition-colors resize-none"
                   />
                   <div className="flex items-center justify-between mt-2">
                     <span className="text-[11px] text-[var(--ink-4)]">{customInstr.length}/1200</span>
@@ -1749,7 +1749,7 @@ export function SettingsModal({
                         toast.error("Couldn't clear local preferences.");
                       }
                     }}
-                    className="text-sm font-medium rounded-lg border border-[var(--line)] text-[var(--ink-2)] px-4 py-2 hover:bg-[var(--fill)] hover:text-[var(--ink)] transition-colors"
+                    className="text-sm font-medium rounded-full border border-[var(--line)] text-[var(--ink-2)] px-5 py-2 hover:bg-[var(--fill)] hover:text-[var(--ink)] transition-colors"
                   >
                     Reset local preferences
                   </button>
@@ -1882,7 +1882,7 @@ export function SettingsModal({
                   <span className="text-sm text-[var(--accent-fg)] font-medium">Fluxera</span>
                 </Row>
                 <Row title="Shortcuts" desc="Press the ? key anywhere to view keyboard shortcuts.">
-                  <kbd className="px-2 py-0.5 rounded-md bg-[var(--fill)] border border-[var(--line)] text-[11px] font-medium text-[var(--ink-2)]">
+                  <kbd className="px-2 py-0.5 rounded-lg bg-[var(--fill)] border border-[var(--line)] text-[11px] font-medium text-[var(--ink-2)]">
                     ?
                   </kbd>
                 </Row>
