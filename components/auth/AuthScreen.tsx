@@ -1,5 +1,6 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import toast from 'react-hot-toast';
@@ -22,7 +23,7 @@ import {
 type Mode = 'signin' | 'signup' | 'otp' | 'forgot' | 'reset' | 'invite';
 
 const inputCls =
-  'w-full bg-[var(--fill)] border border-[var(--line)] rounded-xl px-3.5 py-2.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)]/60 transition-colors';
+  'w-full bg-[var(--fill)] border border-[var(--line)] rounded-2xl px-4 py-3 text-[15px] text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)]/70 focus:ring-4 focus:ring-[var(--accent)]/10 transition-[border-color,box-shadow]';
 
 function Field({ label, ...props }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
   return (
@@ -265,9 +266,11 @@ function Stage() {
         <div className="fx-seq max-w-[34rem]">
           <p className="fx-label mb-4">Flux Intelligence · Document Intelligence</p>
           <h2 className="fx-display text-[2.4rem] leading-[1.04] xl:text-[3.2rem] 2xl:text-[4rem]">
-            The next
-            <br />
-            intelligence layer.
+            <span className="bg-gradient-to-r from-[var(--accent-fg)] via-[var(--ink)] to-[var(--ink-3)] bg-clip-text text-transparent">
+              The next
+              <br />
+              intelligence layer.
+            </span>
           </h2>
           <p className="mt-5 max-w-sm text-[14px] leading-relaxed text-[var(--ink-3)] xl:text-[15px]">
             Upload anything and ask away. Close AI reads, reasons, and cites — so every answer is grounded in your own sources.
@@ -278,8 +281,11 @@ function Stage() {
             held back until there is width for it. */}
         <ul className="flex gap-2.5">
           {FEATURES.map((f, i) => (
-            <li
+            <motion.li
               key={f.title}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 + i * 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               className={`fx-glass pointer-events-auto fx-lift fx-sheen w-[12rem] p-3 ${i === 2 ? 'hidden 2xl:block' : ''}`}
               onPointerMove={trackLocalPointer}
             >
@@ -289,7 +295,7 @@ function Stage() {
               </div>
               <p className="mt-2.5 text-[12.5px] font-semibold text-[var(--ink)]">{f.title}</p>
               <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--ink-3)]">{f.desc}</p>
-            </li>
+            </motion.li>
           ))}
         </ul>
       </div>
@@ -330,8 +336,8 @@ export function AuthScreen() {
       const r = card.getBoundingClientRect();
       const px = (clientX - r.left) / r.width; // 0..1
       const py = (clientY - r.top) / r.height;
-      card.style.setProperty('--rx', `${((0.5 - py) * 8).toFixed(2)}deg`);
-      card.style.setProperty('--ry', `${((px - 0.5) * 8).toFixed(2)}deg`);
+      card.style.setProperty('--rx', `${((0.5 - py) * 3).toFixed(2)}deg`);
+      card.style.setProperty('--ry', `${((px - 0.5) * 3).toFixed(2)}deg`);
       card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
       card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
     });
@@ -494,7 +500,7 @@ export function AuthScreen() {
   };
 
   const btn =
-    'btn-shine w-full py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-strong)] hover:shadow-[0_8px_28px_-10px_color-mix(in_srgb,var(--accent)_65%,transparent)] hover:-translate-y-px transition-all active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed';
+    'btn-shine w-full py-3 rounded-full text-sm font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-strong)] hover:shadow-[0_8px_28px_-10px_color-mix(in_srgb,var(--accent)_65%,transparent)] hover:-translate-y-px transition-all active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed';
   const linkCls = 'fx-touch-text text-[var(--accent-fg)] font-medium hover:underline';
 
   return (
@@ -555,6 +561,12 @@ export function AuthScreen() {
                 <p className="text-sm text-[var(--ink-3)] mt-1 text-center">{titles[mode][1]}</p>
               </div>
 
+              <motion.div
+                key={mode}
+                initial={{ opacity: 0, x: 14 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              >
               {mode === 'signin' && (
                 <form onSubmit={doSignin} className="space-y-4 auth-stagger">
                   <Field label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
@@ -641,6 +653,8 @@ export function AuthScreen() {
                   </p>
                 </form>
               )}
+
+              </motion.div>
 
               <p className="mt-7 pt-5 border-t border-[var(--line)] text-center text-[11px] text-[var(--ink-4)] lg:hidden">
                 Powered by <span className="text-[var(--accent-fg)] font-medium">Fluxera</span>
