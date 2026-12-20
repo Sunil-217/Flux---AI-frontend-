@@ -1,5 +1,6 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import ReactMarkdown from 'react-markdown';
@@ -675,10 +676,13 @@ export function CodeView({
                   {shownPaths.map((path) => {
                     const isNew = newProposalFiles.includes(path);
                     return (
-                      <div key={path} className={`group/row flex items-center gap-1.5 w-full px-2 py-1.5 text-xs transition-colors ${activeTab === path ? 'bg-[var(--fill-strong)]' : 'hover:bg-[var(--fill)]'}`}>
+                      <div key={path} className={`group/row flex items-center gap-1.5 w-full px-2 py-1.5 text-xs transition-colors ${activeTab === path ? 'bg-[var(--fill-strong)] shadow-[inset_2px_0_0_var(--accent)]' : 'hover:bg-[var(--fill)]'}`}>
                         <button onClick={() => openFile(path)} title={path} className={`flex items-center gap-1.5 flex-1 min-w-0 text-left truncate ${activeTab === path ? 'text-[var(--ink)]' : 'text-[var(--ink-3)] group-hover/row:text-[var(--ink-2)]'}`}>
                           {proposals[path] && <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] flex-shrink-0" title="Proposed changes" />}
-                          <span className="truncate">{path}</span>
+                          <span className="truncate">
+                            <span className="font-medium">{path.split('/').pop()}</span>
+                            {path.includes('/') && <span className="ml-1.5 text-[10px] text-[var(--ink-4)]">{path.slice(0, path.lastIndexOf('/'))}</span>}
+                          </span>
                           {isNew && <span className="text-[9px] font-medium text-[var(--fx-ok)] flex-shrink-0">new</span>}
                         </button>
                         {!isNew && (
@@ -733,11 +737,14 @@ export function CodeView({
           <div className="flex-1 flex flex-col min-w-0 border-r border-[var(--line)]">
             {openTabs.length === 0 ? (
               <div className="flex-1 flex flex-col items-center justify-center gap-4 px-6 text-center">
-                <AICore state={coreState} size={168} />
+                <AICore state={coreState} size={120} />
                 <div>
-                  <p className="fx-label mb-2">Code Intelligence</p>
-                  <p className="max-w-xs text-[13px] leading-relaxed text-[var(--ink-3)]">
-                    Open a file from the tree, or ask the agent on the right to plan a change.
+                  <p className="text-base font-medium text-[var(--ink)]">Nothing open yet</p>
+                  <p className="mx-auto mt-1.5 max-w-xs text-[13px] leading-relaxed text-[var(--ink-3)]">
+                    Pick a file from the tree, or ask the agent on the right to plan a change.
+                  </p>
+                  <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-[var(--ink-4)]">
+                    <kbd className="rounded border border-[var(--line)] bg-[var(--fill)] px-1.5 py-0.5 font-mono">Ctrl P</kbd> quick open
                   </p>
                 </div>
               </div>
@@ -749,7 +756,7 @@ export function CodeView({
                     <div
                       key={path}
                       onClick={() => setActiveTab(path)}
-                      className={`group/tab flex items-center gap-1.5 pl-3 pr-1.5 py-2 text-xs border-r border-[var(--line)] cursor-pointer whitespace-nowrap transition-colors ${activeTab === path ? 'bg-[var(--base)] text-[var(--ink)]' : 'text-[var(--ink-3)] hover:bg-[var(--fill)]'}`}
+                      className={`group/tab flex items-center gap-1.5 pl-3 pr-1.5 py-2 text-xs border-r border-[var(--line)] cursor-pointer whitespace-nowrap transition-colors ${activeTab === path ? 'bg-[var(--base)] text-[var(--ink)] shadow-[inset_0_-2px_0_var(--accent)]' : 'text-[var(--ink-3)] hover:bg-[var(--fill)]'}`}
                     >
                       {proposals[path] && <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" title="Proposed changes" />}
                       <span className="font-mono">{path.split('/').pop()}</span>
@@ -796,41 +803,58 @@ export function CodeView({
           </div>
           </>
           ) : (
-            <div className="relative flex-1 flex items-center justify-center overflow-hidden border-r border-[var(--line)] px-8">
-              <div className="fx-seq mx-auto grid w-full max-w-3xl items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:gap-12">
-                <div className="order-2 text-left md:order-1">
-                  <p className="fx-label mb-4">Code Intelligence</p>
-                  <h2 className="fx-display text-[1.9rem] leading-[1.06] sm:text-[2.3rem]">
+            <div className="relative flex-1 flex items-center justify-center overflow-hidden border-r border-[var(--line)] px-6">
+              <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(50% 55% at 50% 35%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%)' }} />
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="relative mx-auto flex w-full max-w-xl flex-col items-center text-center"
+              >
+                <div aria-hidden className="mb-5"><AICore state={coreState} size={150} /></div>
+                <h2 className="text-[2rem] font-semibold leading-[1.1] tracking-tight sm:text-[2.6rem]">
+                  <span className="bg-gradient-to-r from-[var(--accent-fg)] via-[var(--ink)] to-[var(--ink-3)] bg-clip-text text-transparent">
                     Point it at a folder.
-                  </h2>
-                  <p className="mt-4 max-w-md text-[13.5px] leading-relaxed text-[var(--ink-3)]">
-                    Each code chat keeps its own folder and memory. The agent plans, edits, and you
-                    accept the diffs. Terminal commands aren&apos;t available in a browser.
-                  </p>
-                  <button
-                    onClick={openFolder}
-                    disabled={loadingFolder}
-                    className="fx-press mt-6 inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_var(--fx-halo-strong)] transition-colors hover:bg-[var(--accent-strong)] disabled:opacity-50"
-                  >
-                    <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" /></svg>
-                    {loadingFolder ? 'Reading…' : 'Open folder'}
-                  </button>
-                  <p className="mt-4 text-[11px] text-[var(--ink-4)]">
-                    Chrome or Edge · ⌘/Ctrl+P open a file · ⌘/Ctrl+S save
-                  </p>
+                  </span>
+                </h2>
+                <p className="mt-3 max-w-md text-[14px] leading-relaxed text-[var(--ink-3)]">
+                  Each code chat keeps its own folder and memory. The agent plans and edits, you accept the diffs.
+                </p>
+                <button
+                  onClick={openFolder}
+                  disabled={loadingFolder}
+                  className="fx-press mt-7 inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_var(--fx-halo-strong)] transition hover:bg-[var(--accent-strong)] disabled:opacity-60"
+                >
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" /></svg>
+                  {loadingFolder ? 'Reading…' : 'Open folder'}
+                </button>
+                <div className="mt-8 grid w-full max-w-md grid-cols-3 gap-2.5">
+                  {[['Plan', 'Step-by-step changes'], ['Edit', 'Across many files'], ['Review', 'Accept or reject diffs']].map(([t, d], i) => (
+                    <motion.div
+                      key={t}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.15 + i * 0.07, duration: 0.4 }}
+                      className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] px-3 py-3 text-left"
+                    >
+                      <p className="text-[13px] font-medium text-[var(--ink)]">{t}</p>
+                      <p className="mt-0.5 text-[11px] leading-snug text-[var(--ink-4)]">{d}</p>
+                    </motion.div>
+                  ))}
                 </div>
-
-                <div className="order-1 flex justify-center md:order-2 md:justify-end" aria-hidden>
-                  <AICore state={coreState} size={240} />
-                </div>
-              </div>
+                <p className="mt-6 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-[var(--ink-4)]">
+                  Chrome or Edge
+                  <kbd className="rounded border border-[var(--line)] bg-[var(--fill)] px-1.5 py-0.5 font-mono">Ctrl P</kbd> open a file
+                  <kbd className="rounded border border-[var(--line)] bg-[var(--fill)] px-1.5 py-0.5 font-mono">Ctrl S</kbd> save
+                </p>
+              </motion.div>
             </div>
           )}
 
           {/* RIGHT — AI agent chat (always visible so each chat's conversation shows) */}
           <div className="fx-rail w-80 flex-shrink-0 flex flex-col min-h-0">
             <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--line)]">
-              <span className="fx-label !tracking-[0.2em] !text-[var(--ink-2)]">Code Intelligence</span>
+              <span className="flex items-center gap-2 text-[13px] font-semibold text-[var(--ink)]"><span className="size-1.5 rounded-full bg-[var(--accent)]" />Code agent</span>
               <div className="flex items-center gap-1.5">
                 {proposalPaths.length > 0 && (
                   <button onClick={acceptAll} className="fx-press text-[11px] font-medium rounded-lg bg-[var(--fx-ok)] text-white px-2.5 py-1 hover:bg-[var(--fx-ok-strong)] transition-colors">
@@ -846,7 +870,7 @@ export function CodeView({
               {messages.map((m) => (
                 <div key={m.id} className={m.role === 'user' ? 'flex justify-end' : ''}>
                   <div
-                    className={`text-[13px] leading-relaxed rounded-xl px-3 py-2 ${m.role === 'user' ? 'fx-msg-user bg-[var(--fill-strong)] text-[var(--ink)] max-w-[85%]' : 'fx-msg-ai w-full text-[var(--ink-2)]'}`}
+                    className={`text-[13px] leading-relaxed rounded-xl px-3.5 py-2.5 ${m.role === 'user' ? 'fx-msg-user bg-[var(--fill-strong)] text-[var(--ink)] max-w-[85%] !rounded-2xl !rounded-br-md' : 'fx-msg-ai w-full text-[var(--ink-2)]'}`}
                     data-streaming={m.role === 'assistant' && busy && m.id === messages[messages.length - 1]?.id ? 'true' : 'false'}
                   >
                     {m.role === 'assistant' ? <Markdown>{m.text}</Markdown> : m.text}
