@@ -1,5 +1,6 @@
 'use client';
 
+import { getRecognizer, type SpeechRecognizer } from '@/lib/speech';
 import { useState, useRef, useEffect, KeyboardEvent, ClipboardEvent } from 'react';
 import toast from 'react-hot-toast';
 import { useT } from '@/lib/i18n';
@@ -25,28 +26,6 @@ const ALLOWED_EXT = new Set([
   'java', 'c', 'cpp', 'cs', 'go', 'rs', 'rb', 'php', 'html', 'css', 'scss',
   'sql', 'sh', 'yml', 'yaml', 'xml', 'toml',
 ]);
-
-/* ── Web Speech API typings (not in standard lib.dom) ── */
-interface SpeechResultAlt { transcript: string }
-interface SpeechResult { 0: SpeechResultAlt; isFinal: boolean }
-interface SpeechEvent { results: ArrayLike<SpeechResult> }
-interface SpeechError { error: string }
-interface SpeechRecognizer {
-  lang: string; continuous: boolean; interimResults: boolean;
-  start: () => void; stop: () => void; abort: () => void;
-  onresult: ((e: SpeechEvent) => void) | null;
-  onend: (() => void) | null;
-  onerror: ((e: SpeechError) => void) | null;
-}
-
-function getRecognizer(): (new () => SpeechRecognizer) | null {
-  if (typeof window === 'undefined') return null;
-  const w = window as unknown as {
-    SpeechRecognition?: new () => SpeechRecognizer;
-    webkitSpeechRecognition?: new () => SpeechRecognizer;
-  };
-  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
-}
 
 /** True for image files even when the OS reports an empty/odd MIME type. */
 function isImageFile(f: File): boolean {

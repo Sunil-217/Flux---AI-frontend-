@@ -2,7 +2,7 @@
 
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Float, MeshDistortMaterial } from '@react-three/drei';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { OrbState } from '@/lib/friday';
 
@@ -45,9 +45,18 @@ function Blob({ state }: { state: OrbState }) {
 }
 
 /** WebGL cloud orb (three.js via react-three-fiber). Falls back to nothing if WebGL is missing; the caller handles that. */
-export default function FridayOrb3D({ state }: { state: OrbState }) {
+export default function FridayOrb3D({ state, onLost }: { state: OrbState; onLost: () => void }) {
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false; // three.js drops the context itself on unmount: that is not a failure
+    };
+  }, []);
   return (
-    <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 4.2], fov: 42 }} gl={{ antialias: true, alpha: true }} style={{ background: 'transparent' }}>
+    <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 4.2], fov: 42 }} gl={{ antialias: true, alpha: true }} style={{ background: 'transparent' }}
+      onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', () => alive.current && onLost())}
+    >
       <ambientLight intensity={0.7} />
       <directionalLight position={[3, 4, 5]} intensity={2.2} color="#bfe6ff" />
       <pointLight position={[-4, -2, 2]} intensity={14} color="#2457f0" />

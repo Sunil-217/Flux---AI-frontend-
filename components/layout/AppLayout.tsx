@@ -90,12 +90,13 @@ export function AppLayout() {
   const [addUrlOpen, setAddUrlOpen] = useState(false);
   const [mode, setMode] = useState<'chat' | 'code' | 'friday'>('chat');
   // Code mode is a desktop-only surface (CodeMirror editor, folder access — not
-  // usable on a phone). On mobile we always render Chat regardless of `mode`.
+  // usable on a phone), so on mobile it falls back to Chat.
   const isMobile = useIsMobile();
   const { enabled } = useFeatures();
-  // Code mode is desktop-only AND can be switched off platform-wide by an admin.
+  // Code mode is desktop-only AND can be switched off platform-wide by an admin. Friday works on every device:
+  // a phone reaches the Friday on the user's PC through the server.
   const effectiveMode =
-    isMobile || (mode === 'code' && !enabled('code_mode')) || (mode === 'friday' && !enabled('friday_mode'))
+    (mode === 'code' && (isMobile || !enabled('code_mode'))) || (mode === 'friday' && !enabled('friday_mode'))
       ? 'chat'
       : mode;
   const [libraryOpen, setLibraryOpen] = useState(false);
@@ -999,7 +1000,10 @@ export function AppLayout() {
         onAssignFolder={assignFolder}
         onClearChats={clearAllSessions}
         mode={effectiveMode}
-        onModeChange={setMode}
+        onModeChange={(m) => {
+          setMode(m);
+          if (isMobile) setIsSidebarOpen(false);
+        }}
         codeSessions={codeSessions}
         activeCodeSessionId={activeCodeSessionId}
         onNewCodeChat={() => {

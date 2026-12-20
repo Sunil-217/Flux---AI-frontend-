@@ -75,7 +75,7 @@ export const FEATURE_GROUPS: { group: string; items: FeatureMeta[] }[] = [
       { key: 'insights', label: 'Insights', desc: 'Personal usage statistics.' },
       { key: 'api_keys', label: 'Developer API keys', desc: 'OpenAI-compatible API key management.' },
       { key: 'code_mode', label: 'Code mode', desc: 'Folder-aware code editing surface (desktop).' },
-      { key: 'friday_mode', label: 'Friday mode', desc: 'Voice + screen agent that runs on the user\'s own Windows PC (desktop).' },
+      { key: 'friday_mode', label: 'Friday mode', desc: 'Voice + screen agent that runs on the user\'s own Windows PC, also usable from a phone.' },
     ],
   },
   {

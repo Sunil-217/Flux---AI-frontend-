@@ -3,7 +3,7 @@ import type { Source, ChatSession, User } from '@/types';
 import { featureEnabledCached } from '@/lib/features';
 import type { WidgetConfig } from '@/lib/widgetTheme';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:8000';
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:8000';
 const TOKEN_KEY = 'close_ai_token';
 
 const client = axios.create({ baseURL: API_BASE, timeout: 120000 });
@@ -1538,4 +1538,24 @@ export async function uploadWidgetLogo(keyId: number, file: File): Promise<strin
   fd.append('file', file);
   const res = await client.post<{ logoUrl: string }>(`/api-keys/${keyId}/widget/logo`, fd);
   return res.data.logoUrl;
+}
+
+// ── Friday on the user's own PC, reached from another device ──
+export interface FridayDevice {
+  id: number;
+  name: string;
+  online: boolean;
+  created_at: string;
+}
+
+export async function listFridayDevices(): Promise<FridayDevice[]> {
+  return (await client.get<{ devices: FridayDevice[] }>('/friday/devices')).data.devices;
+}
+
+export async function linkFridayDevice(code: string): Promise<FridayDevice> {
+  return (await client.post<{ device: FridayDevice }>('/friday/link', { code })).data.device;
+}
+
+export async function removeFridayDevice(id: number): Promise<void> {
+  await client.delete(`/friday/devices/${id}`);
 }

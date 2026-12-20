@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Menu, Mic, Pause, Play, Send, Square, X, ShieldAlert, Loader2 } from 'lucide-react';
 import { FridayOrb } from '@/components/fx/FridayOrb';
@@ -8,7 +8,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useFriday } from '@/hooks/useFriday';
-import { isStarting, orbState, statusLine, type FridayState } from '@/lib/friday';
+import { LinkForm, PcPicker } from '@/components/friday/RemotePc';
+import { useDictation } from '@/hooks/useDictation';
+import { useFridayDevices } from '@/hooks/useFridayDevices';
+import { useIsMobile } from '@/hooks/useIsMobile';
+import { isStarting, orbState, statusLine, type FridayState, type RemoteTarget } from '@/lib/friday';
 import { cn } from '@/lib/utils';
 
 const SUGGESTIONS = [
@@ -16,6 +20,26 @@ const SUGGESTIONS = [
   'Open Notepad and type a short to-do list',
   'Look at my screen and tell me what is open',
 ];
+
+/** Friday itself only runs on Windows. Everything else (phones, tablets, Macs, Linux) uses a linked PC. */
+function isWindowsPc(): boolean {
+  return typeof navigator !== 'undefined' && /Windows NT/.test(navigator.userAgent);
+}
+
+const SPEECH_LANGS = [
+  ['en-IN', 'EN'],
+  ['ta-IN', 'தமிழ்'],
+  ['hi-IN', 'हिन्दी'],
+] as const;
+const SPEECH_LANG_KEY = 'close_ai_friday_lang';
+
+function savedLang(): string {
+  try {
+    return localStorage.getItem(SPEECH_LANG_KEY) ?? 'en-IN';
+  } catch {
+    return 'en-IN';
+  }
+}
 
 function useNow(active: boolean) {
   const [now, setNow] = useState(() => Date.now());
@@ -85,13 +109,70 @@ function Offline({ state, now, onStart, onRetry }: { state: FridayState; now: nu
 
 const LABEL: Record<string, string> = { task: 'You', you: 'Heard', said: 'Friday', done: 'Done', stopped: 'Stopped' };
 
+function RemoteOffline({ name, onRetry }: { name: string; onRetry: () => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--fill)]/60 p-5 text-center text-sm text-[var(--ink-2)] backdrop-blur"
+    >
+      <p>Turn on {name}, sign in to Windows and make sure Friday is running. This page connects by itself.</p>
+      <Button size="sm" variant="secondary" className="mt-4 h-10" onClick={onRetry}>
+        Retry now
+      </Button>
+    </motion.div>
+  );
+}
+
 export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void }) {
-  const f = useFriday(true);
+  const [here] = useState(isWindowsPc);
+  const pcs = useFridayDevices();
+  // null = the default: this PC on Windows, otherwise the first linked PC that is on.
+  const [picked, setPicked] = useState<number | 'here' | null>(null);
+  const [linked, setLinked] = useState<RemoteTarget | null>(null); // the PC just linked, with its one-time code
+  const [adding, setAdding] = useState(false);
+
+  const list = pcs.devices;
+  const auto = here ? 'here' : ((list?.find((d) => d.online) ?? list?.[0])?.id ?? null);
+  const selected = picked !== null && (picked === 'here' || list?.some((d) => d.id === picked)) ? picked : auto;
+  const pc = typeof selected === 'number' ? list?.find((d) => d.id === selected) : undefined;
+  const remote = useMemo<RemoteTarget | null>(
+    () => (typeof selected !== 'number' ? null : linked?.deviceId === selected ? linked : { deviceId: selected }),
+    [selected, linked]
+  );
+
+  const f = useFriday(selected !== null, remote);
   const { state } = f;
+  const isMobile = useIsMobile();
   const [text, setText] = useState('');
-  const ready = state.conn === 'ready';
+  const [lang, setLang] = useState(savedLang);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const runTask = f.runTask;
+  const onSpoken = (t: string) => {
+    if (runTask(t)) setText('');
+  };
+  const dictation = useDictation(setText, onSpoken, setVoiceError);
+  const nothingLinked = selected === null && list !== null;
+  const needLink = adding || nothingLinked || (pc !== undefined && state.conn === 'need_code');
+
+  const link = async (code: string) => {
+    const d = await pcs.link(code);
+    setLinked({ deviceId: d.id, code });
+    setPicked(d.id);
+    setAdding(false);
+  };
+  const onMic = () => {
+    setVoiceError(null);
+    if (!pc) f.setVoice(!state.voice);
+    else if (dictation.listening) dictation.stop();
+    else dictation.start(lang);
+  };
+  const micOn = pc ? dictation.listening : state.voice;
+  const line = (n: number) =>
+    nothingLinked ? 'Use Friday from here' : selected === null ? (pcs.error ? 'Could not connect' : 'Loading your PCs…') : statusLine(state, n, pc?.name);
+  const ready = selected !== null && state.conn === 'ready';
   const now = useNow(state.conn === 'offline');
-  const orb = orbState(state);
+  const orb = selected === null ? 'idle' : orbState(state);
 
   const submit = () => {
     if (f.runTask(text)) setText('');
@@ -115,18 +196,26 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
             <h1 className="truncate text-sm font-semibold leading-none text-[var(--ink)]">Friday</h1>
             <p className="fx-label mt-1 truncate leading-none !tracking-[0.16em]">Your PC, by voice or text</p>
           </div>
-          <Badge tone={connTone(state)}>
+          <Badge tone={selected === null ? 'neutral' : connTone(state)} className="min-w-0">
             <span className={cn('size-1.5 rounded-full bg-current', ready && 'animate-pulse')} />
-            {ready ? `Connected${state.version ? ` · ${state.version}` : ''}` : statusLine(state, now)}
+            <span className="max-w-[34vw] truncate sm:max-w-none">
+              {ready ? (pc ? pc.name : `Connected${state.version ? ` · ${state.version}` : ''}`) : nothingLinked ? 'Not linked' : line(now)}
+            </span>
           </Badge>
           <AnimatePresence>
             {ready && state.running && (
               <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="flex gap-2">
-                <Button size="sm" variant="secondary" onClick={() => (state.paused ? f.resume() : f.pause())}>
-                  {state.paused ? <Play /> : <Pause />} {state.paused ? 'Resume' : 'Pause'}
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="max-sm:size-11 max-sm:p-0"
+                  aria-label={state.paused ? 'Resume' : 'Pause'}
+                  onClick={() => (state.paused ? f.resume() : f.pause())}
+                >
+                  {state.paused ? <Play /> : <Pause />} <span className="max-sm:hidden">{state.paused ? 'Resume' : 'Pause'}</span>
                 </Button>
-                <Button size="sm" variant="destructive" onClick={f.stop}>
-                  <Square /> Stop
+                <Button size="sm" variant="destructive" className="max-sm:size-11 max-sm:p-0" aria-label="Stop" onClick={f.stop}>
+                  <Square /> <span className="max-sm:hidden">Stop</span>
                 </Button>
               </motion.div>
             )}
@@ -136,13 +225,13 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
         <div className="relative z-10 min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-5 px-4 pb-6 pt-4">
             <motion.div animate={{ scale: state.running ? 1.06 : 1 }} transition={{ type: 'spring', stiffness: 120, damping: 14 }}>
-              <FridayOrb state={orb} size={230} />
+              <FridayOrb state={orb} size={isMobile ? 168 : 230} />
             </motion.div>
 
             <div className="text-center">
               <AnimatePresence mode="wait">
                 <motion.p
-                  key={statusLine(state, now)}
+                  key={line(now)}
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
@@ -150,13 +239,50 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
                   className="text-xl font-semibold tracking-tight text-[var(--ink)]"
                   aria-live="polite"
                 >
-                  {statusLine(state, now)}
+                  {line(now)}
                 </motion.p>
               </AnimatePresence>
               {state.caption && ready && <p className="mx-auto mt-2 max-w-prose text-sm text-[var(--ink-3)]">{state.caption}</p>}
             </div>
 
-            {!ready && <Offline state={state} now={now} onStart={f.start} onRetry={f.retry} />}
+            {list !== null && !needLink && (
+              <PcPicker
+                devices={list}
+                selected={selected}
+                canUseHere={here}
+                onSelect={(id) => setPicked(id)}
+                onAdd={() => setAdding(true)}
+                onRemove={(id) => void pcs.remove(id).catch(() => pcs.refresh())}
+              />
+            )}
+
+            {needLink ? (
+              <LinkForm
+                key={adding ? 'add' : (pc?.id ?? 'first')}
+                again={adding ? undefined : pc?.name}
+                onLink={link}
+                onCancel={adding ? () => setAdding(false) : undefined}
+              />
+            ) : selected === null ? (
+              pcs.error && (
+                <div className="text-center text-sm text-[var(--ink-3)]">
+                  <p>{pcs.error}</p>
+                  <Button size="sm" variant="secondary" className="mt-3 h-10" onClick={() => void pcs.refresh()}>
+                    Retry
+                  </Button>
+                </div>
+              )
+            ) : pc ? (
+              state.conn === 'offline' && <RemoteOffline name={pc.name} onRetry={f.retry} />
+            ) : (
+              !ready && <Offline state={state} now={now} onStart={f.start} onRetry={f.retry} />
+            )}
+
+            {voiceError && (
+              <p role="alert" className="text-center text-xs text-amber-300">
+                {voiceError}
+              </p>
+            )}
 
             <AnimatePresence>
               {state.error && (
@@ -190,10 +316,10 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
                     <div className="min-w-0 flex-1 space-y-3">
                       <p className="text-sm text-[var(--ink)]">{state.approval.text}</p>
                       <div className="flex flex-wrap items-center gap-2">
-                        <Button size="sm" onClick={() => f.approve(state.approval!.id, true)}>
+                        <Button size="sm" className="max-sm:h-11 max-sm:px-5" onClick={() => f.approve(state.approval!.id, true)}>
                           <Check /> Allow
                         </Button>
-                        <Button size="sm" variant="secondary" onClick={() => f.approve(state.approval!.id, false)}>
+                        <Button size="sm" variant="secondary" className="max-sm:h-11" onClick={() => f.approve(state.approval!.id, false)}>
                           <X /> Don&apos;t allow
                         </Button>
                         <span className="text-xs text-[var(--ink-3)]">
@@ -206,7 +332,7 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
               )}
             </AnimatePresence>
 
-            {state.steps.length > 0 && (
+            {ready && state.steps.length > 0 && (
               <ul className="w-full space-y-1.5 rounded-2xl border border-[var(--line)] bg-[var(--fill)]/40 p-3" aria-label="Steps">
                 <AnimatePresence initial={false}>
                   {state.steps.map((s, i) => (
@@ -244,7 +370,7 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
                     transition={{ delay: 0.08 * i }}
                     whileHover={{ y: -2 }}
                     onClick={() => f.runTask(s)}
-                    className="rounded-full border border-[var(--line)] px-3.5 py-1.5 text-xs text-[var(--ink-2)] transition-colors hover:bg-[var(--fill)] hover:text-[var(--ink)]"
+                    className="rounded-full border border-[var(--line)] px-3.5 py-1.5 text-xs max-sm:py-3 text-[var(--ink-2)] transition-colors hover:bg-[var(--fill)] hover:text-[var(--ink)]"
                   >
                     {s}
                   </motion.button>
@@ -270,37 +396,72 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
             e.preventDefault();
             submit();
           }}
-          className="relative z-10 flex-shrink-0 px-3 pb-4 sm:px-5"
+          className="relative z-10 flex-shrink-0 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-5"
         >
+          {pc && ready && (
+            <div className="mx-auto mb-2 flex max-w-2xl justify-center gap-1" role="group" aria-label="Voice language">
+              {SPEECH_LANGS.map(([code, label]) => (
+                <button
+                  key={code}
+                  type="button"
+                  aria-pressed={lang === code}
+                  onClick={() => {
+                    setLang(code);
+                    try {
+                      localStorage.setItem(SPEECH_LANG_KEY, code);
+                    } catch {
+                      /* private mode */
+                    }
+                  }}
+                  className={cn(
+                    'h-9 min-w-11 rounded-full px-3 text-xs transition-colors',
+                    lang === code ? 'bg-[var(--fill-strong)] text-[var(--ink)]' : 'text-[var(--ink-3)]'
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="mx-auto flex max-w-2xl items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--base)]/90 py-1.5 pl-5 pr-1.5 shadow-xl shadow-black/20 backdrop-blur focus-within:border-[var(--accent)]/60">
             <input
               value={text}
               onChange={(e) => setText(e.target.value)}
               disabled={!ready}
               maxLength={2000}
-              placeholder={ready ? (state.running && !state.voice ? 'Add a correction for Friday…' : 'Ask Friday to do something on your PC…') : 'Friday is not connected'}
+              placeholder={
+                !ready
+                  ? 'Friday is not connected'
+                  : dictation.listening
+                    ? 'Listening…'
+                    : state.running && !state.voice
+                      ? 'Correct Friday…'
+                      : isMobile
+                        ? 'Ask Friday…'
+                        : 'Ask Friday to do something on your PC…'
+              }
               aria-label="Task for Friday"
-              className="min-w-0 flex-1 bg-transparent text-sm text-[var(--ink)] outline-none placeholder:text-[var(--ink-4)]"
+              className="min-w-0 flex-1 bg-transparent text-base text-[var(--ink)] outline-none sm:text-sm placeholder:text-[var(--ink-4)]"
             />
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   type="button"
                   size="icon"
-                  variant={state.voice ? 'default' : 'secondary'}
+                  variant={micOn ? 'default' : 'secondary'}
                   disabled={!ready}
-                  onClick={() => f.setVoice(!state.voice)}
-                  aria-pressed={state.voice}
-                  aria-label={state.voice ? 'End voice session' : 'Start voice session'}
-                  className={cn(state.voice && 'animate-pulse')}
+                  onClick={onMic}
+                  aria-pressed={micOn}
+                  aria-label={pc ? (micOn ? 'Stop listening' : 'Speak a task') : micOn ? 'End voice session' : 'Start voice session'}
+                  className={cn('max-sm:size-11', micOn && 'animate-pulse')}
                 >
                   <Mic />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>{state.voice ? 'End voice session' : 'Talk to Friday'}</TooltipContent>
+              <TooltipContent>{micOn ? (pc ? 'Stop listening' : 'End voice session') : 'Talk to Friday'}</TooltipContent>
             </Tooltip>
-            <Button type="submit" disabled={!ready || !text.trim()}>
-              <Send /> Run
+            <Button type="submit" className="max-sm:size-11 max-sm:p-0" aria-label="Run" disabled={!ready || !text.trim()}>
+              <Send /> <span className="max-sm:hidden">Run</span>
             </Button>
           </div>
         </form>

@@ -566,9 +566,9 @@ export function Sidebar({
       )}
 
       {/* Mode switcher — Chat / Code (Claude-style), just above the profile.
-          Code mode is a desktop-only surface (hidden on phones) and can be
-          switched off platform-wide by an admin. */}
-      <div className={`${enabled('code_mode') || enabled('friday_mode') ? 'hidden md:block' : 'hidden'} px-3 pt-2`}>
+          Code mode is hidden on phones; both can be switched off
+          platform-wide by an admin. */}
+      <div className={`${enabled('friday_mode') ? '' : enabled('code_mode') ? 'hidden md:block' : 'hidden'} px-3 pt-2`}>
         <div className="flex w-full rounded-lg border border-[var(--line)] bg-[var(--base)] p-0.5">
           {([['chat', 'Chat'], ['code', 'Code'], ['friday', 'Friday']] as const)
             .filter(([m]) => m === 'chat' || (m === 'code' ? enabled('code_mode') : enabled('friday_mode')))
@@ -576,7 +576,7 @@ export function Sidebar({
             <button
               key={m}
               onClick={() => onModeChange(m)}
-              className={`relative flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+              className={`relative flex-1 ${m === 'code' ? 'hidden md:flex' : 'flex'} items-center justify-center gap-1.5 px-3 py-2.5 md:py-1.5 rounded-md text-xs font-medium transition-colors ${
                 mode === m ? 'text-[var(--ink)]' : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
               }`}
             >

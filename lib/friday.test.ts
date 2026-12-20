@@ -5,6 +5,7 @@ import {
   fridayReducer,
   initialFridayState,
   orbState,
+  remoteSocketUrl,
   statusLine,
   type ServerMessage,
 } from './friday';
@@ -132,5 +133,55 @@ describe('FridayClient', () => {
     s.onmessage?.({ data: new ArrayBuffer(2) });
     expect(onMessage).not.toHaveBeenCalled();
     client.close();
+  });
+
+  it('reaches a linked PC: login first, then the code, then the token that PC issued', () => {
+    const storage = mem();
+    const socks: FakeSocket[] = [];
+    const open = (code?: string) => {
+      const client = new FridayClient({
+        onMessage: () => {}, onConn: () => {}, storage, remote: { deviceId: 7, code, auth: () => 'jwt' },
+        createSocket: () => { const s = new FakeSocket(); socks.push(s); return s; },
+      });
+      client.connect();
+      const s = socks[socks.length - 1];
+      s.onopen?.({});
+      expect(s.sent.map((x) => JSON.parse(x))).toEqual([{ type: 'auth', token: 'jwt', device_id: 7 }]);
+      s.onmessage?.({ data: '{"type":"relay_ready"}' });
+      return { client, s, hello: JSON.parse(s.sent[1]) };
+    };
+    const first = open('ABCD2345');
+    expect(first.hello).toEqual({ type: 'hello', code: 'ABCD2345' });
+    first.s.onmessage?.({ data: JSON.stringify({ type: 'welcome', paired: true, token: 'pc-tok', version: 'v', state: {} }) });
+    first.client.close();
+    expect(storage.getItem(FRIDAY_TOKEN_KEY)).toBeNull(); // never mixed up with this computer's own Friday
+    const second = open();
+    expect(second.hello).toEqual({ type: 'hello', token: 'pc-tok' });
+    second.client.close();
+  });
+
+  it('asks for a code instead of retrying when the PC does not know this phone', () => {
+    vi.useFakeTimers();
+    const storage = mem();
+    const socks: FakeSocket[] = [];
+    const conns: string[] = [];
+    const client = new FridayClient({
+      onMessage: () => {}, onConn: (s) => conns.push(s), storage, remote: { deviceId: 7, auth: () => 'jwt' },
+      createSocket: () => { const s = new FakeSocket(); socks.push(s); return s; },
+    });
+    client.connect();
+    socks[0].onmessage?.({ data: '{"type":"need_code"}' });
+    socks[0].onclose?.({});
+    vi.advanceTimersByTime(20000);
+    client.wake();
+    expect(socks).toHaveLength(1);
+    expect(conns.at(-1)).toBe('need_code');
+    client.close();
+    vi.useRealTimers();
+  });
+
+  it('builds the server address from the API address', () => {
+    expect(remoteSocketUrl('https://api.example/')).toBe('wss://api.example/friday/remote');
+    expect(remoteSocketUrl('http://127.0.0.1:8000')).toBe('ws://127.0.0.1:8000/friday/remote');
   });
 });
