@@ -837,3 +837,11 @@
   .fx-touch-text { padding-block: 12px; margin-block: -12px; }
   .fx-net__svg { max-width: 260px; margin: 0 auto; display: block; }
 }
+
+/* ── Chat composer: pill-shaped like Gemini / ChatGPT, with an accent glow on focus ── */
+.fx-console { border-radius: 28px; }
+.fx-console:focus-within {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
+              0 18px 50px -20px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+@media (max-width: 640px) { .fx-console { border-radius: 24px; } }

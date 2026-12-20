@@ -661,7 +661,7 @@ export function ChatArea({
             onUploadVideo={onUploadVideo}
             onAddUrl={onAddUrl}
           />
-          <p className="text-center text-[11px] text-[var(--ink-4)] mt-2.5">
+          <p className="text-center text-[11px] text-[var(--ink-4)]/80 mt-2">
             Close AI can search the web and may make mistakes. Verify important info.
           </p>
         </div>

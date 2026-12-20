@@ -727,7 +727,7 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
     return (
       <div className="group animate-msg-in flex flex-col items-end">
         {lightbox && <Lightbox src={lightbox} onClose={() => setLightbox(null)} />}
-        <div className="fx-msg-user max-w-[85%] bg-[var(--bubble)] text-[var(--ink)] rounded-2xl rounded-br-md border border-[var(--line)] px-4 py-2.5 text-[length:var(--chat-font-size,15px)] leading-7 shadow-sm">
+        <div className="fx-msg-user max-w-[85%] bg-[var(--bubble)] text-[var(--ink)] rounded-[22px] rounded-br-lg border border-[var(--line)] px-5 py-3 text-[length:var(--chat-font-size,15px)] leading-7 shadow-sm">
           {typeof message.image === 'string' && message.image.length > 0 ? (
             <button type="button" onClick={() => setLightbox(message.image!)} className="block cursor-zoom-in" title="Click to view full size">
               {/* eslint-disable-next-line @next/next/no-img-element */}

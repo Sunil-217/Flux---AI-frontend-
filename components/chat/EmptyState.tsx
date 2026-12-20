@@ -12,6 +12,8 @@
  */
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { motion } from 'framer-motion';
+import { useAuth } from '@/components/auth/AuthProvider';
 import { AICore } from '@/components/fx/AICore';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { Logo } from '@/components/layout/Logo';
@@ -117,6 +119,14 @@ export function EmptyState({
   // screen is most of the viewport, and the shader cost scales with area.
   const isMobile = useIsMobile();
   const [facts, setFacts] = useState<string[]>([]);
+  const { user } = useAuth();
+  const firstName = (user?.name ?? '').trim().split(/\s+/)[0] ?? '';
+  // Computed after mount so server and client markup agree.
+  const [greeting, setGreeting] = useState('Hello');
+  useEffect(() => {
+    const h = new Date().getHours();
+    setGreeting(h < 5 ? 'Hello' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening');
+  }, []);
 
   useEffect(() => {
     getMemoryFacts()
@@ -185,68 +195,85 @@ export function EmptyState({
 
   const isReturning = home.recent.length > 0 || home.agendaCount > 0;
 
-  // ── New user (or no history): simple welcome ──
+  // ── New user (or no history): Gemini-style welcome ──
   if (!isReturning) {
     return (
       <div className="relative h-full select-none overflow-y-auto overflow-x-hidden">
-        {/* The command surface. Copy and modules on the left, the core on the
-            right at true depth — two columns from md up so the object never sits
-            on top of the headline (the complaint with the old layout). Phones get
-            a small core above the copy. `idle` is truthful: this screen only
-            exists when nothing is running. */}
-        <div className="mx-auto grid min-h-full w-full max-w-5xl items-center gap-6 px-5 py-8 sm:px-8 md:grid-cols-[minmax(0,1fr)_auto] md:gap-12 md:px-12">
-          <div className="fx-seq order-2 text-left md:order-1">
-            <p className="fx-label mb-4">Flux Intelligence Core</p>
-            <h2 className="fx-display text-[2rem] leading-[1.05] sm:text-[2.6rem] md:text-[3rem] xl:text-[3.4rem]">
-              {hasSession ? t('How can I help you think?') : 'Welcome to Close AI'}
-            </h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--ink-3)] sm:text-[15px]">
-              {uploadedFile ? (
-                <>
-                  <span className="font-medium text-[var(--accent-fg)]">{uploadedFile}</span> is in
-                  this session&apos;s knowledge. Ask anything about it.
-                </>
-              ) : (
-                <>
-                  Attach sources, run cited research, or just ask — each session builds its own
-                  knowledge, and what matters is remembered across sessions.
-                </>
-              )}
-            </p>
+        <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center px-5 py-10 sm:px-8">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-6 flex"
+            aria-hidden
+          >
+            <AICore state="idle" size={isMobile ? 84 : 104} />
+          </motion.div>
 
-            {!hasSession && (
-              <button
-                onClick={onNewChat}
-                className="fx-press mt-7 rounded-xl bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_var(--fx-halo-strong)] transition-colors hover:bg-[var(--accent-strong)]"
-              >
-                Start a new chat
-              </button>
+          <motion.h2
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+            className="text-[2.1rem] font-semibold leading-[1.1] tracking-tight sm:text-[3rem]"
+          >
+            <span className="bg-gradient-to-r from-[var(--accent-fg)] via-[var(--ink)] to-[var(--ink-3)] bg-clip-text text-transparent">
+              {greeting}
+              {firstName ? `, ${firstName}` : ''}
+            </span>
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-2 text-[1.4rem] font-medium tracking-tight text-[var(--ink-3)] sm:text-[1.9rem]"
+          >
+            {uploadedFile ? (
+              <>
+                Ask anything about <span className="text-[var(--accent-fg)]">{uploadedFile}</span>
+              </>
+            ) : hasSession ? (
+              t('How can I help you think?')
+            ) : (
+              'Welcome to Close AI'
             )}
+          </motion.p>
 
-            {/* Command modules — the app's real capabilities, one per starter.
-                Each drops a stub into the composer; the number is an index, not
-                a metric. */}
-            {hasSession && onPickPrompt && (
-              <div className="fx-modules mt-7">
-                {STARTERS.map((s, i) => (
-                  <button key={s.label} type="button" onClick={() => onPickPrompt(s.text)} className="fx-module">
-                    <span className="fx-module__icon" aria-hidden>
-                      <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                        {s.icon}
+          {!hasSession && (
+            <button
+              onClick={onNewChat}
+              className="fx-press mt-8 w-fit rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_var(--fx-halo-strong)] transition-colors hover:bg-[var(--accent-strong)]"
+            >
+              Start a new chat
+            </button>
+          )}
+
+          {hasSession && onPickPrompt && (
+            <div className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {STARTERS.map((st, i) => (
+                <motion.button
+                  key={st.label}
+                  type="button"
+                  onClick={() => onPickPrompt(st.text)}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: 0.2 + i * 0.07, ease: [0.22, 1, 0.36, 1] }}
+                  whileHover={{ y: -4 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="group flex h-36 flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4 text-left transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--fill-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+                >
+                  <span className="text-[13.5px] font-medium leading-snug text-[var(--ink)]">{st.label}</span>
+                  <span className="flex items-end justify-between gap-2">
+                    <span className="text-[11.5px] leading-snug text-[var(--ink-3)]">{st.hint}</span>
+                    <span className="flex size-8 flex-shrink-0 items-center justify-center rounded-full bg-[var(--base)] text-[var(--accent-fg)] transition-transform group-hover:scale-110">
+                      <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden>
+                        {st.icon}
                       </svg>
                     </span>
-                    <span className="fx-module__title">{s.label}</span>
-                    <span className="fx-module__hint">{s.hint}</span>
-                    <span className="fx-label fx-module__idx tabular-nums">{String(i + 1).padStart(2, '0')}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="order-1 flex justify-center md:order-2 md:justify-end" aria-hidden>
-            <AICore state="idle" size={isMobile ? 170 : 300} />
-          </div>
+                  </span>
+                </motion.button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     );
