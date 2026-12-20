@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { motion } from 'framer-motion';
 import type { ChatSession } from '@/types';
 
 export interface PaletteAction {
@@ -74,12 +75,30 @@ export function CommandPalette({
 
   if (typeof document === 'undefined') return null;
 
+  const nActions = matchedActions.length;
+  const chatIcon = (
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8 10h8M8 14h5m-9 6l1.5-3A8 8 0 1119 9a8 8 0 01-11.5 7L4 20z" /></svg>
+  );
+
   return createPortal(
-    <div className="fixed inset-0 z-[110] flex items-start justify-center pt-[14vh] px-4">
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-lg rounded-2xl bg-[var(--elevated)] border border-[var(--line-strong)] shadow-2xl overflow-hidden">
-        <div className="flex items-center gap-2.5 px-4 border-b border-[var(--line)]">
-          <svg className="w-4 h-4 flex-shrink-0 text-[var(--ink-4)]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+    <div className="fixed inset-0 z-[110] flex items-start justify-center px-4 pt-[14vh]">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="absolute inset-0 bg-black/50 backdrop-blur-md"
+        onClick={onClose}
+      />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.97, y: -10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
+        className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-[var(--line-strong)] bg-[var(--elevated)] shadow-2xl shadow-black/40"
+      >
+        <div className="flex items-center gap-3 border-b border-[var(--line)] px-5">
+          <svg className="h-4 w-4 flex-shrink-0 text-[var(--ink-4)]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
             <circle cx="11" cy="11" r="7" />
             <path strokeLinecap="round" d="M21 21l-4.3-4.3" />
           </svg>
@@ -89,44 +108,63 @@ export function CommandPalette({
             onChange={(e) => search(e.target.value)}
             onKeyDown={onKey}
             placeholder="Search chats or run a command…"
-            className="flex-1 bg-transparent py-3.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none"
+            aria-label="Search chats or run a command"
+            className="flex-1 bg-transparent py-4 text-[15px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-4)]"
           />
-          <kbd className="text-[10px] text-[var(--ink-4)] border border-[var(--line)] rounded px-1.5 py-0.5">Esc</kbd>
+          <kbd className="rounded-md border border-[var(--line)] px-1.5 py-0.5 text-[10px] text-[var(--ink-4)]">Esc</kbd>
         </div>
-        <div className="max-h-[320px] overflow-y-auto py-1.5">
+
+        <div role="listbox" className="max-h-[340px] overflow-y-auto p-2">
           {items.length === 0 ? (
-            <p className="px-4 py-6 text-sm text-[var(--ink-4)] text-center">No results</p>
+            <p className="px-4 py-8 text-center text-sm text-[var(--ink-4)]">No results for &ldquo;{q}&rdquo;</p>
           ) : (
             items.map((it, i) => {
               const active = i === idx;
               const label = it.kind === 'action' ? it.a.label : it.s.title;
-              const icon =
-                it.kind === 'action' ? (
-                  it.a.icon
-                ) : (
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8 10h8M8 14h5m-9 6l1.5-3A8 8 0 1119 9a8 8 0 01-11.5 7L4 20z" /></svg>
-                );
+              const icon = it.kind === 'action' ? it.a.icon : chatIcon;
               const key = it.kind === 'action' ? `a:${it.a.id}` : `c:${it.s.id}`;
+              const heading =
+                i === 0 && nActions > 0 ? 'Actions' : i === nActions && it.kind === 'chat' ? 'Chats' : null;
               return (
-                <button
-                  key={key}
-                  onMouseEnter={() => setIdx(i)}
-                  onClick={() => run(i)}
-                  className={`flex items-center gap-3 w-full text-left px-4 py-2.5 text-sm transition-colors ${
-                    active ? 'bg-[var(--fill)] text-[var(--ink)]' : 'text-[var(--ink-2)]'
-                  }`}
-                >
-                  <span className="flex-shrink-0 text-[var(--ink-4)]">{icon}</span>
-                  <span className="truncate">{label}</span>
-                  {it.kind === 'action' && (
-                    <span className="ml-auto text-[10px] uppercase tracking-wide text-[var(--ink-4)]">Action</span>
+                <div key={key}>
+                  {heading && (
+                    <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-4)]">{heading}</p>
                   )}
-                </button>
+                  <button
+                    role="option"
+                    aria-selected={active}
+                    ref={active ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
+                    onMouseEnter={() => setIdx(i)}
+                    onClick={() => run(i)}
+                    className={`relative flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm transition-colors ${
+                      active ? 'text-[var(--ink)]' : 'text-[var(--ink-2)]'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="palette-active"
+                        className="absolute inset-0 rounded-2xl bg-[var(--fill-strong)]"
+                        transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                      />
+                    )}
+                    <span className="relative z-10 flex size-8 flex-shrink-0 items-center justify-center rounded-xl bg-[var(--fill)] text-[var(--ink-3)]">
+                      {icon}
+                    </span>
+                    <span className="relative z-10 truncate">{label}</span>
+                    {active && <kbd className="relative z-10 ml-auto rounded-md border border-[var(--line)] px-1.5 py-0.5 text-[10px] text-[var(--ink-4)]">↵</kbd>}
+                  </button>
+                </div>
               );
             })
           )}
         </div>
-      </div>
+
+        <div className="flex items-center gap-4 border-t border-[var(--line)] px-5 py-2.5 text-[11px] text-[var(--ink-4)]">
+          <span className="flex items-center gap-1.5"><kbd className="rounded border border-[var(--line)] px-1">↑</kbd><kbd className="rounded border border-[var(--line)] px-1">↓</kbd> navigate</span>
+          <span className="flex items-center gap-1.5"><kbd className="rounded border border-[var(--line)] px-1">↵</kbd> select</span>
+          <span className="ml-auto">{items.length} result{items.length === 1 ? '' : 's'}</span>
+        </div>
+      </motion.div>
     </div>,
     document.body
   );
