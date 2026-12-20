@@ -267,7 +267,7 @@ export function statusLine(s: FridayState, now: number = Date.now()): string {
     case 'offline':
       return 'Friday is not running on this PC';
     case 'pairing':
-      return 'Waiting for you to allow this page on the PC…';
+      return 'Click Allow in the Friday window on your PC (check the taskbar)…';
     case 'denied':
       return 'Not allowed on the PC';
     case 'ready':

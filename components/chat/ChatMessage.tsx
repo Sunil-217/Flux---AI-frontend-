@@ -76,8 +76,8 @@ function CodeBlock({ language, children }: { language: string; children: ReactNo
   };
   return (
     <>
-    <div className="my-4 rounded-xl border border-[var(--line)] overflow-hidden">
-      <div className="flex items-center justify-between px-3.5 py-1.5 border-b border-[var(--line)] bg-[var(--fill)]">
+    <div className="my-5 rounded-2xl border border-[var(--line)] overflow-hidden shadow-sm">
+      <div className="flex items-center justify-between px-4 py-2 border-b border-[var(--line)] bg-[var(--fill)]">
         <span className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-3)]">
           {language || 'code'}
         </span>
@@ -159,8 +159,8 @@ function CodeBlock({ language, children }: { language: string; children: ReactNo
 /* ─── Markdown renderers — theme-aware, readable prose ────────────────────── */
 const mdComponents: Components = {
   p: ({ children }) => <p className="mb-4 last:mb-0 leading-7 text-[var(--ink-2)]">{children}</p>,
-  h1: ({ children }) => <h1 className="text-lg font-semibold mb-3 mt-6 first:mt-0 text-[var(--ink)]">{children}</h1>,
-  h2: ({ children }) => <h2 className="text-base font-semibold mb-2.5 mt-5 first:mt-0 text-[var(--ink)]">{children}</h2>,
+  h1: ({ children }) => <h1 className="text-xl font-semibold tracking-tight mb-3 mt-7 first:mt-0 text-[var(--ink)]">{children}</h1>,
+  h2: ({ children }) => <h2 className="text-[17px] font-semibold tracking-tight mb-2.5 mt-6 first:mt-0 text-[var(--ink)]">{children}</h2>,
   h3: ({ children }) => <h3 className="text-[length:var(--chat-font-size,15px)] font-semibold mb-2 mt-4 first:mt-0 text-[var(--ink)]">{children}</h3>,
   ul: ({ children }) => <ul className="list-disc list-outside pl-5 mb-4 space-y-1.5 text-[var(--ink-2)] marker:text-[var(--accent-fg)]">{children}</ul>,
   ol: ({ children }) => <ol className="list-decimal list-outside pl-5 mb-4 space-y-1.5 text-[var(--ink-2)] marker:text-[var(--ink-4)]">{children}</ol>,
@@ -182,10 +182,10 @@ const mdComponents: Components = {
       }
       return <CodeBlock language={match?.[1] ?? ''}>{children}</CodeBlock>;
     }
-    return <code className="px-1.5 py-0.5 bg-[var(--fill)] rounded-md text-[13px] text-[var(--accent-fg)] font-mono" style={{ fontFamily: 'var(--code-font, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace)' }}>{children}</code>;
+    return <code className="px-1.5 py-0.5 bg-[var(--fill-strong)] rounded-md text-[13px] text-[var(--accent-fg)] font-mono" style={{ fontFamily: 'var(--code-font, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace)' }}>{children}</code>;
   },
   blockquote: ({ children }) => (
-    <blockquote className="border-l-2 border-[var(--line-strong)] pl-4 text-[var(--ink-3)] italic mb-4">{children}</blockquote>
+    <blockquote className="border-l-[3px] border-[var(--accent)]/50 bg-[var(--fill)] rounded-r-xl py-2 pl-4 pr-3 text-[var(--ink-3)] mb-4">{children}</blockquote>
   ),
   strong: ({ children }) => <strong className="font-semibold text-[var(--ink)]">{children}</strong>,
   em: ({ children }) => <em className="italic text-[var(--ink-2)]">{children}</em>,
@@ -194,9 +194,9 @@ const mdComponents: Components = {
       {children}
     </a>
   ),
-  hr: () => <hr className="border-[var(--line)] my-5" />,
+  hr: () => <hr className="border-[var(--line)] my-6" />,
   table: ({ children }) => (
-    <div className="overflow-x-auto mb-4 rounded-xl border border-[var(--line)]">
+    <div className="overflow-x-auto mb-5 rounded-2xl border border-[var(--line)]">
       <table className="w-full text-sm border-collapse">{children}</table>
     </div>
   ),
@@ -217,7 +217,7 @@ const mdComponents: Components = {
         src={url}
         alt={alt || ''}
         loading="lazy"
-        className="my-3 max-w-full w-auto h-auto max-h-[520px] rounded-xl border border-[var(--line)] shadow-sm bg-[var(--fill)]"
+        className="my-3 max-w-full w-auto h-auto max-h-[520px] rounded-2xl border border-[var(--line)] shadow-sm bg-[var(--fill)]"
       />
     );
   },
@@ -229,7 +229,7 @@ function IconButton({ onClick, title, danger, children }: { onClick: () => void;
       onClick={onClick}
       title={title}
       aria-label={title}
-      className={`p-1.5 rounded-lg text-[var(--ink-4)] transition-colors ${
+      className={`p-2 rounded-full text-[var(--ink-4)] transition-colors ${
         danger ? 'hover:text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)]' : 'hover:text-[var(--ink)] hover:bg-[var(--fill)]'
       }`}
     >
