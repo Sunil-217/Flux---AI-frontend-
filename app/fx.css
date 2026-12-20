@@ -667,10 +667,11 @@
 
 /* ── Chat messages ─────────────────────────────────────────────────────── */
 
-/* Assistant: an energy rail down the left that carries the reply. Static once
-   the message is complete; only a streaming reply's rail moves. */
-.fx-msg-ai { position: relative; padding-left: 14px; }
+/* Assistant: plain flowing text beside the avatar, like ChatGPT / Gemini. The old
+   left rail is kept in CSS but hidden. */
+.fx-msg-ai { position: relative; padding-left: 0; }
 .fx-msg-ai::before {
+  display: none;
   content: "";
   position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; border-radius: 2px;
   background: linear-gradient(180deg, var(--fx-halo-strong), color-mix(in srgb, var(--accent) 12%, transparent));

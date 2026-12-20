@@ -817,7 +817,7 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
 
   /* ── Assistant message ── */
   return (
-    <div className="group animate-msg-in flex gap-3 items-start">
+    <div className="group animate-msg-in flex gap-3.5 items-start">
       {lightbox && <Lightbox src={lightbox} onClose={() => setLightbox(null)} />}
       <AssistantAvatar />
       <div
@@ -834,7 +834,7 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
           </ReactMarkdown>
         )}
         {streaming && (
-          <span className="inline-block w-[3px] h-[1.05em] align-text-bottom bg-[var(--accent-fg)] rounded-[1px] animate-pulse ml-0.5" />
+          <span className="inline-block size-2.5 align-middle bg-[var(--accent-fg)] rounded-full animate-pulse ml-1 shadow-[0_0_12px_var(--accent)]" />
         )}
 
         {/* Interactive quiz (from /quiz) — renders below the "Quiz ready!" text */}
@@ -980,7 +980,7 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
 
         {/* Generated-video player (from /video slash command) */}
         {typeof message.videoUrl === 'string' && message.videoUrl.length > 0 && (
-          <div className="mt-3 rounded-xl border border-[var(--line)] overflow-hidden bg-black/40">
+          <div className="mt-3 rounded-2xl border border-[var(--line)] overflow-hidden bg-black/40">
             {/* Generated clips have no caption track to attach. */}
             <video
               src={message.videoUrl}
@@ -1004,7 +1004,7 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
 
         {translating && <p className="text-xs text-[var(--ink-4)] mt-2">Translating…</p>}
         {translated && (
-          <div className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--fill)] p-3">
+          <div className="mt-3 rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-4)]">
                 Translated · {tLang}
@@ -1038,7 +1038,7 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
                     onClick={() => setOpenSource(active ? null : i)}
                     title="Click to view the source text"
                     data-active={active ? 'true' : 'false'}
-                    className={`fx-press fx-capsule inline-flex items-center gap-1.5 text-xs rounded-lg px-2.5 py-1 border transition-colors ${
+                    className={`fx-press fx-capsule inline-flex items-center gap-1.5 text-xs rounded-full px-3 py-1.5 border transition-colors ${
                       active
                         ? 'bg-[var(--fill-hover)] border-[color-mix(in_srgb,var(--accent)_45%,transparent)] text-[var(--ink)] shadow-[0_0_18px_-8px_color-mix(in_srgb,var(--accent)_70%,transparent)]'
                         : 'text-[var(--ink-3)] bg-[var(--fill)] border-[var(--line)] hover:bg-[var(--fill-hover)] hover:text-[var(--ink-2)] hover:border-[var(--line-strong)]'
@@ -1063,7 +1063,7 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
                 {sourceGroups[openSource].items.map((src, k) => (
                   <div
                     key={`${k}-${(src.content || '').slice(0, 32)}`}
-                    className="text-[13px] text-[var(--ink-2)] bg-[var(--fill)] border border-[var(--line)] rounded-xl p-3 leading-relaxed max-h-52 overflow-y-auto whitespace-pre-wrap"
+                    className="text-[13px] text-[var(--ink-2)] bg-[var(--fill)] border border-[var(--line)] rounded-2xl p-4 leading-relaxed max-h-52 overflow-y-auto whitespace-pre-wrap"
                   >
                     {sourceGroups[openSource].items.length > 1 && (
                       <div className="text-[11px] font-medium text-[var(--ink-4)] mb-1.5 uppercase tracking-wide">
@@ -1083,7 +1083,7 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
             const total = message.variants!.length;
             const idx = message.variantIndex ?? total - 1;
             return (
-              <div className="flex items-center gap-1 mt-2">
+              <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--fill)] px-1 py-0.5">
                 <button
                   onClick={() => onVariant?.(message.id, idx - 1)}
                   disabled={idx <= 0}
@@ -1110,7 +1110,7 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
           })()}
 
         {whyOpen && onFeedback && (
-          <div className="fx-glass mt-2 max-w-md p-3">
+          <div className="fx-glass mt-2 max-w-md rounded-2xl p-4">
             <p className="fx-label mb-2">What went wrong?</p>
             <div className="flex flex-wrap gap-1.5">
               {['Inaccurate', 'Too long', "Didn't follow instructions", 'Unsafe or inappropriate', 'Just not helpful'].map((r) => (
@@ -1130,7 +1130,7 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
           </div>
         )}
 
-        <div className="flex items-center gap-0.5 mt-1.5 -ml-1.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 transition-opacity duration-150">
+        <div className="flex items-center gap-0.5 mt-2.5 -ml-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 transition-opacity duration-150">
           <IconButton onClick={handleCopy} title="Copy">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
           </IconButton>
