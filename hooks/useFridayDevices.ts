@@ -1,47 +1,34 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { forgetRemoteToken } from '@/lib/friday';
-import { apiError, linkFridayDevice, listFridayDevices, removeFridayDevice, type FridayDevice } from '@/services/api';
+import { useEffect, useState } from 'react';
+import { apiError, listFridayDevices, type FridayDevice } from '@/services/api';
 
-/** The PCs linked to this account. */
-export function useFridayDevices() {
+const POLL_MS = 8000;
+
+/** The PCs with Friday on this account. While `waiting`, looks again every few seconds so a PC that comes on is found. */
+export function useFridayDevices(enabled: boolean, waiting: boolean) {
   const [devices, setDevices] = useState<FridayDevice[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const refresh = useCallback(
-    () =>
+  useEffect(() => {
+    if (!enabled) return;
+    let gone = false;
+    const load = () =>
       listFridayDevices().then(
         (d) => {
+          if (gone) return;
           setDevices(d);
           setError(null);
         },
-        (e) => setError(apiError(e, 'Could not load your PCs. Check the connection and try again.'))
-      ),
-    []
-  );
+        (e) => !gone && setError(apiError(e, 'Could not reach Flux. Check the connection.'))
+      );
+    void load();
+    const id = waiting ? setInterval(() => void load(), POLL_MS) : undefined;
+    return () => {
+      gone = true;
+      clearInterval(id);
+    };
+  }, [enabled, waiting]);
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
-
-  const link = useCallback(
-    async (code: string) => {
-      const d = await linkFridayDevice(code);
-      await refresh();
-      return d;
-    },
-    [refresh]
-  );
-
-  const remove = useCallback(
-    async (id: number) => {
-      await removeFridayDevice(id);
-      forgetRemoteToken(id);
-      await refresh();
-    },
-    [refresh]
-  );
-
-  return { devices, error, refresh, link, remove };
+  return { devices, error };
 }

@@ -1545,7 +1545,6 @@ export interface FridayDevice {
   id: number;
   name: string;
   online: boolean;
-  created_at: string;
 }
 
 export async function listFridayDevices(): Promise<FridayDevice[]> {
@@ -1554,8 +1553,4 @@ export async function listFridayDevices(): Promise<FridayDevice[]> {
 
 export async function linkFridayDevice(code: string): Promise<FridayDevice> {
   return (await client.post<{ device: FridayDevice }>('/friday/link', { code })).data.device;
-}
-
-export async function removeFridayDevice(id: number): Promise<void> {
-  await client.delete(`/friday/devices/${id}`);
 }

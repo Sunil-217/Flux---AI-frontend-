@@ -8,11 +8,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useFriday } from '@/hooks/useFriday';
-import { LinkForm, PcPicker } from '@/components/friday/RemotePc';
 import { useDictation } from '@/hooks/useDictation';
 import { useFridayDevices } from '@/hooks/useFridayDevices';
 import { useIsMobile } from '@/hooks/useIsMobile';
-import { isStarting, orbState, statusLine, type FridayState, type RemoteTarget } from '@/lib/friday';
+import { isStarting, orbState, statusLine, type FridayState } from '@/lib/friday';
 import { cn } from '@/lib/utils';
 
 const SUGGESTIONS = [
@@ -21,7 +20,7 @@ const SUGGESTIONS = [
   'Look at my screen and tell me what is open',
 ];
 
-/** Friday itself only runs on Windows. Everything else (phones, tablets, Macs, Linux) uses a linked PC. */
+/** Friday itself only runs on Windows. Everything else (phones, tablets, Macs, Linux) uses the user's PC, through the same account. */
 function isWindowsPc(): boolean {
   return typeof navigator !== 'undefined' && /Windows NT/.test(navigator.userAgent);
 }
@@ -87,7 +86,7 @@ function Offline({ state, now, onStart, onRetry }: { state: FridayState; now: nu
           <p className="text-[var(--ink-2)]">Friday runs on your PC because it moves the mouse and reads the screen.</p>
           <p className="text-[var(--ink-3)]">
             Press Start. First time only: run <code className="rounded bg-[var(--fill)] px-1">backend\friday\run.bat</code> once. After that it starts
-            by itself when you sign in.
+            by itself when you sign in. If the browser asks to connect to apps on this device, choose Allow.
           </p>
         </div>
       )}
@@ -109,40 +108,36 @@ function Offline({ state, now, onStart, onRetry }: { state: FridayState; now: nu
 
 const LABEL: Record<string, string> = { task: 'You', you: 'Heard', said: 'Friday', done: 'Done', stopped: 'Stopped' };
 
-function RemoteOffline({ name, onRetry }: { name: string; onRetry: () => void }) {
+function RemoteOffline({ name, error }: { name?: string; error: string | null }) {
   return (
-    <motion.div
+    <motion.p
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--fill)]/60 p-5 text-center text-sm text-[var(--ink-2)] backdrop-blur"
     >
-      <p>Turn on {name}, sign in to Windows and make sure Friday is running. This page connects by itself.</p>
-      <Button size="sm" variant="secondary" className="mt-4 h-10" onClick={onRetry}>
-        Retry now
-      </Button>
-    </motion.div>
+      {error ??
+        (name
+          ? `Turn on ${name} and sign in to Windows. Friday connects here by itself.`
+          : 'Open Flux on your Windows PC with this same account and choose Friday. It then works here too.')}
+    </motion.p>
   );
 }
 
 export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   const [here] = useState(isWindowsPc);
-  const pcs = useFridayDevices();
-  // null = the default: this PC on Windows, otherwise the first linked PC that is on.
-  const [picked, setPicked] = useState<number | 'here' | null>(null);
-  const [linked, setLinked] = useState<RemoteTarget | null>(null); // the PC just linked, with its one-time code
-  const [adding, setAdding] = useState(false);
+  // On Windows this is always the Friday on this PC. Anywhere else it is the PC of the same account.
+  const [waiting, setWaiting] = useState(true);
+  const pcs = useFridayDevices(!here, waiting);
+  const [picked, setPicked] = useState<number | null>(null);
+  const list = pcs.devices ?? [];
+  const pc = here ? undefined : (list.find((d) => d.id === picked) ?? list.find((d) => d.online) ?? list[0]);
+  const pcId = pc?.id;
+  const remote = useMemo(() => (pcId === undefined ? null : { deviceId: pcId }), [pcId]);
 
-  const list = pcs.devices;
-  const auto = here ? 'here' : ((list?.find((d) => d.online) ?? list?.[0])?.id ?? null);
-  const selected = picked !== null && (picked === 'here' || list?.some((d) => d.id === picked)) ? picked : auto;
-  const pc = typeof selected === 'number' ? list?.find((d) => d.id === selected) : undefined;
-  const remote = useMemo<RemoteTarget | null>(
-    () => (typeof selected !== 'number' ? null : linked?.deviceId === selected ? linked : { deviceId: selected }),
-    [selected, linked]
-  );
-
-  const f = useFriday(selected !== null, remote);
+  const f = useFriday(here || remote !== null, remote);
   const { state } = f;
+  const ready = (here || pc !== undefined) && state.conn === 'ready';
+  if (waiting === ready) setWaiting(!ready);
   const isMobile = useIsMobile();
   const [text, setText] = useState('');
   const [lang, setLang] = useState(savedLang);
@@ -152,15 +147,6 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
     if (runTask(t)) setText('');
   };
   const dictation = useDictation(setText, onSpoken, setVoiceError);
-  const nothingLinked = selected === null && list !== null;
-  const needLink = adding || nothingLinked || (pc !== undefined && state.conn === 'need_code');
-
-  const link = async (code: string) => {
-    const d = await pcs.link(code);
-    setLinked({ deviceId: d.id, code });
-    setPicked(d.id);
-    setAdding(false);
-  };
   const onMic = () => {
     setVoiceError(null);
     if (!pc) f.setVoice(!state.voice);
@@ -168,11 +154,10 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
     else dictation.start(lang);
   };
   const micOn = pc ? dictation.listening : state.voice;
-  const line = (n: number) =>
-    nothingLinked ? 'Use Friday from here' : selected === null ? (pcs.error ? 'Could not connect' : 'Loading your PCs…') : statusLine(state, n, pc?.name);
-  const ready = selected !== null && state.conn === 'ready';
+  const line = (n: number) => (here || pc ? statusLine(state, n, pc?.name) : pcs.devices ? 'Friday is not on yet' : pcs.error ? 'Could not connect' : 'Connecting…');
+
   const now = useNow(state.conn === 'offline');
-  const orb = selected === null ? 'idle' : orbState(state);
+  const orb = here || pc ? orbState(state) : 'idle';
 
   const submit = () => {
     if (f.runTask(text)) setText('');
@@ -196,10 +181,10 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
             <h1 className="truncate text-sm font-semibold leading-none text-[var(--ink)]">Friday</h1>
             <p className="fx-label mt-1 truncate leading-none !tracking-[0.16em]">Your PC, by voice or text</p>
           </div>
-          <Badge tone={selected === null ? 'neutral' : connTone(state)} className="min-w-0">
+          <Badge tone={here || pc ? connTone(state) : 'neutral'} className="min-w-0">
             <span className={cn('size-1.5 rounded-full bg-current', ready && 'animate-pulse')} />
             <span className="max-w-[34vw] truncate sm:max-w-none">
-              {ready ? (pc ? pc.name : `Connected${state.version ? ` · ${state.version}` : ''}`) : nothingLinked ? 'Not linked' : line(now)}
+              {ready ? (pc ? pc.name : `Connected${state.version ? ` · ${state.version}` : ''}`) : line(now)}
             </span>
           </Badge>
           <AnimatePresence>
@@ -245,38 +230,27 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
               {state.caption && ready && <p className="mx-auto mt-2 max-w-prose text-sm text-[var(--ink-3)]">{state.caption}</p>}
             </div>
 
-            {list !== null && !needLink && (
-              <PcPicker
-                devices={list}
-                selected={selected}
-                canUseHere={here}
-                onSelect={(id) => setPicked(id)}
-                onAdd={() => setAdding(true)}
-                onRemove={(id) => void pcs.remove(id).catch(() => pcs.refresh())}
-              />
+            {!here && list.length > 1 && (
+              <div className="flex w-full flex-wrap justify-center gap-2" role="group" aria-label="Which PC">
+                {list.map((d) => (
+                  <button
+                    key={d.id}
+                    aria-pressed={d.id === pcId}
+                    onClick={() => setPicked(d.id)}
+                    className={cn(
+                      'h-10 max-w-[60vw] truncate rounded-full border px-4 text-xs font-medium transition-colors',
+                      d.id === pcId ? 'border-[var(--accent)]/50 bg-[var(--accent)]/10 text-[var(--ink)]' : 'border-[var(--line)] text-[var(--ink-3)]'
+                    )}
+                  >
+                    {d.name}
+                  </button>
+                ))}
+              </div>
             )}
 
-            {needLink ? (
-              <LinkForm
-                key={adding ? 'add' : (pc?.id ?? 'first')}
-                again={adding ? undefined : pc?.name}
-                onLink={link}
-                onCancel={adding ? () => setAdding(false) : undefined}
-              />
-            ) : selected === null ? (
-              pcs.error && (
-                <div className="text-center text-sm text-[var(--ink-3)]">
-                  <p>{pcs.error}</p>
-                  <Button size="sm" variant="secondary" className="mt-3 h-10" onClick={() => void pcs.refresh()}>
-                    Retry
-                  </Button>
-                </div>
-              )
-            ) : pc ? (
-              state.conn === 'offline' && <RemoteOffline name={pc.name} onRetry={f.retry} />
-            ) : (
-              !ready && <Offline state={state} now={now} onStart={f.start} onRetry={f.retry} />
-            )}
+            {here
+              ? !ready && <Offline state={state} now={now} onStart={f.start} onRetry={f.retry} />
+              : !ready && (pc ? state.conn === 'offline' : pcs.devices || pcs.error) && <RemoteOffline name={pc?.name} error={pcs.error} />}
 
             {voiceError && (
               <p role="alert" className="text-center text-xs text-amber-300">

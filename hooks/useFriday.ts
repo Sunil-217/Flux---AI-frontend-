@@ -10,11 +10,25 @@ import {
   type ClientMessage,
   type RemoteTarget,
 } from '@/lib/friday';
-import { API_BASE, getToken } from '@/services/api';
+import { API_BASE, getToken, linkFridayDevice, listFridayDevices } from '@/services/api';
 
 /**
- * Connects to Friday while `active` is true (Friday mode is open): the companion on this PC, or with `remote` a PC
- * linked to the account. Pass a new `remote` object to reconnect (for example after typing a code).
+ * Makes the Friday on this PC work from the same account on other devices. Runs quietly: if it fails, Friday here still
+ * works and the next visit tries again.
+ */
+async function shareWithAccount(deviceId: number | null | undefined, ask: () => void) {
+  if (deviceId === undefined || !getToken()) return; // an older Friday, or signed out
+  try {
+    const mine = await listFridayDevices();
+    if (!mine.some((d) => d.id === deviceId)) ask();
+  } catch {
+    /* offline */
+  }
+}
+
+/**
+ * Connects to Friday while `active` is true (Friday mode is open): the companion on this PC, or with `remote` the
+ * user's PC somewhere else.
  */
 export function useFriday(active: boolean, remote: RemoteTarget | null = null) {
   const [state, dispatch] = useReducer(fridayReducer, initialFridayState);
@@ -39,7 +53,12 @@ export function useFriday(active: boolean, remote: RemoteTarget | null = null) {
     dispatch({ type: 'reset' });
     const c = new FridayClient({
       ...(remote ? { url: remoteSocketUrl(API_BASE), remote: { ...remote, auth: getToken } } : {}),
-      onMessage: (msg) => dispatch({ type: 'server', msg }),
+      onMessage: (msg) => {
+        dispatch({ type: 'server', msg });
+        if (remote) return;
+        if (msg.type === 'welcome') void shareWithAccount(msg.device_id, () => c.send({ type: 'link_account', server: API_BASE }));
+        else if (msg.type === 'link_code' && msg.code) void linkFridayDevice(msg.code).catch(() => {});
+      },
       onConn: (status) => dispatch({ type: 'conn', status }),
     });
     client.current = c;

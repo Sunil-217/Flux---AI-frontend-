@@ -5,8 +5,8 @@
  * It exposes a WebSocket on 127.0.0.1 only. The first time this page connects, the person at the PC must click
  * Allow in a dialog; Friday then issues a token that is kept in localStorage and presented on later visits.
  *
- * On a phone, tablet, Mac or another computer the same protocol travels through the Flux server to a PC the user
- * linked to their account (backend/app/api/routes/friday.py). The PC still checks every new phone itself.
+ * On a phone, tablet, Mac or another computer the same protocol travels through the Flux server to the user's PC. The
+ * same Flux account is all it takes: the page on the PC ties that PC to the account by itself (link_account).
  *
  * Everything below is plain TypeScript with no React so it can be unit-tested without a browser.
  */
@@ -14,7 +14,7 @@
 const FRIDAY_URL = process.env.NEXT_PUBLIC_FRIDAY_URL || 'ws://127.0.0.1:8765';
 export const FRIDAY_TOKEN_KEY = 'close_ai_friday_token';
 
-type ConnStatus = 'connecting' | 'offline' | 'pairing' | 'denied' | 'need_code' | 'ready';
+type ConnStatus = 'connecting' | 'offline' | 'pairing' | 'denied' | 'ready';
 type StepState = 'running' | 'ok' | 'failed' | 'skipped';
 export type OrbState = 'idle' | 'connecting' | 'listening' | 'thinking' | 'acting' | 'done' | 'error';
 
@@ -72,10 +72,10 @@ export const initialFridayState: FridayState = {
 
 // ---- messages from Friday --------------------------------------------------------------------
 export type ServerMessage =
-  | { type: 'welcome'; paired: boolean; token?: string; version: string; state: Partial<WireState> }
+  | { type: 'welcome'; paired: boolean; token?: string; device_id?: number | null; version: string; state: Partial<WireState> }
   | { type: 'pair_pending' }
   | { type: 'pair_denied' }
-  | { type: 'need_code' }
+  | { type: 'link_code'; code: string | null }
   | { type: 'relay_ready' }
   | { type: 'pc_offline' }
   | { type: 'relay_error'; message: string }
@@ -104,7 +104,8 @@ interface WireState {
 
 export type ClientMessage =
   | { type: 'auth'; token: string; device_id: number }
-  | { type: 'hello'; token?: string; code?: string }
+  | { type: 'hello'; token?: string }
+  | { type: 'link_account'; server: string }
   | { type: 'task'; text: string }
   | { type: 'stop' }
   | { type: 'pause' }
@@ -175,10 +176,9 @@ function reduceServer(s: FridayState, m: ServerMessage, now: number): FridayStat
       return { ...s, conn: 'pairing' };
     case 'pair_denied':
       return { ...s, conn: 'denied' };
-    case 'need_code':
-      return { ...s, conn: 'need_code' };
     case 'relay_error':
       return { ...s, error: m.message };
+    case 'link_code':
     case 'relay_ready':
     case 'pc_offline':
       return s; // the connection status says it
@@ -285,8 +285,6 @@ export function statusLine(s: FridayState, now: number = Date.now(), pcName?: st
       return 'Connecting to Friday…';
     case 'offline':
       return pcName ? `${pcName} is not reachable` : 'Friday is not running on this PC';
-    case 'need_code':
-      return 'Link this device with a code';
     case 'pairing':
       return 'Click Allow in the Friday window on your PC (check the taskbar)…';
     case 'denied':
@@ -325,25 +323,13 @@ type WS = {
   onerror: ((ev: unknown) => void) | null;
 };
 
-/** A linked PC reached through the Flux server instead of this computer's own Friday. */
+/** The user's PC, reached through the Flux server instead of this computer's own Friday. */
 export interface RemoteTarget {
   deviceId: number;
-  /** The one-time code from the PC, when this device was just linked. */
-  code?: string;
 }
-
-const REMOTE_TOKEN_KEY = 'close_ai_friday_remote:';
 
 export function remoteSocketUrl(apiBase: string): string {
   return `${apiBase.replace(/\/+$/, '').replace(/^http/, 'ws')}/friday/remote`;
-}
-
-export function forgetRemoteToken(deviceId: number): void {
-  try {
-    window.localStorage.removeItem(REMOTE_TOKEN_KEY + deviceId);
-  } catch {
-    /* private mode */
-  }
 }
 
 export interface ClientOptions {
@@ -371,10 +357,6 @@ export class FridayClient {
   private get storage() {
     if (this.opts.storage !== undefined) return this.opts.storage;
     return typeof window !== 'undefined' ? window.localStorage : null;
-  }
-
-  private get tokenKey(): string {
-    return this.opts.remote ? REMOTE_TOKEN_KEY + this.opts.remote.deviceId : FRIDAY_TOKEN_KEY;
   }
 
   connect(): void {
@@ -417,7 +399,7 @@ export class FridayClient {
 
   forgetToken(): void {
     try {
-      this.storage?.removeItem(this.tokenKey);
+      this.storage?.removeItem(FRIDAY_TOKEN_KEY);
     } catch {
       /* private mode */
     }
@@ -426,12 +408,11 @@ export class FridayClient {
   private hello(ws: WS): void {
     let token: string | undefined;
     try {
-      token = this.storage?.getItem(this.tokenKey) ?? undefined;
+      token = this.opts.remote ? undefined : (this.storage?.getItem(FRIDAY_TOKEN_KEY) ?? undefined);
     } catch {
       token = undefined;
     }
-    const code = this.opts.remote?.code;
-    ws.send(JSON.stringify({ type: 'hello', ...(token ? { token } : {}), ...(code ? { code } : {}) } satisfies ClientMessage));
+    ws.send(JSON.stringify({ type: 'hello', ...(token ? { token } : {}) } satisfies ClientMessage));
   }
 
   private open(): void {
@@ -466,7 +447,7 @@ export class FridayClient {
         this.attempt = 0;
         if (msg.token) {
           try {
-            this.storage?.setItem(this.tokenKey, msg.token);
+            this.storage?.setItem(FRIDAY_TOKEN_KEY, msg.token);
           } catch {
             /* private mode: pairing will be asked again next time */
           }
@@ -479,10 +460,6 @@ export class FridayClient {
         this.opts.onConn('denied');
       } else if (msg.type === 'relay_ready') {
         this.hello(ws);
-      } else if (msg.type === 'need_code') {
-        this.denied = true; // a retry would be refused the same way: the user has to type a code first
-        this.forgetToken();
-        this.opts.onConn('need_code');
       } else if (msg.type === 'relay_error') {
         this.denied = true;
         this.opts.onConn('offline');
