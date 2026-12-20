@@ -1,5 +1,6 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
@@ -82,8 +83,8 @@ import { FEATURE_GROUPS } from '@/lib/features';
 
 type Tab = 'dashboard' | 'users' | 'apps' | 'plans' | 'payments' | 'reviews' | 'broadcast' | 'invites' | 'webhooks' | 'features' | 'audit';
 
-const headingCls = 'text-base font-semibold text-[var(--ink)]';
-const subCls = 'text-xs text-[var(--ink-3)] mt-0.5';
+const headingCls = 'text-2xl font-semibold tracking-tight text-[var(--ink)]';
+const subCls = 'text-sm text-[var(--ink-3)] mt-1';
 
 function fmt(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
@@ -169,16 +170,18 @@ function KpiCard({
   accent?: boolean;
 }) {
   return (
-    <div
-      className={`relative overflow-hidden rounded-2xl border p-4 ${
+    <motion.div
+      whileHover={{ y: -3 }}
+      transition={{ type: 'spring', stiffness: 380, damping: 26 }}
+      className={`relative overflow-hidden rounded-2xl border p-5 ${
         accent
-          ? 'border-[var(--accent)]/40 bg-gradient-to-br from-[var(--accent)]/12 to-transparent'
-          : 'border-[var(--line)] bg-[var(--fill)]'
+          ? 'border-[var(--accent)]/40 bg-gradient-to-br from-[var(--accent)]/14 to-transparent'
+          : 'border-[var(--line)] bg-[var(--fill)] hover:border-[var(--line-strong)]'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[28px] leading-none font-semibold text-[var(--ink)] tabular-nums">{value}</p>
+          <p className="text-[30px] leading-none font-semibold tracking-tight text-[var(--ink)] tabular-nums">{value}</p>
           <p className="text-xs text-[var(--ink-3)] mt-2">{label}</p>
           {hint && <p className="text-[10px] text-[var(--ink-4)] mt-0.5">{hint}</p>}
         </div>
@@ -190,7 +193,7 @@ function KpiCard({
           {icon}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -3484,82 +3487,125 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
 
   if (typeof document === 'undefined') return null;
 
-  const nav: { key: Tab; label: string }[] = [
-    { key: 'dashboard', label: 'Dashboard' },
-    { key: 'users', label: 'Users' },
-    { key: 'apps', label: 'Developers' },
-    { key: 'plans', label: 'Plans' },
-    { key: 'payments', label: 'Payment Gateways' },
-    { key: 'reviews', label: 'Code Reviews' },
-    { key: 'broadcast', label: 'Announcements' },
-    { key: 'invites', label: 'Invites' },
-    { key: 'webhooks', label: 'Webhooks' },
-    { key: 'features', label: 'Features' },
-    { key: 'audit', label: 'Audit log' },
+  const groups: { title: string; items: { key: Tab; label: string }[] }[] = [
+    {
+      title: 'Overview',
+      items: [{ key: 'dashboard', label: 'Dashboard' }],
+    },
+    {
+      title: 'People',
+      items: [
+        { key: 'users', label: 'Users' },
+        { key: 'invites', label: 'Invites' },
+        { key: 'broadcast', label: 'Announcements' },
+      ],
+    },
+    {
+      title: 'Business',
+      items: [
+        { key: 'plans', label: 'Plans' },
+        { key: 'payments', label: 'Payment Gateways' },
+        { key: 'apps', label: 'Developers' },
+      ],
+    },
+    {
+      title: 'Platform',
+      items: [
+        { key: 'features', label: 'Features' },
+        { key: 'webhooks', label: 'Webhooks' },
+        { key: 'reviews', label: 'Code Reviews' },
+        { key: 'audit', label: 'Audit log' },
+      ],
+    },
   ];
+  const nav = groups.flatMap((g) => g.items);
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex flex-col bg-[var(--base)]">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 md:px-7 h-16 flex-shrink-0 border-b border-[var(--line)] bg-[var(--panel)]">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="relative flex h-16 flex-shrink-0 items-center justify-between border-b border-[var(--line)] bg-[var(--panel)]/80 px-5 backdrop-blur-xl md:px-7">
+        <div className="flex min-w-0 items-center gap-3">
           <Logo size={30} />
           <div className="min-w-0">
-            <h2 className="text-lg font-display font-medium text-[var(--ink)] tracking-tight leading-none flex items-center gap-2">
+            <h2 className="font-display flex items-center gap-2 text-lg font-medium leading-none tracking-tight text-[var(--ink)]">
               Admin
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--accent-fg)] bg-[var(--accent)]/10 rounded-full px-2 py-0.5">
+              <span className="rounded-full bg-[var(--accent)]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--accent-fg)]">
                 Control panel
               </span>
             </h2>
-            <p className="text-[11px] text-[var(--ink-4)] mt-1 leading-none">Close AI · Fluxera</p>
+            <p className="mt-1 text-[11px] leading-none text-[var(--ink-4)]">Close AI · Fluxera</p>
           </div>
         </div>
         <button
           onClick={onClose}
-          className="flex items-center gap-1.5 text-sm font-medium text-[var(--ink-3)] hover:text-[var(--ink)] rounded-lg px-3 py-1.5 hover:bg-[var(--fill)] transition-colors"
+          className="flex items-center gap-1.5 rounded-full border border-[var(--line)] px-4 py-1.5 text-sm font-medium text-[var(--ink-3)] transition-colors hover:bg-[var(--fill)] hover:text-[var(--ink)]"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
           Back to app
         </button>
       </div>
 
-      <div className="flex flex-col md:flex-row flex-1 min-h-0">
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {/* Nav */}
-        <nav className="flex md:flex-col md:w-56 flex-shrink-0 border-b md:border-b-0 md:border-r border-[var(--line)] bg-[var(--panel)]/40 p-2 md:p-4 gap-1 md:gap-1.5 overflow-x-auto md:overflow-y-auto">
-          {nav.map((n) => (
-            <button
-              key={n.key}
-              onClick={() => setTab(n.key)}
-              className={`flex items-center gap-2 md:gap-3 flex-shrink-0 md:w-full text-left whitespace-nowrap px-3 md:px-3.5 py-2 md:py-2.5 rounded-xl text-sm transition-colors ${
-                tab === n.key
-                  ? 'bg-[var(--fill-strong)] text-[var(--ink)] font-medium'
-                  : 'text-[var(--ink-3)] hover:bg-[var(--fill)] hover:text-[var(--ink-2)]'
-              }`}
-            >
-              {navIcon(n.key)}
-              {n.label}
-              {n.key === 'reviews' && reviewCount > 0 && (
-                <span className="ml-auto text-[10px] font-bold bg-[var(--fx-danger)] text-white rounded-full px-1.5 py-0.5 min-w-[18px] text-center">{reviewCount}</span>
-              )}
-            </button>
+        <nav className="flex flex-shrink-0 gap-1 overflow-x-auto border-b border-[var(--line)] bg-[var(--panel)]/40 p-2 md:w-60 md:flex-col md:gap-0.5 md:overflow-y-auto md:border-b-0 md:border-r md:p-4">
+          {groups.map((g) => (
+            <div key={g.title} className="flex flex-shrink-0 gap-1 md:block md:space-y-0.5 md:pb-3">
+              <p className="hidden px-3.5 pb-1.5 pt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-4)] md:block">
+                {g.title}
+              </p>
+              {g.items.map((n) => (
+                <button
+                  key={n.key}
+                  onClick={() => setTab(n.key)}
+                  aria-current={tab === n.key ? 'page' : undefined}
+                  className={`relative flex flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-left text-sm transition-colors md:w-full md:gap-3 md:px-3.5 md:py-2.5 ${
+                    tab === n.key ? 'font-medium text-[var(--ink)]' : 'text-[var(--ink-3)] hover:bg-[var(--fill)] hover:text-[var(--ink-2)]'
+                  }`}
+                >
+                  {tab === n.key && (
+                    <motion.span
+                      layoutId="admin-nav-pill"
+                      className="absolute inset-0 rounded-xl bg-[var(--fill-strong)]"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <span className="relative z-10 flex w-full items-center gap-2 md:gap-3">
+                    {navIcon(n.key)}
+                    {n.label}
+                    {n.key === 'reviews' && reviewCount > 0 && (
+                      <span className="ml-auto min-w-[18px] rounded-full bg-[var(--fx-danger)] px-1.5 py-0.5 text-center text-[10px] font-bold text-white">
+                        {reviewCount}
+                      </span>
+                    )}
+                  </span>
+                </button>
+              ))}
+            </div>
           ))}
         </nav>
 
         {/* Content — fills the full page width (no max-width cap) */}
-        <div key={tab} className="animate-fade-in flex-1 min-w-0 overflow-y-auto scroll-smooth px-5 md:px-8 py-6 md:py-7">
-          {tab === 'dashboard' && <DashboardTab />}
-          {tab === 'users' && <UsersTab />}
-          {tab === 'apps' && <AppsTab />}
-          {tab === 'plans' && <PlansTab />}
-          {tab === 'payments' && <PaymentGatewaysTab />}
-          {tab === 'reviews' && <CodeReviewsTab />}
-          {tab === 'broadcast' && <BroadcastTab />}
-          {tab === 'invites' && <InvitesTab />}
-          {tab === 'webhooks' && <WebhooksTab />}
-          {tab === 'features' && <FeaturesTab />}
-          {tab === 'audit' && <AuditTab />}
+        <div className="min-w-0 flex-1 overflow-y-auto scroll-smooth px-5 py-6 md:px-8 md:py-7">
+          <motion.div
+            key={tab}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {tab === 'dashboard' && <DashboardTab />}
+            {tab === 'users' && <UsersTab />}
+            {tab === 'apps' && <AppsTab />}
+            {tab === 'plans' && <PlansTab />}
+            {tab === 'payments' && <PaymentGatewaysTab />}
+            {tab === 'reviews' && <CodeReviewsTab />}
+            {tab === 'broadcast' && <BroadcastTab />}
+            {tab === 'invites' && <InvitesTab />}
+            {tab === 'webhooks' && <WebhooksTab />}
+            {tab === 'features' && <FeaturesTab />}
+            {tab === 'audit' && <AuditTab />}
+          </motion.div>
         </div>
       </div>
     </div>,
