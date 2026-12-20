@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUp, Check, ExternalLink, Loader2, Menu, Mic, MicOff, Play, ShieldAlert, Square, Timer, X } from 'lucide-react';
 import { FridayOrb } from '@/components/fx/FridayOrb';
@@ -9,7 +9,7 @@ import { useFriday } from '@/hooks/useFriday';
 import { useFridayHere } from '@/hooks/useFridayHere';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { orbState, statusLine } from '@/lib/friday';
-import { hereLine, hereOrb } from '@/lib/fridayHere';
+import { hereLine, hereOrb, type FridayHere } from '@/lib/fridayHere';
 import { cn } from '@/lib/utils';
 
 /** On Windows the Friday desktop app can work the mouse, keyboard and screen. Everywhere else Friday runs in this page. */
@@ -24,7 +24,6 @@ const LANGS = [
 ] as const;
 const LANG_KEY = 'close_ai_friday_lang';
 const MIC_KEY = 'close_ai_friday_mic';
-const SETTLE_MS = 3000;
 
 function saved(key: string, fallback: string): string {
   try {
@@ -65,49 +64,60 @@ function Countdown({ at, ms }: { at: number; ms: number }) {
 
 export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   const [windows] = useState(isWindowsPc);
-  const [settled, setSettled] = useState(!windows); // give the desktop app a moment to answer first
+  // On Windows the desktop app does the work. 'page' only after it could not be started or was refused.
+  const [mode, setMode] = useState<'app' | 'page'>(windows ? 'app' : 'page');
+  const [tried, setTried] = useState(false); // Run already tried to start the app and it did not come
   const [lang, setLang] = useState(() => saved(LANG_KEY, 'en-IN'));
   const [micPref] = useState(() => saved(MIC_KEY, 'on') === 'on');
   const [text, setText] = useState('');
   const isMobile = useIsMobile();
 
-  const pc = useFriday(windows);
+  const inPage = useRef<FridayHere | null>(null);
+  const pc = useFriday(windows, (request) => {
+    setMode('page');
+    if (!request) return;
+    setTried(true);
+    if (request.text === null) inPage.current?.wake();
+    else void inPage.current?.ask(request.text);
+  });
   const { state } = pc;
   const desktop = windows && state.conn === 'ready';
-  const waiting = windows && state.conn === 'connecting' && !settled;
-  const { state: here, friday } = useFridayHere(!desktop && !waiting, lang, micPref);
-
+  const starting = windows && !desktop && mode === 'app';
+  const { state: here, friday } = useFridayHere(!desktop && !starting, lang, micPref);
   useEffect(() => {
-    if (settled) return;
-    const id = setTimeout(() => setSettled(true), SETTLE_MS);
-    return () => clearTimeout(id);
-  }, [settled]);
+    inPage.current = friday;
+  }, [friday]);
 
-  const busy = desktop ? state.running : here.phase !== 'idle';
+  // A typed task leaves the session open for the next one, but Friday is not doing anything.
+  const working = state.running && (state.voice || (state.phase !== 'finished' && state.phase !== 'failed'));
+  const busy = desktop ? working : starting ? pc.queued !== null : here.phase !== 'idle';
   const last = state.log[state.log.length - 1];
   const line = desktop
     ? !state.running && last && last.kind !== 'task' && last.kind !== 'you'
       ? last.text
       : statusLine(state)
-    : waiting
-      ? 'Connecting…'
+    : starting
+      ? state.conn === 'pairing'
+        ? statusLine(state)
+        : 'Starting Friday on this PC…'
       : hereLine(here);
-  const caption = desktop ? (state.running ? state.caption : '') : here.phase === 'thinking' ? here.heard : '';
+  const caption = starting && pc.queued ? (pc.queued.text ? `Next: ${pc.queued.text}` : 'Then say what to do.') : desktop ? (state.running ? state.caption : '') : here.phase === 'thinking' ? here.heard : '';
   const error = desktop ? state.error : here.error;
 
-  const run = (t: string) => {
-    if (desktop) {
-      if (!pc.runTask(t)) return;
-    } else void friday.ask(t);
+  /** One button, one meaning: Friday takes over now. With text it does that; without, it listens. */
+  const run = (t: string | null) => {
+    if (windows && (desktop || !tried)) {
+      if (!desktop) setMode('app');
+      pc.control(t);
+    } else if (t) void friday.ask(t);
+    else friday.wake();
     setText('');
   };
   const onRun = () => {
-    if (busy) {
-      if (desktop) pc.stop();
-      else friday.stop();
-    } else if (text.trim()) run(text.trim());
-    else if (desktop) pc.setVoice(true);
-    else friday.wake();
+    if (!busy) run(text.trim() || null);
+    else if (desktop) pc.stop();
+    else if (starting) pc.cancelRequest();
+    else friday.stop();
   };
 
   return (
@@ -123,7 +133,7 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
           <Menu />
         </Button>
         <span className="flex-1" />
-        {!desktop && (
+        {!desktop && !starting && (
           <>
             <select
               value={lang}
@@ -161,7 +171,7 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
       <div className="relative z-10 min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex min-h-full w-full max-w-xl flex-col items-center justify-center gap-5 px-4 py-4">
           <motion.div animate={{ scale: busy ? 1.06 : 1 }} transition={{ type: 'spring', stiffness: 120, damping: 14 }}>
-            <FridayOrb state={desktop ? orbState(state) : waiting ? 'connecting' : hereOrb(here)} size={isMobile ? 180 : 230} />
+            <FridayOrb state={desktop ? orbState(state) : starting ? 'connecting' : hereOrb(here)} size={isMobile ? 180 : 230} />
           </motion.div>
 
           <div className="text-center">
@@ -176,7 +186,6 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
             size="lg"
             variant={busy ? 'secondary' : 'default'}
             className="h-14 min-w-44 rounded-full text-base"
-            disabled={waiting}
             onClick={onRun}
           >
             {busy ? <Square /> : <Play />} {busy ? 'Stop' : 'Run'}
@@ -278,26 +287,27 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
               </ul>
           )}
 
-          {windows && !desktop && !waiting && (
-            <p className="text-center text-xs text-[var(--ink-3)]">
-              {state.conn === 'pairing' ? (
-                'Click Allow in the Friday window on this PC so Friday can also use your apps, mouse and keyboard.'
-              ) : (
-                <>
-                  To let Friday use your apps, mouse and keyboard,{' '}
-                  <button
-                    className="text-[var(--ink-2)] underline"
-                    onClick={() => {
-                      if (state.conn !== 'denied') pc.start();
-                      pc.retry();
-                    }}
-                  >
-                    connect the Friday app on this PC
-                  </button>
-                  .
-                </>
-              )}
-            </p>
+          {windows && !desktop && !starting && (
+            <div className="space-y-2 text-center text-sm text-[var(--ink-3)]">
+              <p className="mx-auto max-w-prose">
+                {pc.blocked
+                  ? 'This browser blocks Friday on this PC. Click the icon left of the address, allow “Apps on device”, then try again.'
+                  : state.conn === 'denied'
+                    ? 'Friday was not allowed to control this PC. Try again and click Allow in the Friday window.'
+                    : 'The Friday app is not running, so Friday can only answer and open sites here, not control this PC.'}
+              </p>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setTried(false);
+                  setMode('app');
+                  pc.control(null);
+                }}
+              >
+                Try again
+              </Button>
+            </div>
           )}
         </div>
       </div>
@@ -318,7 +328,7 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
             aria-label="Type a request for Friday"
             className="min-w-0 flex-1 bg-transparent text-base text-[var(--ink)] outline-none placeholder:text-[var(--ink-4)] sm:text-sm"
           />
-          <Button type="submit" size="icon" variant="secondary" className={cn('max-sm:size-11', !text.trim() && 'opacity-50')} aria-label="Send" disabled={waiting || !text.trim()}>
+          <Button type="submit" size="icon" variant="secondary" className={cn('max-sm:size-11', !text.trim() && 'opacity-50')} aria-label="Send" disabled={!text.trim()}>
             <ArrowUp />
           </Button>
         </div>

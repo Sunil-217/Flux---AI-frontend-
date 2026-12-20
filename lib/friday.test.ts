@@ -133,4 +133,21 @@ describe('FridayClient', () => {
     expect(onMessage).not.toHaveBeenCalled();
     client.close();
   });
+
+  it('looks for Friday twice a second while it is starting', () => {
+    vi.useFakeTimers();
+    const socks: FakeSocket[] = [];
+    const client = new FridayClient({
+      onMessage: () => {}, onConn: () => {}, storage: null, createSocket: () => { const s = new FakeSocket(); socks.push(s); return s; },
+    });
+    client.connect();
+    for (let i = 0; i < 4; i++) { socks[socks.length - 1].onclose?.({}); vi.advanceTimersByTime(8000); }
+    socks[socks.length - 1].onclose?.({});
+    const before = socks.length;
+    client.hurry();
+    for (let i = 0; i < 4; i++) { socks[socks.length - 1].onclose?.({}); vi.advanceTimersByTime(500); }
+    expect(socks.length - before).toBe(5);
+    client.close();
+    vi.useRealTimers();
+  });
 });

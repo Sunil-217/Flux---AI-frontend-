@@ -247,7 +247,7 @@ export function orbState(s: FridayState): OrbState {
   }
 }
 
-const START_WAIT_MS = 25000;
+export const START_WAIT_MS = 25000;
 
 /** True while Windows is starting Friday after a friday:// link and we are still waiting for it to answer. */
 export function isStarting(s: FridayState, now: number): boolean {
@@ -265,14 +265,14 @@ export function launchFriday(): void {
 }
 
 export function statusLine(s: FridayState, now: number = Date.now()): string {
-  if (isStarting(s, now)) return 'Starting Friday…';
+  if (isStarting(s, now)) return 'Starting Friday on this PC…';
   switch (s.conn) {
     case 'connecting':
       return 'Connecting to Friday…';
     case 'offline':
       return 'Friday is not running on this PC';
     case 'pairing':
-      return 'Click Allow in the Friday window on your PC (check the taskbar)…';
+      return 'One time only: click Allow in the Friday window (check the taskbar)';
     case 'denied':
       return 'Not allowed on the PC';
     case 'ready':
@@ -285,11 +285,11 @@ export function statusLine(s: FridayState, now: number = Date.now()): string {
     case 'thinking':
       return 'Thinking…';
     case 'listening':
-      return 'Listening…';
+      return 'Friday has control. Say what to do…';
     case 'acting':
       return s.text || 'Working…';
     case 'finished':
-      return s.running ? 'Done · listening' : 'Done';
+      return s.voice ? 'Done · listening' : 'Done';
     case 'failed':
       return 'Stopped';
     default:
@@ -323,6 +323,7 @@ export class FridayClient {
   private attempt = 0;
   private closed = true;
   private denied = false;
+  private hurryUntil = 0;
   private readonly opts: ClientOptions;
 
   constructor(opts: ClientOptions) {
@@ -348,6 +349,16 @@ export class FridayClient {
     this.timer = null;
     this.attempt = 0;
     this.open();
+  }
+
+  /** Friday is being started: look for it twice a second instead of backing off. */
+  hurry(ms = START_WAIT_MS): void {
+    this.hurryUntil = Date.now() + ms;
+    if (this.ws?.readyState === 1) return;
+    if (this.closed || this.denied) {
+      this.close();
+      this.connect();
+    } else this.wake();
   }
 
   close(): void {
@@ -444,7 +455,7 @@ export class FridayClient {
 
   private scheduleRetry(): void {
     if (this.closed || this.timer) return;
-    const delay = Math.min(1000 * 2 ** this.attempt, 8000);
+    const delay = Date.now() < this.hurryUntil ? 500 : Math.min(1000 * 2 ** this.attempt, 8000);
     this.attempt += 1;
     this.timer = setTimeout(() => {
       this.timer = null;
