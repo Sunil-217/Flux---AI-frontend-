@@ -1,5 +1,6 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { VisualSettings } from './VisualSettings';
 import { createPortal } from 'react-dom';
@@ -98,8 +99,8 @@ const inputCls =
   'w-full max-w-sm bg-[var(--fill)] border border-[var(--line)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)] transition-colors';
 const btnCls =
   'text-sm font-medium rounded-lg bg-[var(--accent)] text-white px-5 py-2 hover:bg-[var(--accent-strong)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors';
-const headingCls = 'text-base font-semibold text-[var(--ink)]';
-const subCls = 'text-xs text-[var(--ink-3)] mt-0.5';
+const headingCls = 'text-2xl font-semibold tracking-tight text-[var(--ink)]';
+const subCls = 'text-sm text-[var(--ink-3)] mt-1';
 const fieldLabel = 'block text-xs font-medium text-[var(--ink-3)] mb-1.5';
 
 function setHtmlTheme(theme: 'light' | 'dark') {
@@ -1307,15 +1308,28 @@ export function SettingsModal({
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <div className="animate-fade-in absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="animate-modal-in relative w-full max-w-4xl h-[640px] max-h-[92vh] flex flex-col rounded-2xl bg-[var(--elevated)] border border-[var(--line-strong)] shadow-2xl overflow-hidden">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="absolute inset-0 bg-black/60 backdrop-blur-md"
+        onClick={onClose}
+      />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Settings"
+        className="relative flex h-[660px] max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[var(--line-strong)] bg-[var(--elevated)] shadow-2xl shadow-black/40"
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--line)]">
           <h2 className="text-xl font-display font-medium text-[var(--ink)] tracking-tight">Settings</h2>
           <button
             onClick={onClose}
             aria-label="Close"
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-[var(--ink-3)] hover:text-[var(--ink)] hover:bg-[var(--fill)] transition-colors"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-3)] transition-colors hover:bg-[var(--fill)] hover:text-[var(--ink)]"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -1326,24 +1340,39 @@ export function SettingsModal({
         <div className="flex flex-col md:flex-row flex-1 min-h-0">
           {/* Nav — horizontal scroll strip on mobile, sidebar column on desktop */}
           <nav className="flex md:flex-col md:w-56 flex-shrink-0 border-b md:border-b-0 md:border-r border-[var(--line)] bg-[var(--base)]/40 p-2 md:p-4 gap-1 md:gap-1.5 overflow-x-auto md:overflow-y-auto">
+            <div className="mb-2 hidden items-center gap-3 rounded-2xl bg-[var(--fill)] p-3 md:flex">
+              <UserAvatar avatar={avatar} name={user?.name} size={36} />
+              <div className="min-w-0">
+                <p className="truncate text-[13px] font-medium text-[var(--ink)]">{user?.name}</p>
+                <p className="truncate text-[11px] text-[var(--ink-4)]">{user?.email}</p>
+              </div>
+            </div>
             {nav.map((n) => (
               <button
                 key={n.key}
                 onClick={() => setTab(n.key)}
-                className={`flex items-center gap-2 md:gap-3 flex-shrink-0 md:w-full text-left whitespace-nowrap px-3 md:px-3.5 py-2 md:py-2.5 rounded-xl text-sm transition-colors ${
-                  tab === n.key
-                    ? 'bg-[var(--fill-strong)] text-[var(--ink)] font-medium'
-                    : 'text-[var(--ink-3)] hover:bg-[var(--fill)] hover:text-[var(--ink-2)]'
+                aria-current={tab === n.key ? 'page' : undefined}
+                className={`relative flex flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-left text-sm transition-colors md:w-full md:gap-3 md:px-3.5 md:py-2.5 ${
+                  tab === n.key ? 'font-medium text-[var(--ink)]' : 'text-[var(--ink-3)] hover:bg-[var(--fill)] hover:text-[var(--ink-2)]'
                 }`}
               >
-                {navIcon(n.key)}
-                {t(n.label)}
+                {tab === n.key && (
+                  <motion.span
+                    layoutId="settings-nav-pill"
+                    className="absolute inset-0 rounded-xl bg-[var(--fill-strong)]"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-2 md:gap-3">
+                  {navIcon(n.key)}
+                  {t(n.label)}
+                </span>
               </button>
             ))}
           </nav>
 
           {/* Right content */}
-          <div key={tab} className="animate-fade-in flex-1 min-w-0 overflow-y-auto scroll-smooth px-5 md:px-8 py-6 md:py-7">
+          <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }} className="flex-1 min-w-0 overflow-y-auto scroll-smooth px-5 md:px-9 py-6 md:py-8">
             {tab === 'account' && (
               <>
                 <div className="mb-5">
@@ -1863,9 +1892,9 @@ export function SettingsModal({
                 </p>
               </>
             )}
-          </div>
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
       {confirmClear && (
         <ConfirmModal
           title="Clear all conversations"
