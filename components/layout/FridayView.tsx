@@ -62,7 +62,7 @@ function Offline({ state, now, onStart, onRetry }: { state: FridayState; now: nu
         <div className="space-y-1.5 text-sm">
           <p className="text-[var(--ink-2)]">Friday runs on your PC because it moves the mouse and reads the screen.</p>
           <p className="text-[var(--ink-3)]">
-            Press Start. First time only: run <code className="rounded bg-[var(--fill)] px-1">friday\run.bat</code> once. After that it starts
+            Press Start. First time only: run <code className="rounded bg-[var(--fill)] px-1">backend\friday\run.bat</code> once. After that it starts
             by itself when you sign in.
           </p>
         </div>
