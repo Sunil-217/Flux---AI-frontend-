@@ -1540,17 +1540,15 @@ export async function uploadWidgetLogo(keyId: number, file: File): Promise<strin
   return res.data.logoUrl;
 }
 
-// ── Friday on the user's own PC, reached from another device ──
-export interface FridayDevice {
-  id: number;
-  name: string;
-  online: boolean;
+// ── Friday running in this browser ──
+export type FridayAction = { type: 'open'; url: string; label: string } | { type: 'timer'; seconds: number };
+
+export interface FridayReply {
+  say: string;
+  action: FridayAction | null;
 }
 
-export async function listFridayDevices(): Promise<FridayDevice[]> {
-  return (await client.get<{ devices: FridayDevice[] }>('/friday/devices')).data.devices;
-}
-
-export async function linkFridayDevice(code: string): Promise<FridayDevice> {
-  return (await client.post<{ device: FridayDevice }>('/friday/link', { code })).data.device;
+export async function fridayCommand(text: string, history: { role: 'user' | 'assistant'; content: string }[]): Promise<FridayReply> {
+  const utc_offset = -new Date().getTimezoneOffset();
+  return (await client.post<FridayReply>('/friday/command', { text: text.slice(0, 1000), history, utc_offset }, { timeout: 60_000 })).data;
 }

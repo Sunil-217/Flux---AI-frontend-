@@ -1,36 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
-import {
-  FridayClient,
-  fridayReducer,
-  initialFridayState,
-  launchFriday,
-  remoteSocketUrl,
-  type ClientMessage,
-  type RemoteTarget,
-} from '@/lib/friday';
-import { API_BASE, getToken, linkFridayDevice, listFridayDevices } from '@/services/api';
+import { FridayClient, fridayReducer, initialFridayState, launchFriday, type ClientMessage } from '@/lib/friday';
 
-/**
- * Makes the Friday on this PC work from the same account on other devices. Runs quietly: if it fails, Friday here still
- * works and the next visit tries again.
- */
-async function shareWithAccount(deviceId: number | null | undefined, ask: () => void) {
-  if (deviceId === undefined || !getToken()) return; // an older Friday, or signed out
-  try {
-    const mine = await listFridayDevices();
-    if (!mine.some((d) => d.id === deviceId)) ask();
-  } catch {
-    /* offline */
-  }
-}
-
-/**
- * Connects to Friday while `active` is true (Friday mode is open): the companion on this PC, or with `remote` the
- * user's PC somewhere else.
- */
-export function useFriday(active: boolean, remote: RemoteTarget | null = null) {
+/** The Friday desktop app on this Windows PC. Connects while `active` is true. */
+export function useFriday(active: boolean) {
   const [state, dispatch] = useReducer(fridayReducer, initialFridayState);
   const client = useRef<FridayClient | null>(null);
   const autoLaunched = useRef(false);
@@ -42,23 +16,17 @@ export function useFriday(active: boolean, remote: RemoteTarget | null = null) {
 
   // Friday is not running: ask Windows to start it, once per visit. No .bat file needed.
   useEffect(() => {
-    if (active && !remote && state.conn === 'offline' && !autoLaunched.current) {
+    if (active && state.conn === 'offline' && !autoLaunched.current) {
       autoLaunched.current = true;
       start();
     }
-  }, [active, remote, state.conn, start]);
+  }, [active, state.conn, start]);
 
   useEffect(() => {
     if (!active) return;
     dispatch({ type: 'reset' });
     const c = new FridayClient({
-      ...(remote ? { url: remoteSocketUrl(API_BASE), remote: { ...remote, auth: getToken } } : {}),
-      onMessage: (msg) => {
-        dispatch({ type: 'server', msg });
-        if (remote) return;
-        if (msg.type === 'welcome') void shareWithAccount(msg.device_id, () => c.send({ type: 'link_account', server: API_BASE }));
-        else if (msg.type === 'link_code' && msg.code) void linkFridayDevice(msg.code).catch(() => {});
-      },
+      onMessage: (msg) => dispatch({ type: 'server', msg }),
       onConn: (status) => dispatch({ type: 'conn', status }),
     });
     client.current = c;
@@ -70,7 +38,7 @@ export function useFriday(active: boolean, remote: RemoteTarget | null = null) {
       c.close();
       client.current = null;
     };
-  }, [active, remote]);
+  }, [active]);
 
   const send = useCallback((m: ClientMessage) => client.current?.send(m) ?? false, []);
 
@@ -78,15 +46,11 @@ export function useFriday(active: boolean, remote: RemoteTarget | null = null) {
     () => ({
       state,
       runTask: (text: string) => {
-        const t = text.trim();
-        if (!t) return false;
-        const ok = send({ type: 'task', text: t });
-        if (ok) dispatch({ type: 'local_task', text: t });
+        const ok = send({ type: 'task', text });
+        if (ok) dispatch({ type: 'local_task', text });
         return ok;
       },
       stop: () => send({ type: 'stop' }),
-      pause: () => send({ type: 'pause' }),
-      resume: () => send({ type: 'resume' }),
       setVoice: (on: boolean) => send({ type: 'voice', on }),
       approve: (id: string, allow: boolean) => send({ type: 'approve', id, allow }),
       start,

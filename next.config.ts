@@ -21,8 +21,8 @@ const csp = [
   // Generated media arrives as data: URIs; blob: is used for the PDF viewer.
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
-  // Friday: the companion on this PC, and the relay to a linked PC (a phone uses that one).
-  `connect-src 'self' ${API_ORIGIN} ${API_ORIGIN.replace(/^http/, "ws")} https: ws://127.0.0.1:8765 ws://localhost:8765 ${process.env.NEXT_PUBLIC_FRIDAY_URL ?? ""}`,
+  // ws://127.0.0.1:8765 is the Friday desktop app on this PC.
+  `connect-src 'self' ${API_ORIGIN} https: ws://127.0.0.1:8765 ws://localhost:8765`,
   "worker-src 'self' blob:",
   "frame-src 'self' friday:", // friday://start launches the local companion
   "object-src 'none'",

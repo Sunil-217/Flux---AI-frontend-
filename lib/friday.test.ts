@@ -5,7 +5,6 @@ import {
   fridayReducer,
   initialFridayState,
   orbState,
-  remoteSocketUrl,
   statusLine,
   type ServerMessage,
 } from './friday';
@@ -133,25 +132,5 @@ describe('FridayClient', () => {
     s.onmessage?.({ data: new ArrayBuffer(2) });
     expect(onMessage).not.toHaveBeenCalled();
     client.close();
-  });
-
-  it('reaches the PC of the same account: login first, then straight in', () => {
-    const storage = mem();
-    storage.setItem(FRIDAY_TOKEN_KEY, 'this-computer');
-    const s = new FakeSocket();
-    const client = new FridayClient({
-      onMessage: () => {}, onConn: () => {}, storage, remote: { deviceId: 7, auth: () => 'jwt' }, createSocket: () => s,
-    });
-    client.connect();
-    s.onopen?.({});
-    expect(s.sent.map((x) => JSON.parse(x))).toEqual([{ type: 'auth', token: 'jwt', device_id: 7 }]);
-    s.onmessage?.({ data: '{"type":"relay_ready"}' });
-    expect(JSON.parse(s.sent[1])).toEqual({ type: 'hello' }); // this computer's own token is never sent away
-    client.close();
-  });
-
-  it('builds the server address from the API address', () => {
-    expect(remoteSocketUrl('https://api.example/')).toBe('wss://api.example/friday/remote');
-    expect(remoteSocketUrl('http://127.0.0.1:8000')).toBe('ws://127.0.0.1:8000/friday/remote');
   });
 });

@@ -5,8 +5,7 @@
  * It exposes a WebSocket on 127.0.0.1 only. The first time this page connects, the person at the PC must click
  * Allow in a dialog; Friday then issues a token that is kept in localStorage and presented on later visits.
  *
- * On a phone, tablet, Mac or another computer the same protocol travels through the Flux server to the user's PC. The
- * same Flux account is all it takes: the page on the PC ties that PC to the account by itself (link_account).
+ * Phones, tablets and other computers do not use this: there Friday runs in the page itself (fridayHere.ts).
  *
  * Everything below is plain TypeScript with no React so it can be unit-tested without a browser.
  */
@@ -72,13 +71,9 @@ export const initialFridayState: FridayState = {
 
 // ---- messages from Friday --------------------------------------------------------------------
 export type ServerMessage =
-  | { type: 'welcome'; paired: boolean; token?: string; device_id?: number | null; version: string; state: Partial<WireState> }
+  | { type: 'welcome'; paired: boolean; token?: string; version: string; state: Partial<WireState> }
   | { type: 'pair_pending' }
   | { type: 'pair_denied' }
-  | { type: 'link_code'; code: string | null }
-  | { type: 'relay_ready' }
-  | { type: 'pc_offline' }
-  | { type: 'relay_error'; message: string }
   | { type: 'phase'; kind: string; text: string }
   | { type: 'caption'; text: string }
   | { type: 'heard'; text: string }
@@ -103,9 +98,7 @@ interface WireState {
 }
 
 export type ClientMessage =
-  | { type: 'auth'; token: string; device_id: number }
   | { type: 'hello'; token?: string }
-  | { type: 'link_account'; server: string }
   | { type: 'task'; text: string }
   | { type: 'stop' }
   | { type: 'pause' }
@@ -176,12 +169,6 @@ function reduceServer(s: FridayState, m: ServerMessage, now: number): FridayStat
       return { ...s, conn: 'pairing' };
     case 'pair_denied':
       return { ...s, conn: 'denied' };
-    case 'relay_error':
-      return { ...s, error: m.message };
-    case 'link_code':
-    case 'relay_ready':
-    case 'pc_offline':
-      return s; // the connection status says it
     case 'phase': {
       let log = s.log;
       let caption = s.caption;
@@ -277,14 +264,13 @@ export function launchFriday(): void {
   setTimeout(() => f.remove(), 3000);
 }
 
-/** `pcName` is set when Friday is on another computer, reached through the Flux server. */
-export function statusLine(s: FridayState, now: number = Date.now(), pcName?: string): string {
+export function statusLine(s: FridayState, now: number = Date.now()): string {
   if (isStarting(s, now)) return 'Starting Friday…';
   switch (s.conn) {
     case 'connecting':
       return 'Connecting to Friday…';
     case 'offline':
-      return pcName ? `${pcName} is not reachable` : 'Friday is not running on this PC';
+      return 'Friday is not running on this PC';
     case 'pairing':
       return 'Click Allow in the Friday window on your PC (check the taskbar)…';
     case 'denied':
@@ -307,8 +293,7 @@ export function statusLine(s: FridayState, now: number = Date.now(), pcName?: st
     case 'failed':
       return 'Stopped';
     default:
-      if (s.running) return 'Ready';
-      return pcName ? `Ready on ${pcName}` : 'Ready · say “Friday” or type a task';
+      return s.running ? 'Ready' : 'Say “Friday” or press Run';
   }
 }
 
@@ -323,18 +308,8 @@ type WS = {
   onerror: ((ev: unknown) => void) | null;
 };
 
-/** The user's PC, reached through the Flux server instead of this computer's own Friday. */
-export interface RemoteTarget {
-  deviceId: number;
-}
-
-export function remoteSocketUrl(apiBase: string): string {
-  return `${apiBase.replace(/\/+$/, '').replace(/^http/, 'ws')}/friday/remote`;
-}
-
 export interface ClientOptions {
   url?: string;
-  remote?: RemoteTarget & { auth: () => string | null };
   onMessage: (m: ServerMessage) => void;
   onConn: (s: ConnStatus) => void;
   /** Injected in tests. */
@@ -408,7 +383,7 @@ export class FridayClient {
   private hello(ws: WS): void {
     let token: string | undefined;
     try {
-      token = this.opts.remote ? undefined : (this.storage?.getItem(FRIDAY_TOKEN_KEY) ?? undefined);
+      token = this.storage?.getItem(FRIDAY_TOKEN_KEY) ?? undefined;
     } catch {
       token = undefined;
     }
@@ -427,13 +402,7 @@ export class FridayClient {
       return;
     }
     this.ws = ws;
-    ws.onopen = () => {
-      const remote = this.opts.remote;
-      if (remote) {
-        // Who we are goes in a message, never in the URL, so it cannot end up in a server log.
-        ws.send(JSON.stringify({ type: 'auth', token: remote.auth() ?? '', device_id: remote.deviceId } satisfies ClientMessage));
-      } else this.hello(ws);
-    };
+    ws.onopen = () => this.hello(ws);
     ws.onmessage = (ev) => {
       if (typeof ev.data !== 'string') return;
       let msg: ServerMessage;
@@ -458,11 +427,6 @@ export class FridayClient {
       } else if (msg.type === 'pair_denied') {
         this.denied = true;
         this.opts.onConn('denied');
-      } else if (msg.type === 'relay_ready') {
-        this.hello(ws);
-      } else if (msg.type === 'relay_error') {
-        this.denied = true;
-        this.opts.onConn('offline');
       }
       this.opts.onMessage(msg);
     };
