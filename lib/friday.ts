@@ -1,0 +1,413 @@
+/**
+ * Friday — protocol, state and client for the local companion app.
+ *
+ * Friday runs on the user's own PC (it operates the mouse, keyboard and screen, which a web page cannot do).
+ * It exposes a WebSocket on 127.0.0.1 only. The first time this page connects, the person at the PC must click
+ * Allow in a dialog; Friday then issues a token that is kept in localStorage and presented on later visits.
+ *
+ * Everything below is plain TypeScript with no React so it can be unit-tested without a browser.
+ */
+
+export const FRIDAY_URL = process.env.NEXT_PUBLIC_FRIDAY_URL || 'ws://127.0.0.1:8765';
+export const FRIDAY_TOKEN_KEY = 'close_ai_friday_token';
+
+export type ConnStatus = 'connecting' | 'offline' | 'pairing' | 'denied' | 'ready';
+export type StepState = 'running' | 'ok' | 'failed' | 'skipped';
+export type OrbState = 'idle' | 'connecting' | 'listening' | 'thinking' | 'acting' | 'done' | 'error';
+
+export interface FridayStep {
+  text: string;
+  state: StepState;
+}
+
+export interface FridayApproval {
+  id: string;
+  text: string;
+  ms: number;
+  /** Date.now() when it arrived, so the UI can count down. */
+  at: number;
+}
+
+export interface LogEntry {
+  kind: 'task' | 'said' | 'done' | 'stopped' | 'you' | 'info';
+  text: string;
+  at: number;
+}
+
+export interface FridayState {
+  conn: ConnStatus;
+  version: string;
+  phase: string;
+  text: string;
+  caption: string;
+  steps: FridayStep[];
+  log: LogEntry[];
+  approval: FridayApproval | null;
+  running: boolean;
+  paused: boolean;
+  voice: boolean;
+  error: string | null;
+}
+
+export const initialFridayState: FridayState = {
+  conn: 'connecting',
+  version: '',
+  phase: 'idle',
+  text: '',
+  caption: '',
+  steps: [],
+  log: [],
+  approval: null,
+  running: false,
+  paused: false,
+  voice: false,
+  error: null,
+};
+
+// ---- messages from Friday --------------------------------------------------------------------
+export type ServerMessage =
+  | { type: 'welcome'; paired: boolean; token?: string; version: string; state: Partial<WireState> }
+  | { type: 'pair_pending' }
+  | { type: 'pair_denied' }
+  | { type: 'phase'; kind: string; text: string }
+  | { type: 'caption'; text: string }
+  | { type: 'heard'; text: string }
+  | { type: 'step'; text: string; state: StepState }
+  | { type: 'approval'; id: string; text: string; ms: number }
+  | { type: 'approval_closed' }
+  | { type: 'running'; value: boolean }
+  | { type: 'paused'; value: boolean }
+  | { type: 'voice'; value: boolean }
+  | { type: 'error'; message: string }
+  | { type: 'pong' };
+
+interface WireState {
+  running: boolean;
+  paused: boolean;
+  voice: boolean;
+  phase: string;
+  text: string;
+  caption: string;
+  steps: FridayStep[];
+  approval: { id: string; text: string; ms: number } | null;
+}
+
+export type ClientMessage =
+  | { type: 'hello'; token?: string }
+  | { type: 'task'; text: string }
+  | { type: 'stop' }
+  | { type: 'pause' }
+  | { type: 'resume' }
+  | { type: 'voice'; on: boolean }
+  | { type: 'approve'; id: string; allow: boolean }
+  | { type: 'ping' };
+
+export type Action =
+  | { type: 'server'; msg: ServerMessage; now?: number }
+  | { type: 'conn'; status: ConnStatus }
+  | { type: 'local_task'; text: string; now?: number }
+  | { type: 'clear_error' };
+
+const MAX_LOG = 60;
+const YOU_MERGE_MS = 4000;
+
+function pushLog(log: LogEntry[], entry: LogEntry): LogEntry[] {
+  return [...log, entry].slice(-MAX_LOG);
+}
+
+export function fridayReducer(state: FridayState, action: Action): FridayState {
+  switch (action.type) {
+    case 'conn':
+      if (action.status === 'ready') return { ...state, conn: 'ready', error: null };
+      // A dropped connection means whatever was running is no longer visible to us.
+      return {
+        ...state,
+        conn: action.status,
+        approval: null,
+        ...(action.status === 'offline' ? { running: false, voice: false, phase: 'idle', paused: false } : {}),
+      };
+    case 'clear_error':
+      return { ...state, error: null };
+    case 'local_task':
+      return { ...state, caption: '', log: pushLog(state.log, { kind: 'task', text: action.text, at: action.now ?? Date.now() }) };
+    case 'server':
+      return reduceServer(state, action.msg, action.now ?? Date.now());
+  }
+}
+
+function reduceServer(s: FridayState, m: ServerMessage, now: number): FridayState {
+  switch (m.type) {
+    case 'welcome': {
+      const w = m.state ?? {};
+      return {
+        ...s,
+        conn: 'ready',
+        error: null,
+        version: m.version,
+        running: !!w.running,
+        paused: !!w.paused,
+        voice: !!w.voice,
+        phase: w.phase ?? 'idle',
+        text: w.text ?? '',
+        caption: w.caption ?? '',
+        steps: Array.isArray(w.steps) ? w.steps : [],
+        approval: w.approval ? { ...w.approval, at: now } : null,
+      };
+    }
+    case 'pair_pending':
+      return { ...s, conn: 'pairing' };
+    case 'pair_denied':
+      return { ...s, conn: 'denied' };
+    case 'phase': {
+      let log = s.log;
+      let caption = s.caption;
+      let steps = s.steps;
+      if (m.kind === 'said' && m.text) log = pushLog(log, { kind: 'said', text: m.text, at: now });
+      else if (m.kind === 'finished') log = pushLog(log, { kind: 'done', text: m.text || 'Done.', at: now });
+      else if (m.kind === 'failed') log = pushLog(log, { kind: 'stopped', text: m.text || 'Stopped.', at: now });
+      else if (m.kind === 'idle') log = pushLog(log, { kind: 'stopped', text: 'Stopped by you', at: now });
+      if (m.kind === 'connecting' && !m.text) {
+        steps = [];
+        caption = '';
+      }
+      if (m.kind === 'said' && m.text) caption = m.text;
+      if (m.kind === 'said') return { ...s, log, caption }; // speech doesn't change what Friday is doing
+      return { ...s, phase: m.kind, text: m.text, log, caption, steps };
+    }
+    case 'caption':
+      return { ...s, caption: (s.caption + m.text).slice(-300) };
+    case 'heard': {
+      const last = s.log[s.log.length - 1];
+      if (last && last.kind === 'you' && now - last.at < YOU_MERGE_MS) {
+        const merged = { ...last, text: (last.text + m.text).slice(-300), at: now };
+        return { ...s, log: [...s.log.slice(0, -1), merged] };
+      }
+      return { ...s, log: pushLog(s.log, { kind: 'you', text: m.text, at: now }) };
+    }
+    case 'step': {
+      const steps = s.steps.slice();
+      const last = steps[steps.length - 1];
+      if (m.state !== 'running' && last && last.text === m.text && last.state === 'running') {
+        steps[steps.length - 1] = { text: m.text, state: m.state };
+      } else {
+        steps.push({ text: m.text, state: m.state });
+      }
+      return { ...s, steps: steps.slice(-8) };
+    }
+    case 'approval':
+      return { ...s, approval: { id: m.id, text: m.text, ms: m.ms, at: now } };
+    case 'approval_closed':
+      return { ...s, approval: null };
+    case 'running':
+      return m.value
+        ? { ...s, running: true }
+        : { ...s, running: false, voice: false, approval: null };
+    case 'paused':
+      return { ...s, paused: m.value };
+    case 'voice':
+      return { ...s, voice: m.value };
+    case 'error':
+      return { ...s, error: m.message };
+    case 'pong':
+      return s;
+  }
+}
+
+/** Which animation the cloud shows. */
+export function orbState(s: FridayState): OrbState {
+  if (s.conn === 'connecting' || s.conn === 'pairing') return 'connecting';
+  if (s.conn !== 'ready') return 'idle';
+  if (s.paused) return 'idle';
+  switch (s.phase) {
+    case 'connecting':
+      return 'connecting';
+    case 'listening':
+      return 'listening';
+    case 'thinking':
+      return 'thinking';
+    case 'acting':
+      return 'acting';
+    case 'finished':
+      return 'done';
+    case 'failed':
+      return 'error';
+    default:
+      return 'idle';
+  }
+}
+
+export function statusLine(s: FridayState): string {
+  switch (s.conn) {
+    case 'connecting':
+      return 'Connecting to Friday…';
+    case 'offline':
+      return 'Friday is not running on this PC';
+    case 'pairing':
+      return 'Waiting for you to allow this page on the PC…';
+    case 'denied':
+      return 'Not allowed on the PC';
+    case 'ready':
+      break;
+  }
+  if (s.paused) return 'Paused';
+  switch (s.phase) {
+    case 'connecting':
+      return s.text || 'Connecting…';
+    case 'thinking':
+      return 'Thinking…';
+    case 'listening':
+      return 'Listening…';
+    case 'acting':
+      return s.text || 'Working…';
+    case 'finished':
+      return s.running ? 'Done · listening' : 'Done';
+    case 'failed':
+      return 'Stopped';
+    default:
+      return s.running ? 'Ready' : 'Ready · say “Friday” or type a task';
+  }
+}
+
+// ---- the WebSocket client -----------------------------------------------------------------------
+type WS = {
+  readyState: number;
+  send(data: string): void;
+  close(): void;
+  onopen: ((ev: unknown) => void) | null;
+  onmessage: ((ev: { data: unknown }) => void) | null;
+  onclose: ((ev: unknown) => void) | null;
+  onerror: ((ev: unknown) => void) | null;
+};
+
+export interface ClientOptions {
+  url?: string;
+  onMessage: (m: ServerMessage) => void;
+  onConn: (s: ConnStatus) => void;
+  /** Injected in tests. */
+  createSocket?: (url: string) => WS;
+  storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null;
+}
+
+export class FridayClient {
+  private ws: WS | null = null;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private attempt = 0;
+  private closed = true;
+  private denied = false;
+  private readonly opts: ClientOptions;
+
+  constructor(opts: ClientOptions) {
+    this.opts = opts;
+  }
+
+  private get storage() {
+    if (this.opts.storage !== undefined) return this.opts.storage;
+    return typeof window !== 'undefined' ? window.localStorage : null;
+  }
+
+  connect(): void {
+    this.closed = false;
+    this.denied = false;
+    this.open();
+  }
+
+  close(): void {
+    this.closed = true;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    const ws = this.ws;
+    this.ws = null;
+    if (ws) {
+      ws.onclose = ws.onmessage = ws.onerror = ws.onopen = null;
+      try {
+        ws.close();
+      } catch {
+        /* already closed */
+      }
+    }
+  }
+
+  send(msg: ClientMessage): boolean {
+    if (!this.ws || this.ws.readyState !== 1) return false;
+    this.ws.send(JSON.stringify(msg));
+    return true;
+  }
+
+  forgetToken(): void {
+    try {
+      this.storage?.removeItem(FRIDAY_TOKEN_KEY);
+    } catch {
+      /* private mode */
+    }
+  }
+
+  private open(): void {
+    if (this.closed) return;
+    this.opts.onConn('connecting');
+    const url = this.opts.url ?? FRIDAY_URL;
+    let ws: WS;
+    try {
+      ws = this.opts.createSocket ? this.opts.createSocket(url) : (new WebSocket(url) as unknown as WS);
+    } catch {
+      this.scheduleRetry();
+      return;
+    }
+    this.ws = ws;
+    ws.onopen = () => {
+      let token: string | undefined;
+      try {
+        token = this.storage?.getItem(FRIDAY_TOKEN_KEY) ?? undefined;
+      } catch {
+        token = undefined;
+      }
+      ws.send(JSON.stringify({ type: 'hello', ...(token ? { token } : {}) } satisfies ClientMessage));
+    };
+    ws.onmessage = (ev) => {
+      if (typeof ev.data !== 'string') return;
+      let msg: ServerMessage;
+      try {
+        msg = JSON.parse(ev.data) as ServerMessage;
+      } catch {
+        return;
+      }
+      if (!msg || typeof msg.type !== 'string') return;
+      if (msg.type === 'welcome') {
+        this.attempt = 0;
+        if (msg.token) {
+          try {
+            this.storage?.setItem(FRIDAY_TOKEN_KEY, msg.token);
+          } catch {
+            /* private mode: pairing will be asked again next time */
+          }
+        }
+        this.opts.onConn('ready');
+      } else if (msg.type === 'pair_pending') {
+        this.opts.onConn('pairing');
+      } else if (msg.type === 'pair_denied') {
+        this.denied = true;
+        this.opts.onConn('denied');
+      }
+      this.opts.onMessage(msg);
+    };
+    ws.onclose = () => {
+      this.ws = null;
+      if (this.closed) return;
+      if (this.denied) return; // don't keep asking the person at the PC after a "no"
+      this.opts.onConn('offline');
+      this.scheduleRetry();
+    };
+    ws.onerror = () => {
+      /* onclose follows */
+    };
+  }
+
+  private scheduleRetry(): void {
+    if (this.closed || this.timer) return;
+    const delay = Math.min(1000 * 2 ** this.attempt, 8000);
+    this.attempt += 1;
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      this.open();
+    }, delay);
+  }
+}

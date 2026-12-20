@@ -15,6 +15,12 @@ import { BroadcastBanner } from '@/components/layout/BroadcastBanner';
 import { ConfirmModal } from '@/components/layout/Dialogs';
 import dynamic from 'next/dynamic';
 
+// Friday mode talks to a local companion app over WebSocket; loaded only when opened.
+const FridayView = dynamic(
+  () => import('@/components/layout/FridayView').then((m) => m.FridayView),
+  { ssr: false }
+);
+
 // Code mode pulls in CodeMirror (editor + 16 language packs + merge view) — far
 // too heavy for the chat-first initial bundle. Loaded only when the user
 // actually switches to Code mode.
@@ -82,13 +88,16 @@ export function AppLayout() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [promptLibOpen, setPromptLibOpen] = useState(false);
   const [addUrlOpen, setAddUrlOpen] = useState(false);
-  const [mode, setMode] = useState<'chat' | 'code'>('chat');
+  const [mode, setMode] = useState<'chat' | 'code' | 'friday'>('chat');
   // Code mode is a desktop-only surface (CodeMirror editor, folder access — not
   // usable on a phone). On mobile we always render Chat regardless of `mode`.
   const isMobile = useIsMobile();
   const { enabled } = useFeatures();
   // Code mode is desktop-only AND can be switched off platform-wide by an admin.
-  const effectiveMode = isMobile || !enabled('code_mode') ? 'chat' : mode;
+  const effectiveMode =
+    isMobile || (mode === 'code' && !enabled('code_mode')) || (mode === 'friday' && !enabled('friday_mode'))
+      ? 'chat'
+      : mode;
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [draft, setDraft] = useState<{ text: string; n: number } | null>(null);
@@ -174,6 +183,7 @@ export function AppLayout() {
 
   // ── Sidebar handlers ──────────────────────────────────────────────────────
   const handleNewChat = () => {
+    if (mode === 'friday') setMode('chat');
     createSession();
     setIsSidebarOpen(false);
   };
@@ -196,6 +206,7 @@ export function AppLayout() {
   );
 
   const handleSelectSession = (id: string) => {
+    if (mode === 'friday') setMode('chat');
     setActiveSessionId(id);
     setIsSidebarOpen(false);
   };
@@ -1020,7 +1031,9 @@ export function AppLayout() {
         />
       )}
 
-      {effectiveMode === 'code' ? (
+      {effectiveMode === 'friday' ? (
+        <FridayView onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)} />
+      ) : effectiveMode === 'code' ? (
         <CodeView
           onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
           sessionId={activeCodeSessionId ?? 'none'}

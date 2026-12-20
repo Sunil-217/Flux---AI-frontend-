@@ -31,8 +31,8 @@ interface Props {
   onDeleteFolder: (id: string) => void;
   onAssignFolder: (chatId: string, folderId: string | null) => void;
   onClearChats: () => void;
-  mode: 'chat' | 'code';
-  onModeChange: (m: 'chat' | 'code') => void;
+  mode: 'chat' | 'code' | 'friday';
+  onModeChange: (m: 'chat' | 'code' | 'friday') => void;
   // ── Code mode: a separate session list (isolated from chat sessions) ──
   codeSessions: CodeSession[];
   activeCodeSessionId: string | null;
@@ -567,9 +567,11 @@ export function Sidebar({
       {/* Mode switcher — Chat / Code (Claude-style), just above the profile.
           Code mode is a desktop-only surface (hidden on phones) and can be
           switched off platform-wide by an admin. */}
-      <div className={`${enabled('code_mode') ? 'hidden md:block' : 'hidden'} px-3 pt-2`}>
+      <div className={`${enabled('code_mode') || enabled('friday_mode') ? 'hidden md:block' : 'hidden'} px-3 pt-2`}>
         <div className="flex w-full rounded-lg border border-[var(--line)] bg-[var(--base)] p-0.5">
-          {([['chat', 'Chat'], ['code', 'Code']] as const).map(([m, label]) => (
+          {([['chat', 'Chat'], ['code', 'Code'], ['friday', 'Friday']] as const)
+            .filter(([m]) => m === 'chat' || (m === 'code' ? enabled('code_mode') : enabled('friday_mode')))
+            .map(([m, label]) => (
             <button
               key={m}
               onClick={() => onModeChange(m)}
@@ -582,6 +584,10 @@ export function Sidebar({
               {m === 'chat' ? (
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h8M8 14h5m-9 6l3.5-2H18a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12z" />
+                </svg>
+              ) : m === 'friday' ? (
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M7 18a4 4 0 01-.5-7.97A5.5 5.5 0 0117 9a4.5 4.5 0 01.5 9H7z" />
                 </svg>
               ) : (
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">

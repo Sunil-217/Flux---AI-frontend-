@@ -21,7 +21,7 @@ const csp = [
   // Generated media arrives as data: URIs; blob: is used for the PDF viewer.
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
-  `connect-src 'self' ${API_ORIGIN} https:`,
+  `connect-src 'self' ${API_ORIGIN} https: ws://127.0.0.1:8765 ws://localhost:8765`, // Friday local companion
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
