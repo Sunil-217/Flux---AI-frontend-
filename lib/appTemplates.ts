@@ -27,7 +27,7 @@ import {
 import { SURFACES, SURFACE_VAR_NAMES } from '@/lib/surfaces';
 
 export const TEMPLATE_KEY = 'close_ai_template';
-export const SURFACE_KEY = 'close_ai_surface';
+const SURFACE_KEY = 'close_ai_surface';
 export const DENSITY_KEY = 'close_ai_density';
 export const THEME_KEY = 'theme';
 
@@ -64,7 +64,7 @@ export function applyDensity(d: string) {
 }
 
 /** Light/dark is a class on <html>, matching the pre-paint boot script. */
-export function applyTheme(t: string) {
+function applyTheme(t: string) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   const next = t === 'light' ? 'light' : 'dark';

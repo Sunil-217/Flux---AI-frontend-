@@ -202,7 +202,7 @@ export async function editCodeFile(
   return res.data.content ?? '';
 }
 
-export interface PlanStep {
+interface PlanStep {
   path: string;
   action: 'edit' | 'create';
   reason: string;
@@ -448,7 +448,7 @@ export interface StreamHandlers {
  * takes: set NEXT_PUBLIC_AGENT_TASKS=false here, or AGENT_ORCHESTRATION_ENABLED=false
  * on the backend — either one restores the previous behaviour exactly.
  */
-export const AGENT_TASKS_ENABLED = process.env.NEXT_PUBLIC_AGENT_TASKS !== 'false';
+const AGENT_TASKS_ENABLED = process.env.NEXT_PUBLIC_AGENT_TASKS !== 'false';
 
 // Response-style preferences (set in Settings → Appearance), read at send time.
 export const STYLE_KEY = 'close_ai_style';
@@ -508,7 +508,7 @@ function activeDocsFor(chatId: string): string[] | undefined {
 }
 
 /** Whether the user has switched "Think longer" on in the composer. */
-export function thinkLonger(): boolean {
+function thinkLonger(): boolean {
   try {
     return localStorage.getItem(REASONING_KEY) === 'on';
   } catch {
@@ -861,7 +861,7 @@ export interface AdminAppsSummary {
   plans: AdminAppPlanCount[];
 }
 
-export interface AdminAppDocument {
+interface AdminAppDocument {
   id: number;
   filename: string;
   file_size: number;
@@ -879,7 +879,7 @@ export interface AdminAppDocuments {
   documents: AdminAppDocument[];
 }
 
-export interface AdminAppActivityEvent {
+interface AdminAppActivityEvent {
   type: string;
   label: string;
   at: string | null;
@@ -1072,7 +1072,7 @@ export async function adminDeleteGateway(id: number): Promise<void> {
 }
 
 // ── Fluxway PSP orchestration: live catalog + schema-driven onboarding ──
-export interface JsonSchemaProp {
+interface JsonSchemaProp {
   type?: string;
   title?: string;
   description?: string;
@@ -1080,7 +1080,7 @@ export interface JsonSchemaProp {
   enum?: string[];
   default?: unknown;
 }
-export interface JsonSchema {
+interface JsonSchema {
   type?: string;
   properties?: Record<string, JsonSchemaProp>;
   required?: string[];
@@ -1120,7 +1120,7 @@ export async function adminOnboardGateway(input: GatewayOnboardInput): Promise<P
 }
 
 // ── Widget appearance (embeddable chat customization) ──
-export type CssStatus = 'none' | 'pending' | 'approved' | 'rejected';
+type CssStatus = 'none' | 'pending' | 'approved' | 'rejected';
 
 /** Owner-side config: render fields + custom-CSS review state. */
 export interface OwnerWidgetConfig extends Partial<WidgetConfig> {
@@ -1265,7 +1265,7 @@ export async function announcementAudience(): Promise<number> {
 }
 
 // ── Per-user activity timeline (admin) ──
-export interface UserActivityEvent {
+interface UserActivityEvent {
   type: string;
   label: string | null; // null → frontend maps `type` to a friendly label
   detail: string | null;

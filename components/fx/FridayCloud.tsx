@@ -7,7 +7,9 @@ import type { OrbState } from '@/lib/friday';
 export function FridayCloud({ state, size = 180 }: { state: OrbState; size?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef(state);
-  stateRef.current = state;
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   useEffect(() => {
     const cv = ref.current;

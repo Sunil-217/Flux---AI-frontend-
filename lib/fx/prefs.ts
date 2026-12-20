@@ -37,9 +37,9 @@ export type Environment =
   | 'minimal'
   | 'dark-matter';
 
-export type Motion = 'off' | 'calm' | 'normal' | 'lively';
+type Motion = 'off' | 'calm' | 'normal' | 'lively';
 export type Particles = 'low' | 'medium' | 'high';
-export type Speed = 'slow' | 'normal' | 'fast';
+type Speed = 'slow' | 'normal' | 'fast';
 
 export interface FxPrefs {
   /** Which intelligence-core geometry renders. */

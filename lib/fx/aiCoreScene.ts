@@ -24,7 +24,6 @@ import * as THREE from 'three';
 import type { CorePreset } from '@/lib/fx/prefs';
 
 export type CoreState = 'idle' | 'thinking' | 'searching' | 'generating' | 'success' | 'error';
-export type { CorePreset };
 
 export interface CoreOptions {
   accent: string;

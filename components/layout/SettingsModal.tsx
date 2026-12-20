@@ -47,7 +47,7 @@ import {
   clearSurface,
   templateTheme,
 } from '@/lib/appTemplates';
-import { ttsSpeak } from '@/services/api';
+import { ttsSpeak, PERSONA_PROMPT_KEY } from '@/services/api';
 import { useFeatures } from '@/components/providers/FeatureProvider';
 import type { FeatureKey } from '@/lib/features';
 
@@ -431,7 +431,6 @@ const PERSONAS_KEY = 'close_ai_personas';
 const ACTIVE_PERSONA_KEY = 'close_ai_active_persona';
 // Integration contract: the chat layer reads this key and injects it into the
 // system prompt. Written whenever the active persona changes; removed when none.
-const PERSONA_PROMPT_KEY = 'close_ai_persona_prompt';
 
 const STARTER_PERSONAS: Persona[] = [
   {

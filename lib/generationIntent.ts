@@ -15,8 +15,6 @@
  * subject along the way. Getting the routing right is what stops that.
  */
 
-export type GenerationKind = 'image' | 'pdf' | 'excel' | 'word' | 'ppt';
-
 /**
  * Polite wrappers that turn a request into a grammatical question without
  * changing what is being asked for. "Can you draw a dog" is a request, not a

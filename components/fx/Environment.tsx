@@ -68,7 +68,6 @@ export function Environment() {
 }
 
 /** Kept for existing imports. */
-export const Atmosphere = Environment;
 
 /**
  * Local pointer coordinates for one surface, as --fx-lx / --fx-ly (0..1 within

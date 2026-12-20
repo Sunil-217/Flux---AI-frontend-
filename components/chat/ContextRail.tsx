@@ -12,7 +12,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { getMemoryFacts, deleteMemoryFact } from '@/services/api';
+import { getMemoryFacts, deleteMemoryFact, PERSONA_PROMPT_KEY } from '@/services/api';
 import { AgentNetwork } from '@/components/fx/AgentNetwork';
 import { useFeatures } from '@/components/providers/FeatureProvider';
 import type { ChatSession } from '@/types';
@@ -27,7 +27,6 @@ interface Persona {
 // Same keys Settings → Personas writes; the chat layer reads the third.
 const PERSONAS_KEY = 'close_ai_personas';
 const ACTIVE_PERSONA_KEY = 'close_ai_active_persona';
-const PERSONA_PROMPT_KEY = 'close_ai_persona_prompt';
 const RAIL_KEY = 'close_ai_rail_open';
 
 /** Small localStorage readers, used as lazy initial state (client-only render). */

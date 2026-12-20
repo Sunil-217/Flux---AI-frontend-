@@ -89,7 +89,7 @@ export const FEATURE_GROUPS: { group: string; items: FeatureMeta[] }[] = [
   },
 ];
 
-export const FEATURE_KEYS: FeatureKey[] = FEATURE_GROUPS.flatMap((g) => g.items.map((i) => i.key));
+const FEATURE_KEYS: FeatureKey[] = FEATURE_GROUPS.flatMap((g) => g.items.map((i) => i.key));
 
 export const DEFAULT_FEATURES: FeatureMap = Object.fromEntries(
   FEATURE_KEYS.map((k) => [k, true])

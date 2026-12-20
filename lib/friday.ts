@@ -8,19 +8,19 @@
  * Everything below is plain TypeScript with no React so it can be unit-tested without a browser.
  */
 
-export const FRIDAY_URL = process.env.NEXT_PUBLIC_FRIDAY_URL || 'ws://127.0.0.1:8765';
+const FRIDAY_URL = process.env.NEXT_PUBLIC_FRIDAY_URL || 'ws://127.0.0.1:8765';
 export const FRIDAY_TOKEN_KEY = 'close_ai_friday_token';
 
-export type ConnStatus = 'connecting' | 'offline' | 'pairing' | 'denied' | 'ready';
-export type StepState = 'running' | 'ok' | 'failed' | 'skipped';
+type ConnStatus = 'connecting' | 'offline' | 'pairing' | 'denied' | 'ready';
+type StepState = 'running' | 'ok' | 'failed' | 'skipped';
 export type OrbState = 'idle' | 'connecting' | 'listening' | 'thinking' | 'acting' | 'done' | 'error';
 
-export interface FridayStep {
+interface FridayStep {
   text: string;
   state: StepState;
 }
 
-export interface FridayApproval {
+interface FridayApproval {
   id: string;
   text: string;
   ms: number;
@@ -28,7 +28,7 @@ export interface FridayApproval {
   at: number;
 }
 
-export interface LogEntry {
+interface LogEntry {
   kind: 'task' | 'said' | 'done' | 'stopped' | 'you' | 'info';
   text: string;
   at: number;
@@ -242,7 +242,7 @@ export function orbState(s: FridayState): OrbState {
   }
 }
 
-export const START_WAIT_MS = 25000;
+const START_WAIT_MS = 25000;
 
 /** True while Windows is starting Friday after a friday:// link and we are still waiting for it to answer. */
 export function isStarting(s: FridayState, now: number): boolean {

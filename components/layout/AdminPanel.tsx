@@ -3518,8 +3518,6 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
       ],
     },
   ];
-  const nav = groups.flatMap((g) => g.items);
-
   return createPortal(
     <div className="fixed inset-0 z-[100] flex flex-col bg-[var(--base)]">
       {/* Header */}

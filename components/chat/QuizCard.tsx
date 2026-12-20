@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-export interface QuizCardQuestion {
+interface QuizCardQuestion {
   q: string;
   options: string[];
   answer: number; // index into options

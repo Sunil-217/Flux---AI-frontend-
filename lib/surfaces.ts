@@ -123,8 +123,6 @@ export const SURFACES: Record<string, Surface> = {
     ['#332326', '#553f43', '#7d6469', '#ad969a']),
 };
 
-export const SURFACE_KEYS = Object.keys(SURFACES);
-
 /**
  * The variable names a surface owns. Derived from a real palette so it cannot
  * drift out of step with what applyTemplate actually writes.

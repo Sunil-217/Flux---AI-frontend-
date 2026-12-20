@@ -14,7 +14,7 @@ import type { IndexingOutcome } from '@/services/api';
  * `detected` (we hold the file), `indexing` (the request is in flight) and
  * `ready`/`failed` (the server answered) are the states that are true.
  */
-export type ScanPhase = 'idle' | 'detected' | 'indexing' | 'ready' | 'failed';
+type ScanPhase = 'idle' | 'detected' | 'indexing' | 'ready' | 'failed';
 
 export interface ScanState {
   phase: ScanPhase;

@@ -11,7 +11,7 @@
  * no new backend, no settings, no decoration.
  */
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { AICore } from '@/components/fx/AICore';
@@ -122,11 +122,14 @@ export function EmptyState({
   const { user } = useAuth();
   const firstName = (user?.name ?? '').trim().split(/\s+/)[0] ?? '';
   // Computed after mount so server and client markup agree.
-  const [greeting, setGreeting] = useState('Hello');
-  useEffect(() => {
-    const h = new Date().getHours();
-    setGreeting(h < 5 ? 'Hello' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening');
-  }, []);
+  const greeting = useSyncExternalStore(
+    () => () => {},
+    () => {
+      const h = new Date().getHours();
+      return h < 5 ? 'Hello' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+    },
+    () => 'Hello'
+  );
 
   useEffect(() => {
     getMemoryFacts()

@@ -53,7 +53,7 @@ export const WIDGET_THEMES: WidgetTheme[] = [
   { key: 'sand', label: 'Sand', bg: '#fdf6ec', surface: '#f4e8d4', surface2: '#f4e8d4', border: '#e7d8bd', text: '#3f3422', textMuted: '#8a7a5c', inputBg: '#f4e8d4', swatch: '#fdf6ec' },
 ];
 
-export function getWidgetTheme(key: string): WidgetTheme {
+function getWidgetTheme(key: string): WidgetTheme {
   return WIDGET_THEMES.find((t) => t.key === key) ?? WIDGET_THEMES[0];
 }
 

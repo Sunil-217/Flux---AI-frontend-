@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 
-export const LANG_KEY = 'close_ai_lang';
+const LANG_KEY = 'close_ai_lang';
 export type Lang = 'en' | 'ta';
 const EVENT = 'close_ai_lang_change';
 
@@ -37,7 +37,7 @@ const TA: Record<string, string> = {
   'Create a new chat to get started…': 'தொடங்க புதிய அரட்டையை உருவாக்குங்கள்…',
 };
 
-export function getLang(): Lang {
+function getLang(): Lang {
   if (typeof window === 'undefined') return 'en';
   try {
     return (localStorage.getItem(LANG_KEY) as Lang) === 'ta' ? 'ta' : 'en';
@@ -55,7 +55,7 @@ export function setLang(l: Lang) {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(EVENT));
 }
 
-export function translate(s: string, lang: Lang): string {
+function translate(s: string, lang: Lang): string {
   return lang === 'ta' ? TA[s] ?? s : s;
 }
 
