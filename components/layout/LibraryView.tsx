@@ -17,6 +17,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import { getMemoryFacts, deleteMemoryFact, clearMemory } from '@/services/api';
@@ -62,13 +63,6 @@ function excerpt(md: string): string {
     .trim()
     .slice(0, 150);
 }
-
-const tabBtn = (active: boolean) =>
-  `px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
-    active
-      ? 'bg-[var(--fill-strong)] text-[var(--ink)]'
-      : 'text-[var(--ink-3)] hover:text-[var(--ink)] hover:bg-[var(--fill)]'
-  }`;
 
 export function LibraryView({
   sessions,
@@ -180,160 +174,183 @@ export function LibraryView({
   };
 
   if (typeof document === 'undefined') return null;
+  const ease = [0.22, 1, 0.36, 1] as const;
+  const tabs: { key: Tab; label: string; count: number }[] = [
+    { key: 'research', label: 'Research', count: reports.length },
+    { key: 'knowledge', label: 'Knowledge', count: knowledge.length },
+    { key: 'memory', label: 'Memory', count: facts.length },
+  ];
+  const card =
+    'group w-full rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4 text-left transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--fill-hover)]';
+  const empty = (msg: string) => (
+    <div className="mx-auto max-w-sm py-16 text-center">
+      <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-[var(--fill)] text-[var(--ink-4)]">
+        <svg className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.25c-2.5-1.5-5.5-1.5-8 0v11.5c2.5-1.5 5.5-1.5 8 0m0-11.5c2.5-1.5 5.5-1.5 8 0v11.5c-2.5-1.5-5.5-1.5-8 0m0-11.5v11.5" />
+        </svg>
+      </div>
+      <p className="text-sm leading-relaxed text-[var(--ink-3)]">{msg}</p>
+    </div>
+  );
+
   return createPortal(
     <div className="fixed inset-0 z-[100] flex flex-col bg-[var(--base)]">
-      {/* Header */}
-      <header className="flex items-center gap-3 px-4 sm:px-6 h-14 flex-shrink-0 border-b border-[var(--line)] bg-[var(--panel)]">
-        <Logo size={26} />
-        <h1 className="text-sm font-semibold text-[var(--ink)]">Library</h1>
-        <div className="flex items-center gap-1 ml-4">
-          <button onClick={() => setTab('research')} className={tabBtn(tab === 'research')}>
-            Research{reports.length > 0 && ` · ${reports.length}`}
-          </button>
-          <button onClick={() => setTab('knowledge')} className={tabBtn(tab === 'knowledge')}>
-            Knowledge{knowledge.length > 0 && ` · ${knowledge.length}`}
-          </button>
-          <button onClick={() => setTab('memory')} className={tabBtn(tab === 'memory')}>
-            Memory{facts.length > 0 && ` · ${facts.length}`}
-          </button>
-        </div>
+      <header className="relative flex h-16 flex-shrink-0 items-center gap-3 border-b border-[var(--line)] bg-[var(--panel)]/80 px-4 backdrop-blur-xl sm:px-6">
+        <Logo size={28} />
+        <h1 className="text-base font-semibold tracking-tight text-[var(--ink)]">Library</h1>
         <div className="flex-1" />
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search the library…"
-          className="hidden sm:block w-56 bg-[var(--fill)] border border-[var(--line)] rounded-lg px-3 py-1.5 text-xs text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)] transition-colors"
-        />
         <button
           onClick={onClose}
-          aria-label="Close library"
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-[var(--ink-3)] hover:text-[var(--ink)] hover:bg-[var(--fill)] transition-colors"
+          className="flex items-center gap-1.5 rounded-full border border-[var(--line)] px-4 py-1.5 text-sm font-medium text-[var(--ink-3)] transition-colors hover:bg-[var(--fill)] hover:text-[var(--ink)]"
         >
-          <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Back to app
         </button>
       </header>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="max-w-3xl mx-auto w-full px-4 sm:px-6 py-6">
-          {/* ── Research ── */}
-          {tab === 'research' &&
-            (shownReports.length === 0 ? (
-              <p className="text-sm text-[var(--ink-4)] py-12 text-center">
-                {q ? 'No reports match your search.' : 'No cited research yet — run Research in any session and the report lives here forever.'}
-              </p>
-            ) : (
-              <ul className="divide-y divide-[var(--line)]">
-                {shownReports.map((r) => (
-                  <li key={r.key}>
-                    <button
-                      onClick={() => onOpenSession(r.sessionId)}
-                      className="group w-full text-left px-2 py-3.5 hover:bg-[var(--fill)] transition-colors rounded-lg"
-                    >
-                      <div className="flex items-center gap-2 text-[11px] text-[var(--ink-4)]">
-                        <span className="font-medium text-[var(--ink-2)]">{r.sessionTitle}</span>
-                        {r.project && (
-                          <span className="px-1.5 py-px rounded border border-[var(--line)] text-[10px]">
-                            {r.project}
-                          </span>
-                        )}
-                        <span>
-                          {r.cites} citation{r.cites === 1 ? '' : 's'}
-                        </span>
-                        {r.when && <span>· {r.when}</span>}
-                        <span className="ml-auto opacity-0 group-hover:opacity-100 text-[var(--accent-fg)] transition-opacity">
-                          Resume →
-                        </span>
-                      </div>
-                      <p className="mt-1 text-[12px] leading-relaxed text-[var(--ink-3)]">{r.text}…</p>
-                      {r.sources.length > 0 && (
-                        <p className="mt-1 text-[10px] text-[var(--ink-4)] truncate">
-                          {r.sources.join(' · ')}
-                        </p>
-                      )}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ))}
+        <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }}>
+            <h2 className="text-[2rem] font-semibold leading-tight tracking-tight text-[var(--ink)] sm:text-[2.4rem]">
+              Everything you&apos;ve learned
+            </h2>
+            <p className="mt-1.5 text-sm text-[var(--ink-3)]">Cited research, the sources behind it, and what the AI remembers about you.</p>
+          </motion.div>
 
-          {/* ── Knowledge ── */}
-          {tab === 'knowledge' &&
-            (shownKnowledge.length === 0 ? (
-              <p className="text-sm text-[var(--ink-4)] py-12 text-center">
-                {q ? 'No sources match your search.' : 'No sources attached yet — pages, videos, repos, and documents you add will be indexed here.'}
-              </p>
-            ) : (
-              <ul className="divide-y divide-[var(--line)]">
-                {shownKnowledge.map((k) => (
-                  <li key={k.name} className="px-2 py-3.5">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-medium uppercase tracking-wide text-[var(--ink-4)] border border-[var(--line)] rounded px-1.5 py-px flex-shrink-0">
-                        {KIND_NAME[k.kind]}
-                      </span>
-                      <span className="text-[12px] text-[var(--ink)] truncate" title={k.name}>
-                        {k.name}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-[11px] text-[var(--ink-4)]">
-                      Used in {k.usedIn.length} session{k.usedIn.length === 1 ? '' : 's'}:{' '}
-                      {k.usedIn.slice(0, 3).map((u, i) => (
-                        <span key={u.id}>
-                          {i > 0 && ' · '}
-                          <button
-                            onClick={() => onOpenSession(u.id)}
-                            className="text-[var(--accent-fg)] hover:opacity-75 transition-opacity"
-                          >
-                            {u.title}
-                          </button>
-                        </span>
-                      ))}
-                      {k.usedIn.length > 3 && ` · +${k.usedIn.length - 3} more`}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            ))}
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div role="tablist" className="inline-flex w-fit rounded-full border border-[var(--line)] bg-[var(--fill)] p-1">
+              {tabs.map((tb) => (
+                <button
+                  key={tb.key}
+                  role="tab"
+                  aria-selected={tab === tb.key}
+                  onClick={() => setTab(tb.key)}
+                  className={`relative rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${tab === tb.key ? 'text-[var(--ink)]' : 'text-[var(--ink-3)] hover:text-[var(--ink)]'}`}
+                >
+                  {tab === tb.key && (
+                    <motion.span
+                      layoutId="library-pill"
+                      className="absolute inset-0 rounded-full bg-[var(--fill-strong)]"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <span className="relative z-10">
+                    {tb.label}
+                    {tb.count > 0 && <span className="ml-1.5 tabular-nums text-[var(--ink-4)]">{tb.count}</span>}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search the library…"
+              aria-label="Search the library"
+              className="w-full rounded-full border border-[var(--line)] bg-[var(--fill)] px-4 py-2 text-sm text-[var(--ink)] outline-none transition-[border-color,box-shadow] placeholder:text-[var(--ink-4)] focus:border-[var(--accent)]/70 focus:ring-4 focus:ring-[var(--accent)]/10 sm:w-64"
+            />
+          </div>
 
-          {/* ── Memory ── */}
-          {tab === 'memory' && (
-            <>
-              {facts.length > 0 && (
-                <div className="flex items-center justify-between px-2 pb-2">
-                  <p className="text-[11px] text-[var(--ink-4)]">
-                    {facts.length} fact{facts.length === 1 ? '' : 's'} · newest first · applied to
-                    every reply in every session
-                  </p>
-                  <button
-                    onClick={() => setConfirmWipe(true)}
-                    className="text-[11px] font-medium text-[var(--fx-danger)] hover:text-[var(--fx-danger)] transition-colors"
-                  >
-                    Forget everything
-                  </button>
-                </div>
-              )}
-              {shownFacts.length === 0 ? (
-                <p className="text-sm text-[var(--ink-4)] py-12 text-center">
-                  {q ? 'No memories match your search.' : 'Nothing remembered yet — durable facts about you are learned as you work.'}
-                </p>
+          <motion.div
+            key={tab}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease }}
+            className="mt-6"
+          >
+            {/* ── Research ── */}
+            {tab === 'research' &&
+              (shownReports.length === 0 ? (
+                empty(q ? 'No reports match your search.' : 'No cited research yet. Run Research in any session and the report lives here.')
               ) : (
-                <ul className="divide-y divide-[var(--line)]">
-                  {shownFacts.map((f, i) => (
-                    <li key={`${i}-${f.slice(0, 20)}`} className="group flex items-start gap-3 px-2 py-3">
-                      <span className="flex-1 text-[12px] leading-relaxed text-[var(--ink-2)]">{f}</span>
-                      <button
-                        onClick={() => forget(i)}
-                        title="Forget this"
-                        aria-label={`Forget: ${f}`}
-                        className="opacity-0 group-hover:opacity-100 flex-shrink-0 mt-1 text-[var(--ink-4)] hover:text-[var(--fx-danger)] transition-opacity"
-                      >
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                <ul className="space-y-3">
+                  {shownReports.map((r) => (
+                    <li key={r.key}>
+                      <button onClick={() => onOpenSession(r.sessionId)} className={card}>
+                        <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-[var(--ink-4)]">
+                          <span className="text-[13.5px] font-medium text-[var(--ink)]">{r.sessionTitle}</span>
+                          {r.project && <span className="rounded-full border border-[var(--line)] px-2 py-px text-[10px]">{r.project}</span>}
+                          <span className="rounded-full bg-[var(--base)] px-2 py-px text-[10.5px] text-[var(--accent-fg)]">
+                            {r.cites} citation{r.cites === 1 ? '' : 's'}
+                          </span>
+                          {r.when && <span>{r.when}</span>}
+                          <span className="ml-auto text-[var(--accent-fg)] opacity-0 transition-opacity group-hover:opacity-100">Resume →</span>
+                        </div>
+                        <p className="mt-2 text-[13px] leading-relaxed text-[var(--ink-3)]">{r.text}…</p>
+                        {r.sources.length > 0 && <p className="mt-2 truncate text-[11px] text-[var(--ink-4)]">{r.sources.join(' · ')}</p>}
                       </button>
                     </li>
                   ))}
                 </ul>
-              )}
-            </>
-          )}
+              ))}
+
+            {/* ── Knowledge ── */}
+            {tab === 'knowledge' &&
+              (shownKnowledge.length === 0 ? (
+                empty(q ? 'No sources match your search.' : 'No sources attached yet. Pages, videos, repos and documents you add are indexed here.')
+              ) : (
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {shownKnowledge.map((k) => (
+                    <li key={k.name} className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4">
+                      <span className="inline-block rounded-full bg-[var(--base)] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--accent-fg)]">
+                        {KIND_NAME[k.kind]}
+                      </span>
+                      <p className="mt-2 truncate text-[13.5px] font-medium text-[var(--ink)]" title={k.name}>
+                        {k.name}
+                      </p>
+                      <p className="mt-1.5 text-[11.5px] leading-relaxed text-[var(--ink-4)]">
+                        Used in {k.usedIn.length} session{k.usedIn.length === 1 ? '' : 's'}:{' '}
+                        {k.usedIn.slice(0, 3).map((u, i) => (
+                          <span key={u.id}>
+                            {i > 0 && ' · '}
+                            <button onClick={() => onOpenSession(u.id)} className="text-[var(--accent-fg)] transition-opacity hover:opacity-75">
+                              {u.title}
+                            </button>
+                          </span>
+                        ))}
+                        {k.usedIn.length > 3 && ` · +${k.usedIn.length - 3} more`}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ))}
+
+            {/* ── Memory ── */}
+            {tab === 'memory' && (
+              <>
+                {facts.length > 0 && (
+                  <div className="flex items-center justify-between pb-3">
+                    <p className="text-[12px] text-[var(--ink-4)]">
+                      {facts.length} fact{facts.length === 1 ? '' : 's'} · newest first · applied to every reply
+                    </p>
+                    <button onClick={() => setConfirmWipe(true)} className="rounded-full px-3 py-1 text-[12px] font-medium text-[var(--fx-danger)] transition-colors hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)]">
+                      Forget everything
+                    </button>
+                  </div>
+                )}
+                {shownFacts.length === 0 ? (
+                  empty(q ? 'No memories match your search.' : 'Nothing remembered yet. Durable facts about you are learned as you work.')
+                ) : (
+                  <ul className="space-y-2">
+                    {shownFacts.map((f, i) => (
+                      <li key={`${i}-${f.slice(0, 20)}`} className="group flex items-start gap-3 rounded-2xl border border-[var(--line)] bg-[var(--fill)] px-4 py-3">
+                        <span className="flex-1 text-[13px] leading-relaxed text-[var(--ink-2)]">{f}</span>
+                        <button
+                          onClick={() => forget(i)}
+                          title="Forget this"
+                          aria-label={`Forget: ${f}`}
+                          className="mt-0.5 flex-shrink-0 rounded-full p-1 text-[var(--ink-4)] opacity-0 transition-opacity hover:text-[var(--fx-danger)] focus-visible:opacity-100 group-hover:opacity-100"
+                        >
+                          <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
+          </motion.div>
         </div>
       </div>
 
