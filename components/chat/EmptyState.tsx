@@ -280,92 +280,125 @@ export function EmptyState({
   }
 
   // ── Returning user: the Workspace Home ──
+  const ease = [0.22, 1, 0.36, 1] as const;
+  const tile = 'rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4';
   return (
     <div className="relative h-full overflow-y-auto select-none">
-      <div className="brand-glyph" aria-hidden />
-      <div className="relative max-w-2xl mx-auto w-full px-6 py-10">
-        <p className="fx-label mb-3">Flux Intelligence Core</p>
-        <div className="flex items-center gap-3 mb-1">
-          <Logo size={34} />
-          <h2 className="fx-display text-[1.9rem] sm:text-[2.2rem]">
-            {t('What are we working on?')}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-80 opacity-60"
+        style={{ background: 'radial-gradient(60% 70% at 30% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)' }}
+      />
+      <div className="relative mx-auto w-full max-w-3xl px-5 py-10 sm:px-8">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }}>
+          <div className="mb-5 flex items-center gap-3">
+            <Logo size={34} />
+            <p className="text-sm text-[var(--ink-3)]">
+              {greeting}
+              {firstName ? `, ${firstName}` : ''}
+            </p>
+          </div>
+          <h2 className="text-[2rem] font-semibold leading-[1.1] tracking-tight sm:text-[2.6rem]">
+            <span className="bg-gradient-to-r from-[var(--accent-fg)] via-[var(--ink)] to-[var(--ink-3)] bg-clip-text text-transparent">
+              {t('What are we working on?')}
+            </span>
           </h2>
+          <p className="mt-2 text-sm text-[var(--ink-3)]">Ask below to start fresh, or pick up where you left off.</p>
+        </motion.div>
+
+        {onPickPrompt && (
+          <div className="mt-6 flex flex-wrap gap-2">
+            {STARTERS.map((st, i) => (
+              <motion.button
+                key={st.label}
+                type="button"
+                onClick={() => onPickPrompt(st.text)}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: 0.1 + i * 0.05, ease }}
+                whileHover={{ y: -2 }}
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--fill)] px-3.5 py-2 text-[13px] text-[var(--ink-2)] transition-colors hover:bg-[var(--fill-hover)] hover:text-[var(--ink)]"
+              >
+                <svg className="h-4 w-4 text-[var(--accent-fg)]" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden>
+                  {st.icon}
+                </svg>
+                {st.label}
+              </motion.button>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-9">
+          <Agenda
+            sessions={allSessions ?? []}
+            folders={allFolders ?? []}
+            currentSessionId={currentSessionId}
+            onSelectSession={(id) => onSelectSession?.(id)}
+          />
         </div>
-        <p className="text-xs text-[var(--ink-4)] mb-8 ml-[46px]">
-          Ask below to start fresh — or pick up where you left off.
-        </p>
 
-        {/* What should I do next? — derived from your own activity */}
-        <Agenda
-          sessions={allSessions ?? []}
-          folders={allFolders ?? []}
-          currentSessionId={currentSessionId}
-          onSelectSession={(id) => onSelectSession?.(id)}
-        />
-
-        {/* What am I working on? */}
         {home.recent.length > 0 && (
-        <section className="mb-7">
-          <p className={sectionHead}>Continue</p>
-          <ul className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
-            {home.recent.map((r) => (
-              <li key={r.id}>
-                <button
+          <section className="mb-9">
+            <p className={sectionHead}>Continue</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {home.recent.map((r, i) => (
+                <motion.button
+                  key={r.id}
                   onClick={() => onSelectSession?.(r.id)}
-                  className="group flex items-center gap-3 w-full text-left px-2 py-2.5 hover:bg-[var(--fill)] transition-colors"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.15 + i * 0.06, ease }}
+                  whileHover={{ y: -3 }}
+                  className="group flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4 text-left transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--fill-hover)]"
                 >
-                  <span className="flex-1 min-w-0">
-                    <span className="block text-sm text-[var(--ink)] truncate">{r.title}</span>
-                    <span className="block text-[11px] text-[var(--ink-4)]">
+                  <span className="line-clamp-2 text-[14px] font-medium leading-snug text-[var(--ink)]">{r.title}</span>
+                  <span className="mt-auto flex items-center justify-between gap-2 text-[11.5px] text-[var(--ink-4)]">
+                    <span className="truncate">
                       {r.msgs} message{r.msgs === 1 ? '' : 's'}
                       {r.sources > 0 && <> · {r.sources} source{r.sources === 1 ? '' : 's'}</>}
                       {r.when && <> · {r.when}</>}
                     </span>
+                    <svg className="h-3.5 w-3.5 flex-shrink-0 opacity-0 transition-opacity group-hover:opacity-100" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
                   </span>
-                  <svg
-                    className="w-3.5 h-3.5 flex-shrink-0 text-[var(--ink-4)] opacity-0 group-hover:opacity-100 transition-opacity"
-                    fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                  </svg>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
+                </motion.button>
+              ))}
+            </div>
+          </section>
         )}
 
-        {/* What do I know? / What changed? */}
-        <div className="grid sm:grid-cols-2 gap-x-8 gap-y-6">
-          <section>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <section className={tile}>
             <p className={sectionHead}>Knowledge</p>
             {home.totalSources === 0 ? (
-              <p className="text-[11px] leading-relaxed text-[var(--ink-4)]">
-                No sources attached anywhere yet — add pages, videos, repos, or documents to any
-                session.
+              <p className="text-[12.5px] leading-relaxed text-[var(--ink-4)]">
+                No sources attached anywhere yet. Add pages, videos, repos or documents to any session.
               </p>
             ) : (
-              <p className="text-[11px] leading-relaxed text-[var(--ink-3)]">
-                <span className="text-[var(--ink-2)]">{home.totalSources} source{home.totalSources === 1 ? '' : 's'}</span>{' '}
-                across your sessions — {home.knowledgeSummary}.
-                {home.citations > 0 && <> {home.citations} citations gathered so far.</>}
-              </p>
+              <>
+                <p className="text-3xl font-semibold tabular-nums tracking-tight text-[var(--ink)]">{home.totalSources}</p>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--ink-3)]">
+                  source{home.totalSources === 1 ? '' : 's'} across your sessions: {home.knowledgeSummary}.
+                  {home.citations > 0 && <> {home.citations} citations gathered.</>}
+                </p>
+              </>
             )}
           </section>
 
-          <section>
+          <section className={tile}>
             <p className={sectionHead}>Recent intelligence</p>
-            <p className="text-[11px] leading-relaxed text-[var(--ink-3)]">
+            <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">
               {home.lastReport ? (
                 <>
                   Last cited research in{' '}
                   <button
                     onClick={() => onSelectSession?.(home.lastReport!.id)}
-                    className="text-[var(--accent-fg)] hover:opacity-75 transition-opacity"
+                    className="text-[var(--accent-fg)] transition-opacity hover:opacity-75"
                   >
                     {home.lastReport.title}
-                  </button>{' '}
-                  — {home.lastReport.cites} source{home.lastReport.cites === 1 ? '' : 's'}
+                  </button>
+                  : {home.lastReport.cites} source{home.lastReport.cites === 1 ? '' : 's'}
                   {home.lastReport.when && <>, {home.lastReport.when}</>}.
                 </>
               ) : (
@@ -375,9 +408,7 @@ export function EmptyState({
                 <>
                   {' '}
                   <span className="text-[var(--ink-2)]">{facts.length} active memor{facts.length === 1 ? 'y' : 'ies'}</span>
-                  {facts[facts.length - 1] && (
-                    <> — newest: &ldquo;{facts[facts.length - 1]}&rdquo;</>
-                  )}
+                  {facts[facts.length - 1] && <>. Newest: &ldquo;{facts[facts.length - 1]}&rdquo;</>}
                 </>
               )}
             </p>

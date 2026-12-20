@@ -18,6 +18,7 @@
  */
 
 import { useMemo } from 'react';
+import { motion } from 'framer-motion';
 import type { ChatSession, Folder } from '@/types';
 
 export interface AgendaItem {
@@ -187,38 +188,45 @@ export function Agenda({
   if (items.length === 0) return null;
 
   return (
-    <section className="mb-7">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--ink-4)] mb-2">
-        Next
-      </p>
-      <ul className="space-y-1">
-        {items.map((it) => (
-          <li key={it.key}>
+    <section className="mb-9">
+      <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--ink-4)]">Next</p>
+      <ul className="space-y-2">
+        {items.map((it, i) => (
+          <motion.li
+            key={it.key}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.35, delay: 0.1 + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+          >
             <button
               onClick={() => onSelectSession(it.sessionId)}
-              className="group flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--fill)] hover:bg-[var(--fill-hover)] transition-colors"
+              className={`group flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors hover:bg-[var(--fill-hover)] ${
+                it.kind === 'unfinished'
+                  ? 'border-[var(--accent)]/40 bg-[color-mix(in_srgb,var(--accent)_8%,transparent)]'
+                  : 'border-[var(--line)] bg-[var(--fill)]'
+              }`}
             >
               <span
-                className={`flex-shrink-0 text-[9px] font-semibold uppercase tracking-wide rounded px-1.5 py-0.5 ${
+                className={`flex-shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide ${
                   it.kind === 'unfinished'
-                    ? 'text-[var(--accent-fg)] border border-[var(--accent)]/40'
-                    : 'text-[var(--ink-4)] border border-[var(--line)]'
+                    ? 'bg-[var(--accent)] text-white'
+                    : 'bg-[var(--base)] text-[var(--ink-3)]'
                 }`}
               >
                 {it.label}
               </span>
-              <span className="flex-1 min-w-0">
-                <span className="block text-sm text-[var(--ink)] truncate">{it.title}</span>
-                <span className="block text-[11px] text-[var(--ink-4)]">{it.evidence}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-[var(--ink)]">{it.title}</span>
+                <span className="block text-[11.5px] text-[var(--ink-4)]">{it.evidence}</span>
               </span>
               <svg
-                className="w-3.5 h-3.5 flex-shrink-0 text-[var(--ink-4)] opacity-0 group-hover:opacity-100 transition-opacity"
-                fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"
+                className="h-4 w-4 flex-shrink-0 text-[var(--ink-4)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--ink)]"
+                fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden
               >
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
               </svg>
             </button>
-          </li>
+          </motion.li>
         ))}
       </ul>
     </section>
