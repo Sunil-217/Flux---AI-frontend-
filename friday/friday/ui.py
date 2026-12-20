@@ -14,6 +14,7 @@ from PySide6.QtCore import Qt, Signal
 from . import config, theme, winutil
 from .agent import Agent, list_live_models
 from .overlay import PointerOverlay
+from . import autostart
 from .bridge import FridayBridge, TokenStore
 from .voice import MicHub
 from .wake import WakeListener
@@ -519,6 +520,8 @@ class SettingsDialog(QtWidgets.QDialog):
         self.log = QtWidgets.QComboBox()
         self.log.addItems(["off", "metrics", "debug"])
         self.log.setCurrentText(settings.log_level)
+        self.login_box = QtWidgets.QCheckBox("Start Friday in the background when I sign in to Windows")
+        self.login_box.setChecked(settings.start_with_windows)
         self.bridge_box = QtWidgets.QCheckBox("Let the Flux web app on this PC give Friday tasks (asks you to allow it first)")
         self.bridge_box.setChecked(settings.bridge)
         forget = QtWidgets.QPushButton("Forget all paired web pages")
@@ -526,7 +529,7 @@ class SettingsDialog(QtWidgets.QDialog):
                                         QtWidgets.QMessageBox.information(self, "Friday", "All paired web pages were removed.")))
         self.pages.addWidget(self._page("Safety & privacy", "Friday always asks before Enter, risky shortcuts and "
                                         "buttons like Send, Delete or Pay.", [
-            self.strict, self.bridge_box, forget, self._field("Task logs (stay on this PC)", self.log),
+            self.strict, self.login_box, self.bridge_box, forget, self._field("Task logs (stay on this PC)", self.log),
             label("metrics keeps timings and command names. debug also keeps every screenshot the model saw.", "muted", True)]))
 
         box = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Save | QtWidgets.QDialogButtonBox.Cancel)
@@ -616,6 +619,7 @@ class SettingsDialog(QtWidgets.QDialog):
         s.pointer_glow = self.glow.isChecked()
         s.strict_clicks = self.strict.isChecked()
         s.bridge = self.bridge_box.isChecked()
+        s.start_with_windows = self.login_box.isChecked()
         s.max_steps = self.steps.value()
         s.save()
         self.accept()
@@ -1209,6 +1213,7 @@ class MainWindow(QtWidgets.QMainWindow):
     def apply_settings(self) -> None:
         s = self.agent.settings
         self.agent.executor.strict_clicks = s.strict_clicks
+        autostart.ensure(s.start_with_windows)
         if self.dock is not None:
             if s.show_dock and not self.dock.isVisible():
                 self.dock.place_default(s.dock_pos)
@@ -1481,11 +1486,13 @@ def _quiet_qt_geometry_noise() -> None:
     QtCore.qInstallMessageHandler(handler)
 
 
-def run() -> int:
+def run(background: bool = False) -> int:
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     app.setApplicationName("Friday")
     app.setQuitOnLastWindowClosed(False)
     if not winutil.single_instance():
+        if background:                                 # started by a link or at sign-in: already running is fine
+            return 0
         box = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Question, "Friday", "Friday is already running.")
         box.setInformativeText(
             "It may be an OLDER copy started before an update: then you would keep testing the old version.\n\n"
@@ -1507,6 +1514,7 @@ def run() -> int:
     _quiet_qt_geometry_noise()
     config.migrate_legacy()
     settings = config.Settings.load()
+    autostart.ensure(settings.start_with_windows)
     bridge = Bridge()
     hub = MicHub()
     agent = Agent(settings, mic_hub=hub)
@@ -1535,7 +1543,8 @@ def run() -> int:
         dock.place_default(settings.dock_pos)
         dock.show()
     keep = install_hotkeys(agent, composer)
-    win.show()
+    if not background or not settings.onboarded:       # background start: just the dock, no window in your face
+        win.show()
     win.apply_settings()
     if not settings.onboarded:
         QtCore.QTimer.singleShot(250, lambda: Onboarding(settings, win).exec())

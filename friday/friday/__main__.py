@@ -39,4 +39,4 @@ if __name__ == "__main__":
     if "--selftest" in sys.argv:
         raise SystemExit(selftest())
     from .ui import run
-    raise SystemExit(run())
+    raise SystemExit(run(background="--background" in sys.argv))

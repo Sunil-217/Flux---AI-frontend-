@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { useT } from '@/lib/i18n';
 import { PromptModal, ConfirmModal } from '@/components/layout/Dialogs';
 import { NewChatButton } from './NewChatButton';
@@ -575,12 +576,18 @@ export function Sidebar({
             <button
               key={m}
               onClick={() => onModeChange(m)}
-              className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                mode === m
-                  ? 'bg-[var(--fill-strong)] text-[var(--ink)]'
-                  : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
+              className={`relative flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                mode === m ? 'text-[var(--ink)]' : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
               }`}
             >
+              {mode === m && (
+                <motion.span
+                  layoutId="mode-pill"
+                  className="absolute inset-0 rounded-md bg-[var(--fill-strong)]"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                />
+              )}
+              <span className="relative z-10 flex items-center gap-1.5">
               {m === 'chat' ? (
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h8M8 14h5m-9 6l3.5-2H18a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12z" />
@@ -595,6 +602,7 @@ export function Sidebar({
                 </svg>
               )}
               {label}
+              </span>
             </button>
           ))}
         </div>

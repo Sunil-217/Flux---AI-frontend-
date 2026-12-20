@@ -38,6 +38,7 @@ class Settings:
     pointer_glow: bool = True           # glow, trail and name tag around the agent's cursor
     wake_word: bool = True              # listen locally for "Friday" (needs the microphone)
     persistent: bool = True             # keep the session open after a task and wait for the next request
+    start_with_windows: bool = True      # start Friday in the background when you sign in to Windows
     bridge: bool = True                 # let the Flux web app (this PC only, after you allow it) drive Friday
     bridge_port: int = 8765
     bridge_origins: list = field(default_factory=list)   # extra web origins allowed besides http://localhost:3000

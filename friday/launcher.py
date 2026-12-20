@@ -7,4 +7,4 @@ if "--selftest" in sys.argv:
 
 from friday.ui import run
 
-raise SystemExit(run())
+raise SystemExit(run(background="--background" in sys.argv))

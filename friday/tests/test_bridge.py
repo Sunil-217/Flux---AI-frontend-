@@ -180,3 +180,9 @@ def test_token_store_survives_restart_and_can_be_revoked(tmp_path):
     assert b.valid(tok, FLUX)
     b.revoke_all()
     assert not TokenStore(tmp_path / "t.json").valid(tok, FLUX)
+
+
+def test_speech_does_not_replace_the_current_activity(bridge):
+    bridge.publish({"type": "phase", "kind": "acting", "text": "Typing"})
+    bridge.publish({"type": "phase", "kind": "said", "text": "On it"})
+    assert bridge.state["phase"] == "acting" and bridge.state["text"] == "Typing"

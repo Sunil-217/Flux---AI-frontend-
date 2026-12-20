@@ -5,6 +5,7 @@ import {
   FridayClient,
   fridayReducer,
   initialFridayState,
+  launchFriday,
   type ClientMessage,
 } from '@/lib/friday';
 
@@ -12,6 +13,20 @@ import {
 export function useFriday(active: boolean) {
   const [state, dispatch] = useReducer(fridayReducer, initialFridayState);
   const client = useRef<FridayClient | null>(null);
+  const autoLaunched = useRef(false);
+
+  const start = useCallback(() => {
+    launchFriday();
+    dispatch({ type: 'launched' });
+  }, []);
+
+  // Friday is not running: ask Windows to start it, once per visit. No .bat file needed.
+  useEffect(() => {
+    if (active && state.conn === 'offline' && !autoLaunched.current) {
+      autoLaunched.current = true;
+      start();
+    }
+  }, [active, state.conn, start]);
 
   useEffect(() => {
     if (!active) return;
@@ -44,6 +59,7 @@ export function useFriday(active: boolean) {
       resume: () => send({ type: 'resume' }),
       setVoice: (on: boolean) => send({ type: 'voice', on }),
       approve: (id: string, allow: boolean) => send({ type: 'approve', id, allow }),
+      start,
       retry: () => {
         client.current?.forgetToken();
         client.current?.close();
@@ -51,6 +67,6 @@ export function useFriday(active: boolean) {
       },
       clearError: () => dispatch({ type: 'clear_error' }),
     }),
-    [state, send]
+    [state, send, start]
   );
 }

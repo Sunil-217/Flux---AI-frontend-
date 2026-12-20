@@ -23,6 +23,7 @@ const csp = [
   "media-src 'self' data: blob: https:",
   `connect-src 'self' ${API_ORIGIN} https: ws://127.0.0.1:8765 ws://localhost:8765`, // Friday local companion
   "worker-src 'self' blob:",
+  "frame-src 'self' friday:", // friday://start launches the local companion
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

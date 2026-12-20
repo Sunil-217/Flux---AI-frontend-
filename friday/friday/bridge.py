@@ -170,7 +170,7 @@ class FridayBridge:
 
     def _track(self, msg: dict[str, Any]) -> None:
         t, st = msg.get("type"), self.state
-        if t == "phase":
+        if t == "phase" and msg.get("kind") != "said":      # speech is shown as a caption; it is not a different activity
             st["phase"], st["text"] = msg.get("kind", ""), msg.get("text", "")
         elif t == "caption":
             st["caption"] = (st["caption"] + msg.get("text", ""))[-300:]

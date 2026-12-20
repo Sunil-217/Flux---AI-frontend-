@@ -47,6 +47,8 @@ export interface FridayState {
   paused: boolean;
   voice: boolean;
   error: string | null;
+  /** When we last asked Windows to start Friday (friday:// link), or null. */
+  launchedAt: number | null;
 }
 
 export const initialFridayState: FridayState = {
@@ -62,6 +64,7 @@ export const initialFridayState: FridayState = {
   paused: false,
   voice: false,
   error: null,
+  launchedAt: null,
 };
 
 // ---- messages from Friday --------------------------------------------------------------------
@@ -106,7 +109,8 @@ export type Action =
   | { type: 'server'; msg: ServerMessage; now?: number }
   | { type: 'conn'; status: ConnStatus }
   | { type: 'local_task'; text: string; now?: number }
-  | { type: 'clear_error' };
+  | { type: 'clear_error' }
+  | { type: 'launched'; now?: number };
 
 const MAX_LOG = 60;
 const YOU_MERGE_MS = 4000;
@@ -128,6 +132,8 @@ export function fridayReducer(state: FridayState, action: Action): FridayState {
       };
     case 'clear_error':
       return { ...state, error: null };
+    case 'launched':
+      return { ...state, launchedAt: action.now ?? Date.now() };
     case 'local_task':
       return { ...state, caption: '', log: pushLog(state.log, { kind: 'task', text: action.text, at: action.now ?? Date.now() }) };
     case 'server':
@@ -215,7 +221,7 @@ function reduceServer(s: FridayState, m: ServerMessage, now: number): FridayStat
 
 /** Which animation the cloud shows. */
 export function orbState(s: FridayState): OrbState {
-  if (s.conn === 'connecting' || s.conn === 'pairing') return 'connecting';
+  if (s.conn === 'connecting' || s.conn === 'pairing' || isStarting(s, Date.now())) return 'connecting';
   if (s.conn !== 'ready') return 'idle';
   if (s.paused) return 'idle';
   switch (s.phase) {
@@ -236,7 +242,25 @@ export function orbState(s: FridayState): OrbState {
   }
 }
 
-export function statusLine(s: FridayState): string {
+export const START_WAIT_MS = 25000;
+
+/** True while Windows is starting Friday after a friday:// link and we are still waiting for it to answer. */
+export function isStarting(s: FridayState, now: number): boolean {
+  return s.conn === 'offline' && s.launchedAt !== null && now - s.launchedAt < START_WAIT_MS;
+}
+
+/** Asks Windows to start Friday in the background. Needs Friday to have been run once so the link is registered. */
+export function launchFriday(): void {
+  if (typeof document === 'undefined') return;
+  const f = document.createElement('iframe');
+  f.style.display = 'none';
+  f.src = 'friday://start';
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 3000);
+}
+
+export function statusLine(s: FridayState, now: number = Date.now()): string {
+  if (isStarting(s, now)) return 'Starting Friday…';
   switch (s.conn) {
     case 'connecting':
       return 'Connecting to Friday…';
