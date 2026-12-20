@@ -303,7 +303,7 @@ export function Sidebar({
         <NewChatButton onClick={isCode ? onNewCodeChat : onNewChat} />
         <button
           onClick={onOpenLibrary}
-          className="fx-touch w-full flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] font-medium text-[var(--ink-3)] hover:text-[var(--ink)] hover:bg-[var(--fill)] transition-colors"
+          className="fx-touch w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-[13px] font-medium text-[var(--ink-3)] hover:text-[var(--ink)] hover:bg-[var(--fill)] transition-colors"
         >
           <svg className="w-4 h-4 text-[var(--ink-4)]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.25c-2.5-1.5-5.5-1.5-8 0v11.5c2.5-1.5 5.5-1.5 8 0m0-11.5c2.5-1.5 5.5-1.5 8 0v11.5c-2.5-1.5-5.5-1.5-8 0m0-11.5v11.5" />
@@ -314,7 +314,7 @@ export function Sidebar({
           <button
             onClick={onNewTemporaryChat}
             title="Not saved to history, not added to memory, gone when you leave"
-            className="fx-touch w-full flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] font-medium text-[var(--ink-3)] hover:text-[var(--ink)] hover:bg-[var(--fill)] transition-colors"
+            className="fx-touch w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-[13px] font-medium text-[var(--ink-3)] hover:text-[var(--ink)] hover:bg-[var(--fill)] transition-colors"
           >
             <svg className="w-4 h-4 text-[var(--ink-4)]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="9" strokeDasharray="3 3" />
@@ -326,7 +326,7 @@ export function Sidebar({
         {!isCode && (
           <button
             onClick={newFolder}
-            className="fx-touch w-full flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] font-medium text-[var(--ink-3)] hover:text-[var(--ink)] hover:bg-[var(--fill)] transition-colors"
+            className="fx-touch w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-[13px] font-medium text-[var(--ink-3)] hover:text-[var(--ink)] hover:bg-[var(--fill)] transition-colors"
           >
             <svg className="w-4 h-4 text-[var(--ink-4)]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
@@ -341,7 +341,7 @@ export function Sidebar({
       {(isCode ? codeSessions.length > 0 : sessions.length > 0) && (
         <div className="px-3 pt-2">
           <div className="relative">
-            <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--ink-4)]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--ink-4)]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <circle cx="11" cy="11" r="7" />
               <path strokeLinecap="round" d="M21 21l-4.3-4.3" />
             </svg>
@@ -349,7 +349,7 @@ export function Sidebar({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={isCode ? 'Search code chats…' : t('Search chats…')}
-              className="w-full bg-[var(--fill)] border border-[var(--line)] rounded-lg pl-8 pr-2.5 py-1.5 text-xs text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)]/60 transition-colors"
+              className="w-full bg-[var(--fill)] border border-[var(--line)] rounded-full pl-9 pr-3 py-2 text-xs text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)]/60 transition-colors"
             />
           </div>
         </div>
@@ -613,7 +613,7 @@ export function Sidebar({
         <div className="px-3 pt-2">
           <button
             onClick={() => setAdminOpen(true)}
-            className="w-full flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] font-medium text-[var(--accent-fg)] border border-[var(--accent)]/30 bg-[var(--accent)]/5 hover:bg-[var(--accent)]/10 transition-colors"
+            className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-[13px] font-medium text-[var(--accent-fg)] border border-[var(--accent)]/30 bg-[var(--accent)]/5 hover:bg-[var(--accent)]/10 transition-colors"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z" />
@@ -625,8 +625,8 @@ export function Sidebar({
       )}
 
       {/* User + sign out */}
-      <div className="border-t border-[var(--line)] p-3 mt-2">
-        <div className="flex items-center gap-2.5">
+      <div className="p-3 pt-2">
+        <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-2.5">
           <UserAvatar avatar={user?.avatar} name={user?.name} size={32} />
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-[var(--ink)] truncate">{user?.name}</p>
