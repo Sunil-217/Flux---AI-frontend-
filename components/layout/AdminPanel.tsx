@@ -289,8 +289,8 @@ function TopUsers({ users }: { users: AdminStats['top_users'] }) {
       ) : (
         <div className="space-y-2">
           {users.map((u, i) => (
-            <div key={u.id} className="flex items-center gap-3">
-              <span className="w-5 text-center text-xs font-semibold text-[var(--ink-4)]">{i + 1}</span>
+            <div key={u.id} className="flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-[var(--fill-hover)]">
+              <span className="w-5 text-center text-xs font-semibold tabular-nums text-[var(--ink-4)]">{i + 1}</span>
               <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[var(--accent)] to-[var(--accent-strong)] flex items-center justify-center text-white text-[11px] font-semibold flex-shrink-0">
                 {u.name?.[0]?.toUpperCase() ?? 'U'}
               </div>
@@ -455,7 +455,7 @@ function UserRow({
   const locked = u.is_protected || isSelf; // can't demote / ban / delete
 
   const actionBtn =
-    'text-xs font-medium px-2.5 py-1 rounded-lg border transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
+    'text-xs font-medium px-3 py-1.5 rounded-full border transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
 
   // ── API-key management (lazy-loaded when the row is expanded) ──
   const [showKeys, setShowKeys] = useState(false);
@@ -521,10 +521,10 @@ function UserRow({
   };
 
   return (
-    <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)]">
-    <div className="flex flex-col sm:flex-row sm:items-center gap-3 px-3.5 py-3">
+    <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] transition-colors hover:border-[var(--line-strong)]">
+    <div className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-3.5">
       <div className="flex items-center gap-3 flex-1 min-w-0">
-        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[var(--accent)] to-[var(--accent-strong)] flex items-center justify-center text-white text-sm font-semibold flex-shrink-0">
+        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--accent)] to-[var(--accent-strong)] flex items-center justify-center text-white text-sm font-semibold flex-shrink-0 shadow-sm">
           {u.name?.[0]?.toUpperCase() ?? 'U'}
         </div>
         <div className="flex-1 min-w-0">
@@ -882,12 +882,12 @@ function UsersTab() {
 
       {/* Filter chips + sort + export */}
       <div className="flex flex-wrap items-center gap-2 mb-4">
-        <div className="flex gap-0.5 rounded-lg border border-[var(--line)] bg-[var(--base)] p-0.5">
+        <div className="flex gap-0.5 rounded-full border border-[var(--line)] bg-[var(--fill)] p-1">
           {(['all', 'admins', 'banned', 'unverified'] as const).map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-2.5 py-1 rounded-md text-xs capitalize transition-colors ${
+              className={`px-3.5 py-1 rounded-full text-xs capitalize transition-colors ${
                 filter === f ? 'bg-[var(--fill-strong)] text-[var(--ink)]' : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
               }`}
             >
@@ -898,7 +898,7 @@ function UsersTab() {
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-          className="bg-[var(--base)] border border-[var(--line)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+          className="bg-[var(--fill)] border border-[var(--line)] rounded-full px-3.5 py-2 text-xs text-[var(--ink)] outline-none focus:border-[var(--accent)]"
         >
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
@@ -924,7 +924,7 @@ function UsersTab() {
           No users {query ? 'match that search' : filter !== 'all' ? `in “${filter}”` : 'yet'}.
         </p>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {displayed.map((u) => (
             <UserRow
               key={u.id}
@@ -1071,7 +1071,7 @@ function AppCard({
   >(null);
 
   const actionBtn =
-    'text-xs font-medium px-2.5 py-1 rounded-lg border transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
+    'text-xs font-medium px-3 py-1.5 rounded-full border transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
 
   // "Loading" is exactly "expanded, and the details haven't arrived or failed"
   // — derived, so it can't drift out of sync with the request.
@@ -1504,7 +1504,7 @@ function AppsTab() {
 
       {/* Filters + export */}
       <div className="flex flex-wrap items-center gap-2 mb-4">
-        <div className="flex gap-0.5 rounded-lg border border-[var(--line)] bg-[var(--base)] p-0.5">
+        <div className="flex gap-0.5 rounded-full border border-[var(--line)] bg-[var(--fill)] p-1">
           {(['all', 'active', 'revoked'] as const).map((s) => (
             <button
               key={s}
@@ -2213,11 +2213,11 @@ function AuditTab() {
       ) : entries.length === 0 ? (
         <p className="text-xs text-[var(--ink-4)]">No admin actions recorded yet.</p>
       ) : (
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           {entries.map((e) => (
             <div
               key={e.id}
-              className="flex items-start gap-3 px-3.5 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--fill)]"
+              className="flex items-start gap-3 px-4 py-3 rounded-2xl border border-[var(--line)] bg-[var(--fill)] transition-colors hover:bg-[var(--fill-hover)]"
             >
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-[var(--ink-2)] break-words">
@@ -2360,7 +2360,7 @@ function BroadcastTab() {
           className="w-full bg-[var(--base)] border border-[var(--line)] rounded-xl px-3 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)] transition-colors resize-none"
         />
         <div className="flex flex-wrap items-center gap-2 mt-3">
-          <div className="flex gap-0.5 rounded-lg border border-[var(--line)] bg-[var(--base)] p-0.5">
+          <div className="flex gap-0.5 rounded-full border border-[var(--line)] bg-[var(--fill)] p-1">
             {BROADCAST_LEVELS.map((l) => (
               <button
                 key={l.value}
@@ -3273,8 +3273,8 @@ function PaymentGatewaysTab() {
     }
   };
 
-  const th = 'text-left text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-3)] px-4 py-3 whitespace-nowrap';
-  const td = 'px-4 py-3.5 align-middle';
+  const th = 'text-left text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-4)] px-5 py-3.5 whitespace-nowrap';
+  const td = 'px-5 py-4 align-middle';
   const actionBtn = 'text-xs font-medium px-2.5 py-1 rounded-lg border transition-colors disabled:opacity-40';
 
   return (
@@ -3305,7 +3305,7 @@ function PaymentGatewaysTab() {
       <div className="overflow-x-auto rounded-2xl border border-[var(--line)] bg-[var(--fill)]">
         <table className="w-full border-collapse">
           <thead>
-            <tr className="border-b border-[var(--line)] bg-[var(--fill-strong)]">
+            <tr className="border-b border-[var(--line)] bg-[var(--base)]/40">
               <th className={th}>Sr. No.</th>
               <th className={th}>
                 <button
