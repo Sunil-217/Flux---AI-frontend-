@@ -2,7 +2,9 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { deleteChat, getChats, saveChats } from '@/services/api';
+import toast from 'react-hot-toast';
+import { deleteChat, getChats } from '@/services/api';
+import { createChatSync } from '@/lib/chatSync';
 import type { ChatSession, Folder, Message } from '@/types';
 
 // Per-tab key: remembers which chat you're in so a REFRESH restores it, while a
@@ -39,6 +41,11 @@ export function useChatSessions() {
     }
   }, []);
 
+  // Set when the chats could not be loaded. Saving then would replace the
+  // whole server copy with the one empty chat on screen.
+  const loadFailed = useRef(false);
+  const [sync] = useState(createChatSync);
+
   // Load this user's chats from the server on mount.
   useEffect(() => {
     let cancelled = false;
@@ -62,13 +69,21 @@ export function useChatSessions() {
         messages: (s.messages ?? []).map((m) =>
           m.pending && !m.imageUrl && !m.pdfUrl && !m.videoUrl
             ? { ...m, error: true, content: m.content || 'Generation was interrupted — please try again.' }
-            : m
+            : // A blob: link dies with the page that made it.
+              m.videoUrl?.startsWith('blob:')
+              ? { ...m, videoUrl: undefined, error: true, content: 'This video has expired — please generate it again.' }
+              : m
         ),
       }));
 
     getChats()
       .then((raw) => {
         if (cancelled) return;
+        // An empty chat may be one another open tab has only just created.
+        const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+        sync.adopt(
+          (raw ?? []).filter((s) => s.temporary || (s.messages?.length ?? 0) > 0 || s.updatedAt < dayAgo)
+        );
         const healed = healStale(raw ?? []);
         // Temporary chats do not survive a reload: their stubs are dropped here
         // and whatever the server indexed for them is purged, best-effort.
@@ -89,6 +104,11 @@ export function useChatSessions() {
       })
       .catch(() => {
         if (cancelled) return;
+        loadFailed.current = true;
+        toast.error("Couldn't load your chats. Reload the page — nothing is saved until they load.", {
+          duration: Infinity,
+          id: 'chats-load-failed',
+        });
         setSessions([fresh]);
         setActiveSessionId(fresh.id);
       })
@@ -98,7 +118,7 @@ export function useChatSessions() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [sync]);
 
   // Remember the active chat for THIS tab so a refresh restores it.
   useEffect(() => {
@@ -106,18 +126,6 @@ export function useChatSessions() {
       sessionStorage.setItem(ACTIVE_CHAT_KEY, activeSessionId);
     }
   }, [activeSessionId, loaded]);
-
-  // What the server is allowed to keep. A temporary chat goes up as an id-only
-  // stub: the server decides ownership of every per-chat action by finding the
-  // id in this blob, so the id must exist there — but its messages, title and
-  // documents never leave the browser, and the stub is dropped and purged on
-  // the next load (see the loader above).
-  const forServer = (list: ChatSession[]): ChatSession[] =>
-    list.map((s) =>
-      s.temporary
-        ? { id: s.id, title: 'Temporary chat', messages: [], temporary: true, createdAt: s.createdAt, updatedAt: s.updatedAt }
-        : s
-    );
 
   // Persist to the server whenever sessions change (debounced — handles streaming).
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -128,18 +136,43 @@ export function useChatSessions() {
   useEffect(() => {
     sessionsRef.current = sessions;
   }, [sessions]);
+  const activeIdRef = useRef(activeSessionId);
+  useEffect(() => {
+    activeIdRef.current = activeSessionId;
+  }, [activeSessionId]);
+
+  // Coming back to this tab: pick up what changed in other tabs and devices.
   useEffect(() => {
     if (!loaded) return;
+    const refresh = () => {
+      if (document.visibilityState !== 'visible' || loadFailed.current) return;
+      sync.pull(() => sessionsRef.current, () => activeIdRef.current, setSessions).catch(() => {});
+    };
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [loaded, sync]);
+  // When the oldest unsaved change happened: a streaming answer changes state
+  // on every token, so a plain debounce would not save until it finished.
+  const dirtySince = useRef<number | null>(null);
+  useEffect(() => {
+    if (!loaded || loadFailed.current) return;
     if (saveTimer.current) clearTimeout(saveTimer.current);
+    dirtySince.current ??= Date.now();
+    const delay = Math.max(0, Math.min(600, dirtySince.current + 3000 - Date.now()));
     saveTimer.current = setTimeout(() => {
-      saveChats(forServer(sessions)).catch(() => {
+      dirtySince.current = null;
+      sync.push(sessions).catch(() => {
         /* best-effort — flushSave covers the cases that must not be */
       });
-    }, 600);
+    }, delay);
     return () => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
-  }, [sessions, loaded]);
+  }, [sessions, loaded, sync]);
 
   /**
    * Save now and wait for it.
@@ -155,13 +188,13 @@ export function useChatSessions() {
    * this first.
    */
   const flushSave = useCallback(async () => {
-    if (!loaded) return;
+    if (!loaded || loadFailed.current) return;
     if (saveTimer.current) {
       clearTimeout(saveTimer.current);
       saveTimer.current = null;
     }
-    await saveChats(forServer(sessionsRef.current));
-  }, [loaded]);
+    await sync.push(sessionsRef.current, activeIdRef.current);
+  }, [loaded, sync]);
 
   const activeSession = sessions.find((s) => s.id === activeSessionId) ?? null;
 

@@ -460,7 +460,16 @@ export function CodeView({
     return results.filter((r): r is CodeContextFile => r !== null);
   };
 
+  const openSession = useRef(sessionId);
+  useEffect(() => {
+    openSession.current = sessionId;
+  }, [sessionId]);
+
   const send = async () => {
+    // State and the folder below belong to this chat; if the user switches
+    // away, nothing from this request may land in the other one.
+    const askedIn = sessionId;
+    const switched = () => openSession.current !== askedIn;
     const text = input.trim();
     if (!dir || !text || busy) return;
     // Memory: recent turns of THIS project's conversation, captured before we add
@@ -475,11 +484,13 @@ export function CodeView({
     try {
       const task = activeTab ? `${text}\n\n(The user currently has ${activeTab} open.)` : text;
       const plan = await agentPlan(files.map((f) => f.path), task, history);
+      if (switched()) return;
 
       // ── Answer mode: explain / find / review — no edits ──
       if (plan.mode === 'answer') {
         const ctx = await readContext(plan.files.map((f) => f.path));
         const answer = await answerCodeQuestion(text, ctx, history);
+        if (switched()) return;
         pushAssistant(
           answer ||
             "I couldn't find that in the project files. Tell me which file or feature to look at."
@@ -539,6 +550,7 @@ export function CodeView({
         })
       );
 
+      if (switched()) return;
       const changed = Object.keys(produced);
       if (changed.length) {
         setProposals((prev) => ({ ...prev, ...produced }));
@@ -556,6 +568,7 @@ export function CodeView({
         pushAssistant('No changes were produced. Try rephrasing the request.');
       }
     } catch {
+      if (switched()) return;
       pushAssistant('Something went wrong. Please try again.');
     } finally {
       setBusy(false);

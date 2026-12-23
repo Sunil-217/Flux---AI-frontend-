@@ -37,6 +37,13 @@ const csp = [
 
 const embedCsp = csp.replace("frame-ancestors 'none'", "frame-ancestors *");
 
+const pyWorkerCsp = [
+  "default-src 'none'",
+  "script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net",
+  // Pyodide and its packages; nothing here needs to reach the local backend.
+  "connect-src https:",
+].join("; ");
+
 const baseHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -78,6 +85,13 @@ const nextConfig: NextConfig = {
           // Redundant with frame-ancestors for modern browsers, kept for older ones.
           { key: "X-Frame-Options", value: "DENY" },
         ],
+      },
+      {
+        // The Python runner's worker is the only code that may load from the
+        // CDN. A worker takes its policy from its own response, so the app's
+        // script-src stays closed. Must come after the catch-all to override it.
+        source: "/py-worker.js",
+        headers: [{ key: "Content-Security-Policy", value: pyWorkerCsp }],
       },
     ];
   },

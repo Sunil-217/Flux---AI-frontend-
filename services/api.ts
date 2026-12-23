@@ -27,6 +27,25 @@ client.interceptors.request.use((cfg) => {
   return cfg;
 });
 
+export const UNAUTHORIZED_EVENT = 'close_ai:unauthorized';
+
+/** The server rejected the token this request carried: the session is over. */
+function endSession(sentToken: string) {
+  if (typeof window === 'undefined' || getToken() !== sentToken) return;
+  clearToken();
+  window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+}
+
+client.interceptors.response.use(undefined, (error: AxiosError) => {
+  const sent = String(error.config?.headers?.Authorization ?? '').replace('Bearer ', '');
+  const url = error.config?.url ?? '';
+  // /auth/* answers 401 for a wrong password, /v1/* for a bad API key.
+  if (error.response?.status === 401 && sent && !url.startsWith('/v1/') && (!url.startsWith('/auth/') || url === '/auth/me')) {
+    endSession(sent);
+  }
+  return Promise.reject(error);
+});
+
 /** Pull the human-readable message out of a FastAPI error response. */
 export function apiError(e: unknown, fallback = 'Something went wrong. Please try again.'): string {
   const detail = (e as AxiosError<{ detail?: string }>)?.response?.data?.detail;
@@ -107,10 +126,12 @@ export async function updateProfile(
 }
 
 export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
-  await client.post('/auth/change-password', {
+  const res = await client.post<{ access_token?: string }>('/auth/change-password', {
     current_password: currentPassword,
     new_password: newPassword,
   });
+  // Changing the password ends every older session; keep this one.
+  if (res.data.access_token) setToken(res.data.access_token);
 }
 
 // ── Chats (server-side per-user memory) ──
@@ -119,8 +140,9 @@ export async function getChats(): Promise<ChatSession[]> {
   return res.data.data ?? [];
 }
 
-export async function saveChats(sessions: ChatSession[]): Promise<void> {
-  await client.put('/chats', { data: sessions });
+/** Send only what this tab changed; chats it didn't touch stay as they are. */
+export async function patchChats(upsert: ChatSession[], remove: string[]): Promise<void> {
+  await client.patch('/chats', { upsert, delete: remove });
 }
 
 /** Ask the backend for a short, smart title based on the first message. */
@@ -561,6 +583,7 @@ export async function streamQuestion(
     signal,
   });
 
+  if (res.status === 401 && token) endSession(token);
   if (!res.ok || !res.body) {
     throw new Error(`Request failed (${res.status})`);
   }

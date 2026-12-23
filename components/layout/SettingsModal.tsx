@@ -1741,7 +1741,9 @@ export function SettingsModal({
                     onClick={() => {
                       try {
                         const prefix = 'close_ai_';
-                        const keys = Object.keys(localStorage).filter((k) => k.startsWith(prefix));
+                        // Not preferences: the sign-in, and data stored nowhere else.
+                        const keep = /^close_ai_(token|user|owner|code_sessions|folders)(::|$)/;
+                        const keys = Object.keys(localStorage).filter((k) => k.startsWith(prefix) && !keep.test(k));
                         keys.forEach((k) => localStorage.removeItem(k));
                         toast.success(`Cleared ${keys.length} local preference${keys.length === 1 ? '' : 's'}.`);
                       } catch {

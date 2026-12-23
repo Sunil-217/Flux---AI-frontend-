@@ -2,35 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/* ── Pyodide singleton ──────────────────────────────────────────────────────
- * The runtime (~10 MB) is fetched from the CDN the FIRST time a user clicks
- * "Run" — never bundled, never preloaded. One instance is shared by every
- * code block on the page.
- */
-interface PyodideAPI {
-  loadPackagesFromImports: (code: string) => Promise<unknown>;
-  runPythonAsync: (code: string) => Promise<unknown>;
-  setStdout: (opts: { batched: (line: string) => void }) => void;
-  setStderr: (opts: { batched: (line: string) => void }) => void;
-}
-
-let pyodidePromise: Promise<PyodideAPI> | null = null;
-
-function getPyodide(): Promise<PyodideAPI> {
-  if (!pyodidePromise) {
-    pyodidePromise = (async () => {
-      // @ts-expect-error — runtime CDN module; intentionally not resolvable by the bundler
-      const mod = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.mjs');
-      return mod.loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/' }) as Promise<PyodideAPI>;
-    })();
-    // If the CDN fetch fails (offline etc.), allow a later click to retry.
-    pyodidePromise.catch(() => {
-      pyodidePromise = null;
-    });
-  }
-  return pyodidePromise;
-}
-
 /* Python snippet: grab the current matplotlib figure (if any) as base64 PNG. */
 const MPL_CAPTURE = `
 def _flux_grab_fig():
@@ -50,6 +21,44 @@ def _flux_grab_fig():
         return ""
 _flux_grab_fig()
 `;
+
+/* ── Pyodide worker ─────────────────────────────────────────────────────────
+ * The runtime (~10 MB) is fetched from the CDN the FIRST time a user clicks
+ * "Run". The code is model-written, so it runs in a Web Worker, which cannot
+ * reach the page or localStorage (where the sign-in token lives). One worker is
+ * shared by every code block and runs requests one at a time.
+ */
+let worker: Worker | null = null;
+let nextRunId = 0;
+
+function runPython(
+  src: string,
+  grabFigure: string | null,
+  onMessage: (type: 'line' | 'phase' | 'figure', value: string) => void
+): Promise<void> {
+  if (!worker) {
+    worker = new Worker('/py-worker.js', { type: 'module' });
+  }
+  const current = worker;
+  const id = ++nextRunId;
+  return new Promise((resolve, reject) => {
+    const listen = (e: MessageEvent) => {
+      if (e.data.id !== id) return;
+      const { type, value } = e.data;
+      if (type === 'done' || type === 'error') {
+        current.removeEventListener('message', listen);
+        if (type === 'done') resolve();
+        else reject(new Error(value));
+      } else onMessage(type, value);
+    };
+    current.addEventListener('message', listen);
+    current.addEventListener('error', () => {
+      worker = null;
+      reject(new Error('Could not start the Python runtime.'));
+    }, { once: true });
+    current.postMessage({ id, src, grabFigure });
+  });
+}
 
 type Phase = 'idle' | 'loading-runtime' | 'loading-packages' | 'running';
 
@@ -92,43 +101,18 @@ export function PyRunner({ code, runSignal, onRunningChange }: Props) {
     setImgSrc('');
     let buf = '';
     try {
-      setPhase(pyodidePromise ? 'loading-packages' : 'loading-runtime');
-      const pyodide = await getPyodide();
-      const append = (line: string) => {
-        buf += (buf ? '\n' : '') + line;
-        setOutput(buf);
-      };
-      pyodide.setStdout({ batched: append });
-      pyodide.setStderr({ batched: append });
-
+      setPhase(worker ? 'loading-packages' : 'loading-runtime');
       const src = codeRef.current;
-      setPhase('loading-packages');
-      await pyodide.loadPackagesFromImports(src); // auto-installs numpy/pandas/…
-
-      setPhase('running');
       const usesMpl = src.includes('matplotlib');
       // AGG = headless backend; without it matplotlib tries to open a window.
       const finalCode = usesMpl ? `import matplotlib\nmatplotlib.use("AGG")\n${src}` : src;
-      const result = await pyodide.runPythonAsync(finalCode);
-
-      // Echo the final expression's value (like a REPL) when it isn't None.
-      if (result !== undefined && result !== null) {
-        const proxy = result as { toString: () => string; destroy?: () => void };
-        append(String(proxy));
-        proxy.destroy?.();
-      }
-
-      // Try to capture a matplotlib figure; harmless no-op for non-plot code.
-      if (usesMpl) {
-        try {
-          const b64 = await pyodide.runPythonAsync(MPL_CAPTURE);
-          if (typeof b64 === 'string' && b64.length > 0) {
-            setImgSrc(`data:image/png;base64,${b64}`);
-          }
-        } catch {
-          /* non-plot code is unaffected */
-        }
-      }
+      await runPython(finalCode, usesMpl ? MPL_CAPTURE : null, (type, value) => {
+        if (type === 'line') {
+          buf += (buf ? '\n' : '') + value;
+          setOutput(buf);
+        } else if (type === 'phase') setPhase(value as Phase);
+        else if (value) setImgSrc(`data:image/png;base64,${value}`);
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {

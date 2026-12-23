@@ -24,6 +24,7 @@ vi.mock('@/services/api', () => ({
   clearToken,
   getToken: () => localStorage.getItem('close_ai_token'),
   setToken: (t: string) => localStorage.setItem('close_ai_token', t),
+  UNAUTHORIZED_EVENT: 'close_ai:unauthorized',
 }));
 
 const ALICE: User = { id: 7, name: 'Alice', email: 'a@example.com', is_admin: true };

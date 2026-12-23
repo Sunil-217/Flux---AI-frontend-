@@ -1,7 +1,9 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
-import { getToken, setToken, clearToken, getMe } from '@/services/api';
+import toast from 'react-hot-toast';
+import { getToken, setToken, clearToken, getMe, UNAUTHORIZED_EVENT } from '@/services/api';
+import { switchLocalOwner } from '@/lib/localOwner';
 import type { User } from '@/types';
 
 interface AuthContextValue {
@@ -103,7 +105,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .finally(() => setReady(true));
   }, []);
 
+  useEffect(() => {
+    const onExpired = () => {
+      writeCachedUser(null);
+      setUser(null);
+      toast.error('Your session expired. Please sign in again.', { id: 'session-expired' });
+    };
+    window.addEventListener(UNAUTHORIZED_EVENT, onExpired);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onExpired);
+  }, []);
+
+  // Also covers a user who was already signed in before this was introduced.
+  useEffect(() => {
+    if (user) switchLocalOwner(user.id);
+  }, [user]);
+
   const login = (token: string, u: User) => {
+    switchLocalOwner(u.id); // before the workspace mounts and reads these keys
     setToken(token);
     setUser(u);
     writeCachedUser(u);

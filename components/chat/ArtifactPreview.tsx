@@ -32,7 +32,11 @@ export function ArtifactPreview({ code, onClose }: { code: string; onClose: () =
   };
 
   const openInNewTab = () => {
-    const blob = new Blob([code], { type: 'text/html;charset=utf-8' });
+    // A blob: URL has the app's own origin, so the code must not be the page
+    // itself — it goes into a sandboxed frame there too.
+    const escaped = code.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    const page = `<!doctype html><meta charset="utf-8"><title>Preview</title><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style><iframe sandbox="allow-scripts" srcdoc="${escaped}"></iframe>`;
+    const blob = new Blob([page], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     window.open(url, '_blank', 'noopener,noreferrer');
     // Give the new tab time to load before releasing the Blob URL.

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 // Mock the server API so the hook runs offline.
 vi.mock('@/services/api', () => ({
   getChats: vi.fn().mockResolvedValue([]),
-  saveChats: vi.fn().mockResolvedValue(undefined),
+  patchChats: vi.fn().mockResolvedValue(undefined),
   deleteChat: vi.fn().mockResolvedValue(undefined),
 }));
 
@@ -127,8 +127,8 @@ describe('useChatSessions', () => {
 
 describe('flushSave', () => {
   it('persists immediately instead of waiting for the debounce', async () => {
-    const { saveChats } = await import('@/services/api');
-    vi.mocked(saveChats).mockClear();
+    const { patchChats } = await import('@/services/api');
+    vi.mocked(patchChats).mockClear();
     const { result } = await mount();
 
     let id = '';
@@ -136,19 +136,19 @@ describe('flushSave', () => {
       id = result.current.createSession();
     });
     // Nothing has been sent yet — the background save is still on its timer.
-    vi.mocked(saveChats).mockClear();
+    vi.mocked(patchChats).mockClear();
 
     await act(async () => {
       await result.current.flushSave();
     });
 
-    expect(saveChats).toHaveBeenCalledTimes(1);
-    const sent = vi.mocked(saveChats).mock.calls[0][0];
+    expect(patchChats).toHaveBeenCalledTimes(1);
+    const sent = vi.mocked(patchChats).mock.calls[0][0];
     expect(sent.some((s) => s.id === id)).toBe(true);
   });
 
   it('sends the newest sessions, not a stale closure', async () => {
-    const { saveChats } = await import('@/services/api');
+    const { patchChats } = await import('@/services/api');
     const { result } = await mount();
 
     let first = '';
@@ -163,12 +163,12 @@ describe('flushSave', () => {
       result.current.addMessage(second, userMsg('m1', 'hello'));
     });
 
-    vi.mocked(saveChats).mockClear();
+    vi.mocked(patchChats).mockClear();
     await act(async () => {
       await result.current.flushSave();
     });
 
-    const sent = vi.mocked(saveChats).mock.calls[0][0];
+    const sent = vi.mocked(patchChats).mock.calls[0][0];
     expect(sent.some((s) => s.id === first)).toBe(true);
     const target = sent.find((s) => s.id === second);
     expect(target?.messages).toHaveLength(1);
@@ -176,9 +176,9 @@ describe('flushSave', () => {
 
   it('rejects when the save fails, so callers can react', async () => {
     // Silently swallowing this is what made the failure look random.
-    const { saveChats } = await import('@/services/api');
+    const { patchChats } = await import('@/services/api');
     const { result } = await mount();
-    vi.mocked(saveChats).mockRejectedValueOnce(new Error('network down'));
+    vi.mocked(patchChats).mockRejectedValueOnce(new Error('network down'));
     await expect(result.current.flushSave()).rejects.toThrow('network down');
   });
 });
@@ -186,7 +186,7 @@ describe('flushSave', () => {
 
 describe('temporary chats', () => {
   it('reach the server as id-only stubs — never their messages', async () => {
-    const { saveChats } = await import('@/services/api');
+    const { patchChats } = await import('@/services/api');
     const { result } = await mount();
     let id = '';
     act(() => {
@@ -198,7 +198,7 @@ describe('temporary chats', () => {
     await act(async () => {
       await result.current.flushSave();
     });
-    const saved = vi.mocked(saveChats).mock.calls.at(-1)![0];
+    const saved = vi.mocked(patchChats).mock.calls.at(-1)![0];
     const stub = saved.find((s) => s.id === id)!;
     expect(stub.temporary).toBe(true);
     expect(stub.messages).toEqual([]);
@@ -217,5 +217,43 @@ describe('temporary chats', () => {
     expect(result.current.sessions.some((s) => s.id === 't1')).toBe(false);
     expect(result.current.sessions.some((s) => s.id === 'k1')).toBe(true);
     expect(vi.mocked(api.deleteChat)).toHaveBeenCalledWith('t1');
+  });
+});
+
+describe('two tabs', () => {
+  const chat = (id: string, content: string) => ({ id, title: id, messages: [userMsg('u', content)], createdAt: 1, updatedAt: 1 });
+
+  it('saves only what this tab changed', async () => {
+    const api = await import('@/services/api');
+    vi.mocked(api.getChats).mockResolvedValueOnce([chat('k1', 'hi'), chat('k2', 'yo')]);
+    const { result } = await mount();
+    await act(async () => {
+      await result.current.flushSave();
+    });
+    vi.mocked(api.patchChats).mockClear();
+    act(() => {
+      result.current.togglePin('k2');
+    });
+    await act(async () => {
+      await result.current.flushSave();
+    });
+    const [upsert, removed] = vi.mocked(api.patchChats).mock.calls[0];
+    expect(upsert.map((s) => s.id)).not.toContain('k1');
+    expect(upsert.map((s) => s.id)).toContain('k2');
+    expect(removed).toEqual([]);
+  });
+
+  it('picks up other tabs\' changes when this one is focused again', async () => {
+    const api = await import('@/services/api');
+    vi.mocked(api.getChats).mockResolvedValueOnce([chat('k1', 'hi'), chat('k2', 'yo')]);
+    const { result } = await mount();
+    vi.mocked(api.getChats).mockResolvedValueOnce([chat('k3', 'new elsewhere'), chat('k1', 'edited elsewhere')]);
+    await act(async () => {
+      window.dispatchEvent(new Event('focus'));
+    });
+    const byId = Object.fromEntries(result.current.sessions.map((s) => [s.id, s]));
+    expect(byId.k3).toBeDefined();
+    expect(byId.k1.messages[0].content).toBe('edited elsewhere');
+    expect(byId.k2).toBeUndefined();
   });
 });
