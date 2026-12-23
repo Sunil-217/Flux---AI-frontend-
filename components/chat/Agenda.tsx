@@ -189,7 +189,7 @@ export function Agenda({
 
   return (
     <section className="mb-9">
-      <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--ink-4)]">Next</p>
+      <p className="mb-2 text-[10px] font-semibold  text-[var(--ink-4)]">Next</p>
       <ul className="space-y-2">
         {items.map((it, i) => (
           <motion.li
@@ -200,14 +200,14 @@ export function Agenda({
           >
             <button
               onClick={() => onSelectSession(it.sessionId)}
-              className={`group flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors hover:bg-[var(--fill-hover)] ${
+              className={`group flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors hover:bg-[var(--fill-hover)] ${
                 it.kind === 'unfinished'
                   ? 'border-[var(--accent)]/40 bg-[color-mix(in_srgb,var(--accent)_8%,transparent)]'
                   : 'border-[var(--line)] bg-[var(--fill)]'
               }`}
             >
               <span
-                className={`flex-shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide ${
+                className={`flex-shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-semibold  ${
                   it.kind === 'unfinished'
                     ? 'bg-[var(--accent)] text-white'
                     : 'bg-[var(--base)] text-[var(--ink-3)]'

@@ -202,7 +202,7 @@ function EmbedChatInner() {
         {empty && (
           <div className="flex flex-col items-center justify-center h-full gap-4 text-center pb-6">
             <div
-              className="w-14 h-14 rounded-2xl flex items-center justify-center"
+              className="w-14 h-14 rounded-xl flex items-center justify-center"
               style={{ background: accentTint(8), border: `1px solid ${accentTint(15)}`, color: 'var(--w-accent)' }}
             >
               <ChatGlyph className="w-7 h-7" />
@@ -357,7 +357,7 @@ function EmbedChatInner() {
       <div className="flex-shrink-0 px-4 pb-4 pt-2">
         {error && <p className="text-xs text-red-400 mb-2">{error}</p>}
         <div
-          className="cai-input-bar flex items-end gap-2 rounded-2xl px-3 py-2 transition-colors"
+          className="cai-input-bar flex items-end gap-2 rounded-xl px-3 py-2 transition-colors"
           style={{ border: '1px solid var(--w-border)', background: 'var(--w-input-bg)' }}
         >
           <textarea

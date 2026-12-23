@@ -39,7 +39,7 @@ export function AddUrlModal({
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
         onClick={() => !submitting && onClose()}
       />
-      <div className="relative w-full max-w-md rounded-2xl bg-[var(--elevated)] border border-[var(--line-strong)] shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-md rounded-xl bg-[var(--elevated)] border border-[var(--line-strong)] shadow-2xl overflow-hidden">
         <div className="p-5">
           <div className="flex items-start gap-3 mb-1">
             <span className="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-xl bg-[var(--fill)] text-[var(--accent-fg)]">

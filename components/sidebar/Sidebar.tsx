@@ -280,11 +280,11 @@ export function Sidebar({
     >
       {/* Brand */}
       <div className="flex items-center gap-3 px-4 h-16 flex-shrink-0">
-        <Logo size={34} />
+        <Logo size={28} />
         <div className="flex-1 min-w-0">
-          <h1 className="text-[18px] font-display font-medium text-[var(--ink)] tracking-tight leading-none">Close AI</h1>
+          <h1 className="text-[15px] font-semibold text-[var(--ink)] tracking-tight leading-none">Close AI</h1>
           <p className="text-[11px] text-[var(--ink-4)] mt-1 leading-none">
-            Powered by <span className="text-[var(--accent-fg)] font-medium">Fluxera</span>
+            Powered by Fluxera
           </p>
         </div>
         <button
@@ -349,7 +349,7 @@ export function Sidebar({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={isCode ? 'Search code chats…' : t('Search chats…')}
-              className="w-full bg-[var(--fill)] border border-[var(--line)] rounded-full pl-9 pr-3 py-2 text-xs text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)]/60 transition-colors"
+              className="w-full bg-[var(--fill)] border border-[var(--line)] rounded-lg pl-9 pr-3 py-2 text-xs text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)]/60 transition-colors"
             />
           </div>
         </div>
@@ -383,7 +383,7 @@ export function Sidebar({
             {/* Pinned */}
             {temporary.length > 0 && (
               <div className="space-y-1">
-                <p className="flex items-center gap-1.5 px-2 pb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-4)]">
+                <p className="flex items-center gap-1.5 px-2 pb-1 text-[11px] font-medium  text-[var(--ink-4)]">
                   <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
                     <circle cx="12" cy="12" r="9" strokeDasharray="3 3" />
                   </svg>
@@ -395,7 +395,7 @@ export function Sidebar({
 
             {pinned.length > 0 && (
               <div className="space-y-1">
-                <p className="flex items-center gap-1.5 px-2 pb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-4)]">
+                <p className="flex items-center gap-1.5 px-2 pb-1 text-[11px] font-medium  text-[var(--ink-4)]">
                   <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M11.48 3.5a.56.56 0 0 1 1.04 0l2.13 5.11 5.52.45c.5.04.7.66.32.99l-4.2 3.6 1.28 5.38a.56.56 0 0 1-.84.61L12 16.73l-4.73 2.91a.56.56 0 0 1-.84-.61l1.28-5.38-4.2-3.6a.56.56 0 0 1 .32-.99l5.52-.45 2.13-5.1Z" />
                   </svg>
@@ -409,7 +409,7 @@ export function Sidebar({
             {folders.length > 0 && (
               <div className="space-y-1">
                 <div className="flex items-center justify-between px-2 pb-1">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-4)]">{t('Projects')}</p>
+                  <p className="text-[11px] font-medium  text-[var(--ink-4)]">{t('Projects')}</p>
                   <button
                     onClick={newFolder}
                     title="New folder"
@@ -528,7 +528,7 @@ export function Sidebar({
             {/* Date groups (unfiled) */}
             {dateGroups.map((group) => (
               <div key={group.label} className="space-y-1">
-                <p className="px-2 pb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-4)]">
+                <p className="px-2 pb-1 text-[11px] font-medium  text-[var(--ink-4)]">
                   {t(group.label)}
                 </p>
                 {group.items.map(renderItem)}
@@ -540,7 +540,7 @@ export function Sidebar({
               <div>
                 <button
                   onClick={() => toggleCollapse('__archived__')}
-                  className="flex items-center gap-1.5 w-full px-2 py-1 text-left text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-4)] hover:text-[var(--ink-2)]"
+                  className="flex items-center gap-1.5 w-full px-2 py-1 text-left text-[11px] font-medium  text-[var(--ink-4)] hover:text-[var(--ink-2)]"
                 >
                   <svg
                     className={`w-3 h-3 flex-shrink-0 transition-transform ${archivedCollapsed ? '-rotate-90' : ''}`}
@@ -613,7 +613,7 @@ export function Sidebar({
         <div className="px-3 pt-2">
           <button
             onClick={() => setAdminOpen(true)}
-            className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-[13px] font-medium text-[var(--accent-fg)] border border-[var(--accent)]/30 bg-[var(--accent)]/5 hover:bg-[var(--accent)]/10 transition-colors"
+            className="w-full flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] font-medium text-[var(--ink-2)] border border-[var(--line)] hover:bg-[var(--fill)] hover:text-[var(--ink)] transition-colors"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z" />
@@ -626,7 +626,7 @@ export function Sidebar({
 
       {/* User + sign out */}
       <div className="p-3 pt-2">
-        <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-2.5">
+        <div className="flex items-center gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--fill)] p-2.5">
           <UserAvatar avatar={user?.avatar} name={user?.name} size={32} />
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-[var(--ink)] truncate">{user?.name}</p>

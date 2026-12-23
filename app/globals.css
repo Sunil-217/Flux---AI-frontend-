@@ -12,43 +12,42 @@
   color-scheme: dark;
 
   /* Full black — sleek & premium */
-  --base: #000000;
-  --panel: rgba(10, 10, 12, 0.72);
-  --elevated: #161618;
+  --base: #0e0f11;
+  --panel: #141518;
+  --elevated: #1b1d21;
 
-  --fill: rgba(255, 255, 255, 0.05);
-  --fill-hover: rgba(255, 255, 255, 0.09);
-  --fill-strong: rgba(255, 255, 255, 0.07);
+  --fill: rgba(255, 255, 255, 0.04);
+  --fill-hover: rgba(255, 255, 255, 0.075);
+  --fill-strong: rgba(255, 255, 255, 0.06);
 
-  --line: rgba(255, 255, 255, 0.09);
-  --line-strong: rgba(255, 255, 255, 0.16);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.15);
 
-  --bubble: rgba(255, 255, 255, 0.06);
-  --code: rgba(255, 255, 255, 0.04);
+  --bubble: #1f2126;
+  --code: #141518;
 
-  --ink: #fafafa;
-  --ink-2: #d4d4d4;
-  --ink-3: #9a9a9a;
-  --ink-4: #6a6a6a;
+  --ink: #ededf0;
+  --ink-2: #cbccd2;
+  --ink-3: #999ca5;
+  --ink-4: #777a84;
 
-  --accent-fg: #f87171;
-  --accent: #f87171;
-  --accent-strong: #dc2626;
+  --accent-fg: #7aa7ff;
+  --accent: #2f6fed;
+  --accent-strong: #2558c4;
 
-  --grad-from: #fca5a5;
-  --grad-mid: #f87171;
-  --grad-to: #ef4444;
+  --grad-from: #7aa7ff;
+  --grad-mid: #4f8df9;
+  --grad-to: #2f6fed;
 
   /* Ambient glow — the large top-right wash follows the user-picked accent so
      the whole surface (most visibly the near-empty home page) re-tints when the
      accent changes. var(--accent) resolves lazily, so no JS needs to set this. */
   --glow:
-    radial-gradient(60rem 44rem at 12% -14%, rgba(255, 255, 255, 0.025), transparent 60%),
-    radial-gradient(54rem 44rem at 108% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 55%);
+    none;
 
-  --ring-offset: #000000;
-  --scroll-thumb: rgba(245, 240, 230, 0.13);
-  --scroll-thumb-hover: rgba(245, 240, 230, 0.24);
+  --ring-offset: #0e0f11;
+  --scroll-thumb: rgba(255, 255, 255, 0.12);
+  --scroll-thumb-hover: rgba(255, 255, 255, 0.22);
 }
 
 /* ── Light theme ── */
@@ -56,40 +55,39 @@
   color-scheme: light;
 
   /* Warm paper — Claude's signature calm light theme */
-  --base: #faf9f5;
-  --panel: rgba(244, 242, 235, 0.82);
-  --elevated: #fffefb;
+  --base: #ffffff;
+  --panel: #f7f7f8;
+  --elevated: #ffffff;
 
-  --fill: rgba(60, 54, 42, 0.05);
-  --fill-hover: rgba(60, 54, 42, 0.085);
-  --fill-strong: rgba(60, 54, 42, 0.065);
+  --fill: rgba(17, 20, 30, 0.035);
+  --fill-hover: rgba(17, 20, 30, 0.065);
+  --fill-strong: rgba(17, 20, 30, 0.05);
 
-  --line: rgba(60, 50, 38, 0.12);
-  --line-strong: rgba(60, 50, 38, 0.20);
+  --line: rgba(17, 20, 30, 0.10);
+  --line-strong: rgba(17, 20, 30, 0.18);
 
-  --bubble: #f0ece1;
-  --code: rgba(50, 42, 28, 0.05);
+  --bubble: #f1f2f4;
+  --code: #f5f6f8;
 
-  --ink: #2b2925;
-  --ink-2: #4b483f;
-  --ink-3: #6d695f;
-  --ink-4: #9b968a;
+  --ink: #17181c;
+  --ink-2: #383a42;
+  --ink-3: #5f626c;
+  --ink-4: #7a7d87;
 
-  --accent-fg: #c2410c;
-  --accent: #ea580c;
-  --accent-strong: #b91c1c;
+  --accent-fg: #1d4ed8;
+  --accent: #2563eb;
+  --accent-strong: #1d4ed8;
 
-  --grad-from: #ea580c;
-  --grad-mid: #dc2626;
-  --grad-to: #b91c1c;
+  --grad-from: #2563eb;
+  --grad-mid: #2563eb;
+  --grad-to: #1d4ed8;
 
   --glow:
-    radial-gradient(60rem 44rem at 12% -14%, rgba(217, 119, 87, 0.07), transparent 60%),
-    radial-gradient(54rem 44rem at 108% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 55%);
+    none;
 
-  --ring-offset: #faf9f5;
-  --scroll-thumb: rgba(50, 42, 28, 0.18);
-  --scroll-thumb-hover: rgba(50, 42, 28, 0.30);
+  --ring-offset: #ffffff;
+  --scroll-thumb: rgba(17, 20, 30, 0.18);
+  --scroll-thumb-hover: rgba(17, 20, 30, 0.30);
 }
 
 *,
@@ -160,16 +158,12 @@ input:focus-visible {
 
 /* ── Helpers ── */
 .text-gradient {
-  background: linear-gradient(120deg, var(--grad-from) 0%, var(--grad-mid) 45%, var(--grad-to) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--ink);
 }
 
-/* Elegant serif for display headings (premium, Claude-like) */
+/* Display headings share the interface face; only the tracking differs. */
 .font-display {
-  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 .divider-glow {
@@ -218,16 +212,7 @@ input:focus-visible {
    Stripe school: the symbol itself is the scenery). Accent-aware via mask;
    static; zero JS. ── */
 .brand-glyph {
-  position: absolute;
-  top: -14%;
-  right: -12%;
-  width: min(64vh, 62%);
-  aspect-ratio: 1 / 1;
-  transform: rotate(-10deg);
-  pointer-events: none;
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23fff'/%3E%3Ccircle cx='56' cy='50' r='23' fill='%23000'/%3E%3Crect x='56' y='41' width='44' height='18' rx='9' fill='%23000'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23fff'/%3E%3Ccircle cx='56' cy='50' r='23' fill='%23000'/%3E%3Crect x='56' y='41' width='44' height='18' rx='9' fill='%23000'/%3E%3C/svg%3E") center / contain no-repeat;
+  display: none;
 }
 
 /* Card entrance — rises out of the page in perspective. */
@@ -251,25 +236,10 @@ input:focus-visible {
 .auth-stagger > *:nth-child(6) { animation-delay: 0.50s; }
 
 /* Button shine — a light sweep across the primary CTA on hover. */
-.btn-shine { position: relative; overflow: hidden; }
-.btn-shine::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.28) 50%, transparent 62%);
-  transform: translateX(-120%);
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-.btn-shine:hover::after { transform: translateX(120%); }
 
 /* Film grain — kills banding in the blurred gradients; classic production trick. */
 .grain-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  display: none;
 }
 
 /* Modal entrance — used by Settings / dialogs for a soft pop-in (v2). */

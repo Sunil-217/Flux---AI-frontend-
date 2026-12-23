@@ -18,7 +18,7 @@ export function SummaryModal({
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-lg max-h-[80vh] flex flex-col rounded-2xl bg-[var(--elevated)] border border-[var(--line-strong)] shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-lg max-h-[80vh] flex flex-col rounded-xl bg-[var(--elevated)] border border-[var(--line-strong)] shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--line)]">
           <h2 className="text-base font-semibold text-[var(--ink)]">Conversation summary</h2>
           <div className="flex items-center gap-2">

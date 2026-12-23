@@ -56,7 +56,7 @@ export default function SharePage() {
             chat.messages.map((m, i) =>
               m.role === 'user' ? (
                 <div key={`u-${i}-${(m.content || '').slice(0, 24)}`} className="flex justify-end">
-                  <div className="max-w-[85%] rounded-2xl bg-[var(--fill-strong)] border border-[var(--line)] px-4 py-2.5 text-[15px] text-[var(--ink)] whitespace-pre-wrap leading-7">
+                  <div className="max-w-[85%] rounded-xl bg-[var(--fill-strong)] border border-[var(--line)] px-4 py-2.5 text-[15px] text-[var(--ink)] whitespace-pre-wrap leading-7">
                     {m.image?.startsWith('data:image/') && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={m.image} alt="Attached" className="mb-2 max-h-72 rounded-xl" />

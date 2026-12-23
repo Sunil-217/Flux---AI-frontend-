@@ -24,8 +24,8 @@
 :root {
   /* Tunables — defaults match lib/fx/prefs DEFAULT_FX; the boot script sets the
      user's own values before paint. */
-  --fx-glow: 0.6;
-  --fx-depth: 0.6;
+  --fx-glow: 0;
+  --fx-depth: 0;
   --fx-motion: 1;
   --fx-speed: 1;
 
@@ -37,10 +37,10 @@
   --fx-t-slow: calc(0.62s * var(--fx-speed));
 
   /* Radii */
-  --fx-r-sm: 10px;
-  --fx-r: 16px;
-  --fx-r-lg: 22px;
-  --fx-r-xl: 28px;
+  --fx-r-sm: 8px;
+  --fx-r: 10px;
+  --fx-r-lg: 12px;
+  --fx-r-xl: 14px;
 
   /* Edge — the machined hairline that makes a panel read as hardware. */
   --fx-edge: color-mix(in srgb, var(--accent) calc(42% * var(--fx-glow) + 10%), transparent);
@@ -846,3 +846,16 @@
               0 18px 50px -20px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 @media (max-width: 640px) { .fx-console { border-radius: 24px; } }
+
+/* ── Product finish ──────────────────────────────────────────────────────
+   The default look is quiet: flat surfaces, hairline borders, sentence case.
+   The atmosphere only renders when someone picks one in Settings. */
+html:not([data-fx-env]) .fx-env,
+html[data-fx-env="minimal"] .fx-env { display: none; }
+.fx-header { background: var(--base); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: var(--line); }
+.fx-header::after, .fx-glass::before, .fx-holo::before { display: none; }
+.fx-glass, .fx-holo { background: var(--elevated); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 0 0 1px var(--line), 0 12px 32px -20px rgba(0, 0, 0, 0.45); }
+.fx-display { font-family: var(--app-display-font, var(--font-geist-sans)), sans-serif; letter-spacing: -0.025em; line-height: 1.15; background: none; color: var(--ink); }
+.fx-label { font-family: inherit; font-size: 11.5px; letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+.fx-console { border-radius: 14px; background: var(--elevated); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.fx-console::before, .fx-console::after { display: none; }

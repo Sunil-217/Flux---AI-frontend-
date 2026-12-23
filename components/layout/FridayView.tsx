@@ -142,7 +142,7 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
                 save(LANG_KEY, e.target.value);
               }}
               aria-label="Language you speak"
-              className="h-11 rounded-full border border-[var(--line)] bg-[var(--base)] px-3 text-sm text-[var(--ink-2)] outline-none focus-visible:border-[var(--accent)] sm:h-9"
+              className="h-11 rounded-lg border border-[var(--line)] bg-[var(--base)] px-3 text-sm text-[var(--ink-2)] outline-none focus-visible:border-[var(--accent)] sm:h-9"
             >
               {LANGS.map(([code, label]) => (
                 <option key={code} value={code}>
@@ -236,7 +236,7 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
                   transition={{ type: 'spring', stiffness: 260, damping: 24 }}
                   role="alertdialog"
                   aria-label="Friday needs your approval"
-                  className="w-full rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 shadow-lg shadow-amber-500/5 backdrop-blur"
+                  className="w-full rounded-xl border border-amber-400/40 bg-amber-400/10 p-4 shadow-lg shadow-amber-500/5 backdrop-blur"
                 >
                   <div className="flex items-start gap-3">
                     <ShieldAlert className="mt-0.5 size-5 flex-shrink-0 text-amber-300" />
@@ -260,7 +260,7 @@ export function FridayView({ onToggleSidebar }: { onToggleSidebar: () => void })
           </AnimatePresence>
 
           {desktop && state.running && state.steps.length > 0 && (
-              <ul className="w-full space-y-1.5 rounded-2xl border border-[var(--line)] bg-[var(--fill)]/40 p-3" aria-label="Steps">
+              <ul className="w-full space-y-1.5 rounded-xl border border-[var(--line)] bg-[var(--fill)]/40 p-3" aria-label="Steps">
                 <AnimatePresence initial={false}>
                   {state.steps.map((s, i) => (
                     <motion.li

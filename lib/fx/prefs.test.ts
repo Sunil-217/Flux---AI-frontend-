@@ -94,7 +94,7 @@ describe('persistence', () => {
     saveFx({ ...DEFAULT_FX, core: 'galaxy', webgl: false });
     expect(resetFx()).toEqual(DEFAULT_FX);
     expect(readFx()).toEqual(DEFAULT_FX);
-    expect(root().dataset.fxWebgl).toBe('on');
+    expect(root().dataset.fxWebgl).toBe('off');
   });
 
   it('announces changes on the same tab', () => {

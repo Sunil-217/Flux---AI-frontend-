@@ -66,14 +66,14 @@ export interface FxPrefs {
 
 export const DEFAULT_FX: FxPrefs = {
   core: 'neural',
-  environment: 'neural-space',
+  environment: 'minimal',
   particles: 'medium',
-  glow: 0.6,
-  depth: 0.6,
-  motion: 'normal',
+  glow: 0,
+  depth: 0,
+  motion: 'calm',
   speed: 'normal',
   hover: true,
-  webgl: true,
+  webgl: false,
   contrast: false,
 };
 

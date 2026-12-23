@@ -76,9 +76,9 @@ function CodeBlock({ language, children }: { language: string; children: ReactNo
   };
   return (
     <>
-    <div className="my-5 rounded-2xl border border-[var(--line)] overflow-hidden shadow-sm">
+    <div className="my-5 rounded-xl border border-[var(--line)] overflow-hidden shadow-sm">
       <div className="flex items-center justify-between px-4 py-2 border-b border-[var(--line)] bg-[var(--fill)]">
-        <span className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-3)]">
+        <span className="text-[11px] font-medium  text-[var(--ink-3)]">
           {language || 'code'}
         </span>
         <div className="flex items-center gap-3">
@@ -196,7 +196,7 @@ const mdComponents: Components = {
   ),
   hr: () => <hr className="border-[var(--line)] my-6" />,
   table: ({ children }) => (
-    <div className="overflow-x-auto mb-5 rounded-2xl border border-[var(--line)]">
+    <div className="overflow-x-auto mb-5 rounded-xl border border-[var(--line)]">
       <table className="w-full text-sm border-collapse">{children}</table>
     </div>
   ),
@@ -217,7 +217,7 @@ const mdComponents: Components = {
         src={url}
         alt={alt || ''}
         loading="lazy"
-        className="my-3 max-w-full w-auto h-auto max-h-[520px] rounded-2xl border border-[var(--line)] shadow-sm bg-[var(--fill)]"
+        className="my-3 max-w-full w-auto h-auto max-h-[520px] rounded-xl border border-[var(--line)] shadow-sm bg-[var(--fill)]"
       />
     );
   },
@@ -702,7 +702,7 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
             onChange={(e) => { setEditValue(e.target.value); autoResize(); }}
             onKeyDown={handleKeyDown}
             rows={1}
-            className="w-full bg-[var(--fill)] text-[var(--ink)] rounded-2xl px-4 py-3 text-[length:var(--chat-font-size,15px)] resize-none outline-none border border-[var(--accent)]/50 transition-colors leading-7"
+            className="w-full bg-[var(--fill)] text-[var(--ink)] rounded-xl px-4 py-3 text-[length:var(--chat-font-size,15px)] resize-none outline-none border border-[var(--accent)]/50 transition-colors leading-7"
             style={{ maxHeight: '240px', overflowY: 'auto' }}
           />
           <div className="flex items-center justify-end gap-2 mt-2">
@@ -980,7 +980,7 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
 
         {/* Generated-video player (from /video slash command) */}
         {typeof message.videoUrl === 'string' && message.videoUrl.length > 0 && (
-          <div className="mt-3 rounded-2xl border border-[var(--line)] overflow-hidden bg-black/40">
+          <div className="mt-3 rounded-xl border border-[var(--line)] overflow-hidden bg-black/40">
             {/* Generated clips have no caption track to attach. */}
             <video
               src={message.videoUrl}
@@ -1004,9 +1004,9 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
 
         {translating && <p className="text-xs text-[var(--ink-4)] mt-2">Translating…</p>}
         {translated && (
-          <div className="mt-3 rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4">
+          <div className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-4)]">
+              <span className="text-[11px] font-medium  text-[var(--ink-4)]">
                 Translated · {tLang}
               </span>
               <button
@@ -1038,7 +1038,7 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
                     onClick={() => setOpenSource(active ? null : i)}
                     title="Click to view the source text"
                     data-active={active ? 'true' : 'false'}
-                    className={`fx-press fx-capsule inline-flex items-center gap-1.5 text-xs rounded-full px-3 py-1.5 border transition-colors ${
+                    className={`fx-press fx-capsule inline-flex items-center gap-1.5 text-xs rounded-lg px-3 py-1.5 border transition-colors ${
                       active
                         ? 'bg-[var(--fill-hover)] border-[color-mix(in_srgb,var(--accent)_45%,transparent)] text-[var(--ink)] shadow-[0_0_18px_-8px_color-mix(in_srgb,var(--accent)_70%,transparent)]'
                         : 'text-[var(--ink-3)] bg-[var(--fill)] border-[var(--line)] hover:bg-[var(--fill-hover)] hover:text-[var(--ink-2)] hover:border-[var(--line-strong)]'
@@ -1063,10 +1063,10 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
                 {sourceGroups[openSource].items.map((src, k) => (
                   <div
                     key={`${k}-${(src.content || '').slice(0, 32)}`}
-                    className="text-[13px] text-[var(--ink-2)] bg-[var(--fill)] border border-[var(--line)] rounded-2xl p-4 leading-relaxed max-h-52 overflow-y-auto whitespace-pre-wrap"
+                    className="text-[13px] text-[var(--ink-2)] bg-[var(--fill)] border border-[var(--line)] rounded-xl p-4 leading-relaxed max-h-52 overflow-y-auto whitespace-pre-wrap"
                   >
                     {sourceGroups[openSource].items.length > 1 && (
-                      <div className="text-[11px] font-medium text-[var(--ink-4)] mb-1.5 uppercase tracking-wide">
+                      <div className="text-[11px] font-medium text-[var(--ink-4)] mb-1.5 ">
                         Passage {k + 1}
                       </div>
                     )}
@@ -1083,7 +1083,7 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
             const total = message.variants!.length;
             const idx = message.variantIndex ?? total - 1;
             return (
-              <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--fill)] px-1 py-0.5">
+              <div className="mt-2 inline-flex items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--fill)] px-1 py-0.5">
                 <button
                   onClick={() => onVariant?.(message.id, idx - 1)}
                   disabled={idx <= 0}
@@ -1110,7 +1110,7 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
           })()}
 
         {whyOpen && onFeedback && (
-          <div className="fx-glass mt-2 max-w-md rounded-2xl p-4">
+          <div className="fx-glass mt-2 max-w-md rounded-xl p-4">
             <p className="fx-label mb-2">What went wrong?</p>
             <div className="flex flex-wrap gap-1.5">
               {['Inaccurate', 'Too long', "Didn't follow instructions", 'Unsafe or inappropriate', 'Just not helpful'].map((r) => (
@@ -1118,7 +1118,7 @@ function ChatMessageInner({ message, onEdit, onDelete, onVariant, onRegenerateMe
                   key={r}
                   type="button"
                   onClick={() => { onFeedback(message.id, -1, r); setWhyOpen(false); }}
-                  className="fx-press rounded-full border border-[var(--line)] bg-[var(--fill)] px-2.5 py-1 text-[11.5px] text-[var(--ink-2)] hover:bg-[var(--fill-hover)]"
+                  className="fx-press rounded-lg border border-[var(--line)] bg-[var(--fill)] px-2.5 py-1 text-[11.5px] text-[var(--ink-2)] hover:bg-[var(--fill-hover)]"
                 >
                   {r}
                 </button>

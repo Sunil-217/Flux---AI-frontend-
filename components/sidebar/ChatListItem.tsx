@@ -166,7 +166,7 @@ export function ChatListItem({
               </button>
               {menuOpen && (
                 <div className="absolute right-0 top-9 z-50 w-44 max-h-64 overflow-y-auto rounded-xl bg-[var(--elevated)] border border-[var(--line-strong)] shadow-xl py-1">
-                  <p className="px-3 py-1 text-[10px] uppercase tracking-wide text-[var(--ink-4)]">Move to</p>
+                  <p className="px-3 py-1 text-[10px]  text-[var(--ink-4)]">Move to</p>
                   {session.folderId && (
                     <button
                       onClick={(e) => pickFolder(e, null)}

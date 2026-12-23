@@ -181,10 +181,10 @@ export function LibraryView({
     { key: 'memory', label: 'Memory', count: facts.length },
   ];
   const card =
-    'group w-full rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4 text-left transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--fill-hover)]';
+    'group w-full rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4 text-left transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--fill-hover)]';
   const empty = (msg: string) => (
     <div className="mx-auto max-w-sm py-16 text-center">
-      <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-[var(--fill)] text-[var(--ink-4)]">
+      <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-xl bg-[var(--fill)] text-[var(--ink-4)]">
         <svg className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden>
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.25c-2.5-1.5-5.5-1.5-8 0v11.5c2.5-1.5 5.5-1.5 8 0m0-11.5c2.5-1.5 5.5-1.5 8 0v11.5c-2.5-1.5-5.5-1.5-8 0m0-11.5v11.5" />
         </svg>
@@ -201,7 +201,7 @@ export function LibraryView({
         <div className="flex-1" />
         <button
           onClick={onClose}
-          className="flex items-center gap-1.5 rounded-full border border-[var(--line)] px-4 py-1.5 text-sm font-medium text-[var(--ink-3)] transition-colors hover:bg-[var(--fill)] hover:text-[var(--ink)]"
+          className="flex items-center gap-1.5 rounded-lg border border-[var(--line)] px-4 py-1.5 text-sm font-medium text-[var(--ink-3)] transition-colors hover:bg-[var(--fill)] hover:text-[var(--ink)]"
         >
           <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
             <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -227,7 +227,7 @@ export function LibraryView({
                   role="tab"
                   aria-selected={tab === tb.key}
                   onClick={() => setTab(tb.key)}
-                  className={`relative rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${tab === tb.key ? 'text-[var(--ink)]' : 'text-[var(--ink-3)] hover:text-[var(--ink)]'}`}
+                  className={`relative rounded-lg px-4 py-1.5 text-[13px] font-medium transition-colors ${tab === tb.key ? 'text-[var(--ink)]' : 'text-[var(--ink-3)] hover:text-[var(--ink)]'}`}
                 >
                   {tab === tb.key && (
                     <motion.span
@@ -248,7 +248,7 @@ export function LibraryView({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search the library…"
               aria-label="Search the library"
-              className="w-full rounded-full border border-[var(--line)] bg-[var(--fill)] px-4 py-2 text-sm text-[var(--ink)] outline-none transition-[border-color,box-shadow] placeholder:text-[var(--ink-4)] focus:border-[var(--accent)]/70 focus:ring-4 focus:ring-[var(--accent)]/10 sm:w-64"
+              className="w-full rounded-lg border border-[var(--line)] bg-[var(--fill)] px-4 py-2 text-sm text-[var(--ink)] outline-none transition-[border-color,box-shadow] placeholder:text-[var(--ink-4)] focus:border-[var(--accent)]/70 focus:ring-4 focus:ring-[var(--accent)]/10 sm:w-64"
             />
           </div>
 
@@ -270,8 +270,8 @@ export function LibraryView({
                       <button onClick={() => onOpenSession(r.sessionId)} className={card}>
                         <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-[var(--ink-4)]">
                           <span className="text-[13.5px] font-medium text-[var(--ink)]">{r.sessionTitle}</span>
-                          {r.project && <span className="rounded-full border border-[var(--line)] px-2 py-px text-[10px]">{r.project}</span>}
-                          <span className="rounded-full bg-[var(--base)] px-2 py-px text-[10.5px] text-[var(--accent-fg)]">
+                          {r.project && <span className="rounded-lg border border-[var(--line)] px-2 py-px text-[10px]">{r.project}</span>}
+                          <span className="rounded-lg bg-[var(--base)] px-2 py-px text-[10.5px] text-[var(--accent-fg)]">
                             {r.cites} citation{r.cites === 1 ? '' : 's'}
                           </span>
                           {r.when && <span>{r.when}</span>}
@@ -292,8 +292,8 @@ export function LibraryView({
               ) : (
                 <ul className="grid gap-3 sm:grid-cols-2">
                   {shownKnowledge.map((k) => (
-                    <li key={k.name} className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4">
-                      <span className="inline-block rounded-full bg-[var(--base)] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--accent-fg)]">
+                    <li key={k.name} className="rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4">
+                      <span className="inline-block rounded-lg bg-[var(--base)] px-2.5 py-0.5 text-[10px] font-semibold  text-[var(--accent-fg)]">
                         {KIND_NAME[k.kind]}
                       </span>
                       <p className="mt-2 truncate text-[13.5px] font-medium text-[var(--ink)]" title={k.name}>
@@ -324,7 +324,7 @@ export function LibraryView({
                     <p className="text-[12px] text-[var(--ink-4)]">
                       {facts.length} fact{facts.length === 1 ? '' : 's'} · newest first · applied to every reply
                     </p>
-                    <button onClick={() => setConfirmWipe(true)} className="rounded-full px-3 py-1 text-[12px] font-medium text-[var(--fx-danger)] transition-colors hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)]">
+                    <button onClick={() => setConfirmWipe(true)} className="rounded-lg px-3 py-1 text-[12px] font-medium text-[var(--fx-danger)] transition-colors hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)]">
                       Forget everything
                     </button>
                   </div>
@@ -334,7 +334,7 @@ export function LibraryView({
                 ) : (
                   <ul className="space-y-2">
                     {shownFacts.map((f, i) => (
-                      <li key={`${i}-${f.slice(0, 20)}`} className="group flex items-start gap-3 rounded-2xl border border-[var(--line)] bg-[var(--fill)] px-4 py-3">
+                      <li key={`${i}-${f.slice(0, 20)}`} className="group flex items-start gap-3 rounded-xl border border-[var(--line)] bg-[var(--fill)] px-4 py-3">
                         <span className="flex-1 text-[13px] leading-relaxed text-[var(--ink-2)]">{f}</span>
                         <button
                           onClick={() => forget(i)}

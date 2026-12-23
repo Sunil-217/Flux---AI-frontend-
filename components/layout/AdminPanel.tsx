@@ -173,7 +173,7 @@ function KpiCard({
     <motion.div
       whileHover={{ y: -3 }}
       transition={{ type: 'spring', stiffness: 380, damping: 26 }}
-      className={`relative overflow-hidden rounded-2xl border p-5 ${
+      className={`relative overflow-hidden rounded-xl border p-5 ${
         accent
           ? 'border-[var(--accent)]/40 bg-gradient-to-br from-[var(--accent)]/14 to-transparent'
           : 'border-[var(--line)] bg-[var(--fill)] hover:border-[var(--line-strong)]'
@@ -211,7 +211,7 @@ function SignupsChart({ data }: { data: { date: string; count: number }[] }) {
   const max = Math.max(1, ...data.map((d) => d.count));
   const total = data.reduce((s, d) => s + d.count, 0);
   return (
-    <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4">
       <div className="flex items-baseline justify-between mb-3">
         <p className="text-sm font-medium text-[var(--ink)]">Sign-ups · last 14 days</p>
         <span className="text-xs text-[var(--ink-4)]">{total} total</span>
@@ -252,7 +252,7 @@ function SystemHealth({ system }: { system: AdminStats['system'] }) {
   ];
   const isPg = system.database === 'PostgreSQL';
   return (
-    <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4">
       <p className="text-sm font-medium text-[var(--ink)] mb-3">System health</p>
       <div className="space-y-2 text-xs">
         <div className="flex items-center justify-between">
@@ -267,7 +267,7 @@ function SystemHealth({ system }: { system: AdminStats['system'] }) {
           <span className="font-medium text-[var(--ink-2)] capitalize">{system.environment}</span>
         </div>
       </div>
-      <p className="text-[10px] font-medium uppercase tracking-wide text-[var(--ink-4)] mt-4 mb-2">AI providers</p>
+      <p className="text-[10px] font-medium  text-[var(--ink-4)] mt-4 mb-2">AI providers</p>
       <div className="grid grid-cols-2 gap-2">
         {providers.map(([name, on]) => (
           <div key={name} className="flex items-center gap-2 text-xs">
@@ -282,7 +282,7 @@ function SystemHealth({ system }: { system: AdminStats['system'] }) {
 
 function TopUsers({ users }: { users: AdminStats['top_users'] }) {
   return (
-    <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4">
       <p className="text-sm font-medium text-[var(--ink)] mb-3">Most active users</p>
       {users.length === 0 ? (
         <p className="text-xs text-[var(--ink-4)]">No activity yet.</p>
@@ -355,7 +355,7 @@ function DashboardTab() {
 
       {/* Widget activity across all apps */}
       {wa && (
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4 mb-5">
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4 mb-5">
           <p className="text-sm font-medium text-[var(--ink)] mb-3">Widget activity · all apps</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
             <MiniStat label="Questions" value={wa.total_questions} />
@@ -365,7 +365,7 @@ function DashboardTab() {
           </div>
           {wa.top_apps.length > 0 && (
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-4)] mb-2">Busiest apps</p>
+              <p className="text-[11px] font-medium  text-[var(--ink-4)] mb-2">Busiest apps</p>
               <div className="space-y-1.5">
                 {wa.top_apps.map((a) => (
                   <div key={a.key_id} className="flex items-center justify-between gap-3 text-sm">
@@ -392,7 +392,7 @@ function DashboardTab() {
 
       {/* Recent signups */}
       {stats.recent_signups.length > 0 && (
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4">
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4">
           <p className="text-sm font-medium text-[var(--ink)] mb-3">Recent sign-ups</p>
           <div className="space-y-2">
             {stats.recent_signups.map((s) => (
@@ -405,7 +405,7 @@ function DashboardTab() {
                   <p className="text-[11px] text-[var(--ink-4)] truncate">{s.email}</p>
                 </div>
                 {!s.is_verified && (
-                  <span className="flex-shrink-0 text-[10px] font-medium text-[var(--fx-warn)] bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)] rounded-full px-2 py-0.5">
+                  <span className="flex-shrink-0 text-[10px] font-medium text-[var(--fx-warn)] bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)] rounded-lg px-2 py-0.5">
                     Unverified
                   </span>
                 )}
@@ -432,7 +432,7 @@ function Badge({ children, tone }: { children: React.ReactNode; tone: 'admin' | 
           ? 'text-[var(--fx-warn)] bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)]'
           : 'text-[var(--fx-warn)] bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)]';
   return (
-    <span className={`flex-shrink-0 text-[10px] font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 ${cls}`}>
+    <span className={`flex-shrink-0 text-[10px] font-semibold  rounded-lg px-2 py-0.5 ${cls}`}>
       {children}
     </span>
   );
@@ -455,7 +455,7 @@ function UserRow({
   const locked = u.is_protected || isSelf; // can't demote / ban / delete
 
   const actionBtn =
-    'text-xs font-medium px-3 py-1.5 rounded-full border transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
+    'text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
 
   // ── API-key management (lazy-loaded when the row is expanded) ──
   const [showKeys, setShowKeys] = useState(false);
@@ -521,7 +521,7 @@ function UserRow({
   };
 
   return (
-    <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] transition-colors hover:border-[var(--line-strong)]">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)] transition-colors hover:border-[var(--line-strong)]">
     <div className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-3.5">
       <div className="flex items-center gap-3 flex-1 min-w-0">
         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--accent)] to-[var(--accent-strong)] flex items-center justify-center text-white text-sm font-semibold flex-shrink-0 shadow-sm">
@@ -632,7 +632,7 @@ function UserRow({
     {/* Expandable per-user API-key panel */}
     {showKeys && (
       <div className="border-t border-[var(--line)] px-3.5 py-3">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-4)] mb-2">
+        <p className="text-[11px] font-medium  text-[var(--ink-4)] mb-2">
           API keys
         </p>
         {loadingKeys ? (
@@ -684,7 +684,7 @@ function UserRow({
     {/* Expandable per-user activity timeline */}
     {showActivity && (
       <div className="border-t border-[var(--line)] px-3.5 py-3">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-4)] mb-2">
+        <p className="text-[11px] font-medium  text-[var(--ink-4)] mb-2">
           Activity
         </p>
         {loadingActivity ? (
@@ -887,7 +887,7 @@ function UsersTab() {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-3.5 py-1 rounded-full text-xs capitalize transition-colors ${
+              className={`px-3.5 py-1 rounded-lg text-xs capitalize transition-colors ${
                 filter === f ? 'bg-[var(--fill-strong)] text-[var(--ink)]' : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
               }`}
             >
@@ -898,7 +898,7 @@ function UsersTab() {
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-          className="bg-[var(--fill)] border border-[var(--line)] rounded-full px-3.5 py-2 text-xs text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+          className="bg-[var(--fill)] border border-[var(--line)] rounded-lg px-3.5 py-2 text-xs text-[var(--ink)] outline-none focus:border-[var(--accent)]"
         >
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
@@ -1071,7 +1071,7 @@ function AppCard({
   >(null);
 
   const actionBtn =
-    'text-xs font-medium px-3 py-1.5 rounded-full border transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
+    'text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
 
   // "Loading" is exactly "expanded, and the details haven't arrived or failed"
   // — derived, so it can't drift out of sync with the request.
@@ -1172,7 +1172,7 @@ function AppCard({
   const limitLabel = app.doc_limit >= 100000 ? '∞' : String(app.doc_limit);
 
   return (
-    <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] overflow-hidden transition-colors hover:border-[var(--line-strong)]">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)] overflow-hidden transition-colors hover:border-[var(--line-strong)]">
       {/* Row */}
       <div className="flex items-center gap-3 px-3.5 py-3">
         <button onClick={onToggle} className="flex items-center gap-3 flex-1 min-w-0 text-left">
@@ -1188,7 +1188,7 @@ function AppCard({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <p className="text-sm font-medium text-[var(--ink)] truncate">{app.name}</p>
-              <span className={`text-[10px] font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 ${planPill(app.plan)}`}>
+              <span className={`text-[10px] font-semibold  rounded-lg px-2 py-0.5 ${planPill(app.plan)}`}>
                 {app.plan_label}
               </span>
               {app.revoked && <Badge tone="banned">Revoked</Badge>}
@@ -1224,7 +1224,7 @@ function AppCard({
         <div className="border-t border-[var(--line)] bg-[var(--base)]/40 px-3.5 py-3.5 space-y-4">
           {/* Toolbar: plan + actions */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] uppercase tracking-wide text-[var(--ink-4)]">Plan</span>
+            <span className="text-[11px]  text-[var(--ink-4)]">Plan</span>
             <select
               value={app.plan}
               disabled={busy}
@@ -1283,7 +1283,7 @@ function AppCard({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               {/* Documents */}
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-4)] mb-2">
+                <p className="text-[11px] font-medium  text-[var(--ink-4)] mb-2">
                   Documents ({docs?.documents.length ?? 0}/{limitLabel})
                 </p>
                 {!docs || docs.documents.length === 0 ? (
@@ -1322,7 +1322,7 @@ function AppCard({
 
               {/* Activity */}
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-4)] mb-2">Activity</p>
+                <p className="text-[11px] font-medium  text-[var(--ink-4)] mb-2">Activity</p>
                 {!activity || activity.events.length === 0 ? (
                   <p className="text-xs text-[var(--ink-4)]">No activity yet.</p>
                 ) : (
@@ -1480,7 +1480,7 @@ function AppsTab() {
           {/* Plan breakdown */}
           <div className="flex flex-wrap gap-2 mb-5">
             {summary.plans.map((p) => (
-              <span key={p.key} className={`text-[11px] font-medium rounded-full px-2.5 py-1 ${planPill(p.key)}`}>
+              <span key={p.key} className={`text-[11px] font-medium rounded-lg px-2.5 py-1 ${planPill(p.key)}`}>
                 {p.label} · {p.count}
               </span>
             ))}
@@ -1509,7 +1509,7 @@ function AppsTab() {
             <button
               key={s}
               onClick={() => setStatus(s)}
-              className={`px-2.5 py-1 rounded-full text-xs capitalize transition-colors ${
+              className={`px-2.5 py-1 rounded-lg text-xs capitalize transition-colors ${
                 status === s ? 'bg-[var(--fill-strong)] text-[var(--ink)]' : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
               }`}
             >
@@ -1543,7 +1543,7 @@ function AppsTab() {
         <button
           onClick={exportCsv}
           disabled={apps.length === 0}
-          className="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full border border-[var(--line)] text-[var(--ink-2)] hover:bg-[var(--fill)] transition-colors disabled:opacity-40"
+          className="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--line)] text-[var(--ink-2)] hover:bg-[var(--fill)] transition-colors disabled:opacity-40"
         >
           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" />
@@ -1588,7 +1588,7 @@ const BLANK_PLAN: AdminPlanInput = {
 
 const planInputCls =
   'bg-[var(--base)] border border-[var(--line)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)] transition-colors w-full';
-const planFieldLabel = 'text-[10px] font-medium uppercase tracking-wide text-[var(--ink-4)]';
+const planFieldLabel = 'text-[10px] font-medium  text-[var(--ink-4)]';
 
 function CheckIcon() {
   return (
@@ -1657,7 +1657,7 @@ function PlanEditorCard({
 
   return (
     <div
-      className={`rounded-2xl border p-4 ${
+      className={`rounded-xl border p-4 ${
         highlighted
           ? 'border-[var(--accent)]/50 bg-gradient-to-br from-[var(--accent)]/10 to-transparent'
           : 'border-[var(--line)] bg-[var(--fill)]'
@@ -1767,14 +1767,14 @@ function PlanEditorCard({
           disabled={busy || plan.key === 'free'}
           onClick={() => onDelete(plan)}
           title={plan.key === 'free' ? 'The Free plan is the default tier and cannot be deleted' : 'Delete plan'}
-          className="text-xs font-medium px-2.5 py-1.5 rounded-full border border-[color-mix(in_srgb,var(--fx-danger)_40%,transparent)] text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+          className="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[color-mix(in_srgb,var(--fx-danger)_40%,transparent)] text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
         >
           Delete
         </button>
         <button
           disabled={busy || !dirty}
           onClick={save}
-          className="text-xs font-semibold px-3 py-1.5 rounded-full bg-[var(--accent)] text-white hover:opacity-90 transition-opacity disabled:opacity-30 disabled:cursor-not-allowed"
+          className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--accent)] text-white hover:opacity-90 transition-opacity disabled:opacity-30 disabled:cursor-not-allowed"
         >
           {dirty ? 'Save changes' : 'Saved'}
         </button>
@@ -1875,7 +1875,7 @@ function PlansTab() {
         {!adding && (
           <button
             onClick={() => { setDraft(BLANK_PLAN); setAdding(true); }}
-            className="flex items-center gap-1.5 text-sm font-medium px-3 py-2 rounded-full bg-[var(--accent)] text-white hover:opacity-90 transition-opacity flex-shrink-0"
+            className="flex items-center gap-1.5 text-sm font-medium px-3 py-2 rounded-lg bg-[var(--accent)] text-white hover:opacity-90 transition-opacity flex-shrink-0"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14m7-7H5" /></svg>
             New plan
@@ -1885,7 +1885,7 @@ function PlansTab() {
 
       {/* New-plan form */}
       {adding && (
-        <div className="rounded-2xl border border-[var(--accent)]/40 bg-[var(--fill)] p-4 mb-4">
+        <div className="rounded-xl border border-[var(--accent)]/40 bg-[var(--fill)] p-4 mb-4">
           <p className="text-sm font-semibold text-[var(--ink)] mb-3">New plan</p>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
             <div>
@@ -1916,8 +1916,8 @@ function PlansTab() {
             <input value={draft.blurb} onChange={(e) => setDraft((d) => ({ ...d, blurb: e.target.value }))} className={planInputCls} placeholder="Short pricing-card description" />
           </div>
           <div className="flex items-center justify-end gap-2">
-            <button onClick={() => { setAdding(false); setDraft(BLANK_PLAN); }} className="text-sm font-medium text-[var(--ink-3)] hover:text-[var(--ink)] px-3 py-2 rounded-full hover:bg-[var(--fill-strong)] transition-colors">Cancel</button>
-            <button disabled={busy} onClick={create} className="text-sm font-semibold px-4 py-2 rounded-full bg-[var(--accent)] text-white hover:opacity-90 transition-opacity disabled:opacity-40">Create plan</button>
+            <button onClick={() => { setAdding(false); setDraft(BLANK_PLAN); }} className="text-sm font-medium text-[var(--ink-3)] hover:text-[var(--ink)] px-3 py-2 rounded-lg hover:bg-[var(--fill-strong)] transition-colors">Cancel</button>
+            <button disabled={busy} onClick={create} className="text-sm font-semibold px-4 py-2 rounded-lg bg-[var(--accent)] text-white hover:opacity-90 transition-opacity disabled:opacity-40">Create plan</button>
           </div>
           <p className="text-[11px] text-[var(--ink-4)] mt-2">You can add the list of services after creating, in the plan card.</p>
         </div>
@@ -2020,7 +2020,7 @@ function CodeReviewsTab() {
       {reviews === null ? (
         <p className="text-xs text-[var(--ink-4)]">Loading…</p>
       ) : reviews.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] py-12 text-center">
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)] py-12 text-center">
           <svg className="w-8 h-8 mx-auto text-[color-mix(in_srgb,var(--fx-ok)_70%,transparent)] mb-2" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           <p className="text-sm text-[var(--ink-3)]">All clear — no pending code reviews.</p>
         </div>
@@ -2138,7 +2138,7 @@ function FeaturesTab() {
         <div className="space-y-6">
           {FEATURE_GROUPS.map((g) => (
             <div key={g.group}>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-4)] mb-2">
+              <p className="text-[11px] font-medium  text-[var(--ink-4)] mb-2">
                 {g.group}
               </p>
               <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)] divide-y divide-[var(--line)]">
@@ -2217,7 +2217,7 @@ function AuditTab() {
           {entries.map((e) => (
             <div
               key={e.id}
-              className="flex items-start gap-3 px-4 py-3 rounded-2xl border border-[var(--line)] bg-[var(--fill)] transition-colors hover:bg-[var(--fill-hover)]"
+              className="flex items-start gap-3 px-4 py-3 rounded-xl border border-[var(--line)] bg-[var(--fill)] transition-colors hover:bg-[var(--fill-hover)]"
             >
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-[var(--ink-2)] break-words">
@@ -2343,7 +2343,7 @@ function BroadcastTab() {
       </div>
 
       {/* Compose */}
-      <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4 mb-5">
+      <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4 mb-5">
         {emailUsers && (
           <input
             value={subject}
@@ -2406,7 +2406,7 @@ function BroadcastTab() {
         )}
       </div>
 
-      <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-4)] mb-2">History</p>
+      <p className="text-[11px] font-medium  text-[var(--ink-4)] mb-2">History</p>
       {loading ? (
         <p className="text-xs text-[var(--ink-4)]">Loading…</p>
       ) : list.length === 0 ? (
@@ -2414,13 +2414,13 @@ function BroadcastTab() {
       ) : (
         <div className="space-y-2">
           {list.map((b) => (
-            <div key={b.id} className="flex items-start gap-3 px-4 py-3.5 rounded-2xl border border-[var(--line)] bg-[var(--fill)]">
+            <div key={b.id} className="flex items-start gap-3 px-4 py-3.5 rounded-xl border border-[var(--line)] bg-[var(--fill)]">
               <span className={`mt-1.5 w-2 h-2 rounded-full flex-shrink-0 ${levelDot(b.level)}`} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <p className="text-sm text-[var(--ink)] break-words">{b.message}</p>
                   {b.active && (
-                    <span className="flex-shrink-0 text-[10px] font-semibold uppercase tracking-wide text-[var(--fx-ok)] bg-[color-mix(in_srgb,var(--fx-ok)_10%,transparent)] rounded-full px-2 py-0.5">
+                    <span className="flex-shrink-0 text-[10px] font-semibold  text-[var(--fx-ok)] bg-[color-mix(in_srgb,var(--fx-ok)_10%,transparent)] rounded-lg px-2 py-0.5">
                       Live
                     </span>
                   )}
@@ -2524,9 +2524,9 @@ function InvitesTab() {
   };
 
   const statusBadge = (inv: AdminInvite) => {
-    if (inv.accepted) return <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--fx-ok)] bg-[color-mix(in_srgb,var(--fx-ok)_10%,transparent)] rounded-full px-2 py-0.5">Accepted</span>;
-    if (inv.expired) return <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--ink-4)] bg-[var(--fill-strong)] rounded-full px-2 py-0.5">Expired</span>;
-    return <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--fx-warn)] bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)] rounded-full px-2 py-0.5">Pending</span>;
+    if (inv.accepted) return <span className="text-[10px] font-semibold  text-[var(--fx-ok)] bg-[color-mix(in_srgb,var(--fx-ok)_10%,transparent)] rounded-lg px-2 py-0.5">Accepted</span>;
+    if (inv.expired) return <span className="text-[10px] font-semibold  text-[var(--ink-4)] bg-[var(--fill-strong)] rounded-lg px-2 py-0.5">Expired</span>;
+    return <span className="text-[10px] font-semibold  text-[var(--fx-warn)] bg-[color-mix(in_srgb,var(--fx-warn)_10%,transparent)] rounded-lg px-2 py-0.5">Pending</span>;
   };
 
   return (
@@ -2550,7 +2550,7 @@ function InvitesTab() {
         <button
           type="submit"
           disabled={sending || !email.trim()}
-          className="inline-flex items-center justify-center gap-1.5 text-sm font-medium rounded-full bg-[var(--accent)] text-white px-4 py-2.5 hover:bg-[var(--accent-strong)] transition-colors disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-1.5 text-sm font-medium rounded-lg bg-[var(--accent)] text-white px-4 py-2.5 hover:bg-[var(--accent-strong)] transition-colors disabled:opacity-50"
         >
           {sending ? 'Creating…' : 'Send invite'}
         </button>
@@ -2563,7 +2563,7 @@ function InvitesTab() {
       ) : (
         <div className="space-y-2">
           {list.map((inv) => (
-            <div key={inv.id} className="flex items-center gap-3 px-4 py-3.5 rounded-2xl border border-[var(--line)] bg-[var(--fill)]">
+            <div key={inv.id} className="flex items-center gap-3 px-4 py-3.5 rounded-xl border border-[var(--line)] bg-[var(--fill)]">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <p className="text-sm font-medium text-[var(--ink)] truncate">{inv.email}</p>
@@ -2577,7 +2577,7 @@ function InvitesTab() {
                 {!inv.accepted && !inv.expired && (
                   <button
                     onClick={() => copy(inv)}
-                    className="text-xs font-medium px-2.5 py-1 rounded-full border border-[var(--line)] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--fill-strong)] transition-colors"
+                    className="text-xs font-medium px-2.5 py-1 rounded-lg border border-[var(--line)] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--fill-strong)] transition-colors"
                   >
                     Copy link
                   </button>
@@ -2585,7 +2585,7 @@ function InvitesTab() {
                 <button
                   disabled={busyId === inv.id}
                   onClick={() => setConfirmDel(inv)}
-                  className="text-xs font-medium px-2.5 py-1 rounded-full border border-[color-mix(in_srgb,var(--fx-danger)_40%,transparent)] text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)] transition-colors disabled:opacity-40"
+                  className="text-xs font-medium px-2.5 py-1 rounded-lg border border-[color-mix(in_srgb,var(--fx-danger)_40%,transparent)] text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)] transition-colors disabled:opacity-40"
                 >
                   {inv.accepted ? 'Remove' : 'Revoke'}
                 </button>
@@ -2720,14 +2720,14 @@ function WebhooksTab() {
       </div>
 
       {/* Create */}
-      <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4 mb-5">
+      <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4 mb-5">
         <input
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="https://your-app.com/webhooks/close-ai"
           className="w-full bg-[var(--base)] border border-[var(--line)] rounded-xl px-3 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)] transition-colors"
         />
-        <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-4)] mt-3 mb-2">Events</p>
+        <p className="text-[11px] font-medium  text-[var(--ink-4)] mt-3 mb-2">Events</p>
         <div className="flex flex-wrap gap-1.5">
           {events.map((e) => {
             const on = selected.includes(e);
@@ -2748,7 +2748,7 @@ function WebhooksTab() {
           <button
             onClick={create}
             disabled={creating || !url.trim() || selected.length === 0}
-            className="inline-flex items-center gap-1.5 text-sm font-medium rounded-full bg-[var(--accent)] text-white px-4 py-1.5 hover:bg-[var(--accent-strong)] transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 text-sm font-medium rounded-lg bg-[var(--accent)] text-white px-4 py-1.5 hover:bg-[var(--accent-strong)] transition-colors disabled:opacity-50"
           >
             {creating ? 'Creating…' : 'Create webhook'}
           </button>
@@ -2757,7 +2757,7 @@ function WebhooksTab() {
 
       {/* One-time secret reveal */}
       {newSecret && (
-        <div className="rounded-2xl border border-[var(--accent)]/40 bg-[var(--accent)]/5 p-4 mb-5">
+        <div className="rounded-xl border border-[var(--accent)]/40 bg-[var(--accent)]/5 p-4 mb-5">
           <p className="text-xs font-medium text-[var(--ink)] mb-1">Signing secret — copy it now (shown once)</p>
           <p className="text-[11px] text-[var(--ink-3)] mb-2">
             Verify each delivery with the <span className="font-mono">X-CloseAI-Signature</span> header (HMAC-SHA256 of the body).
@@ -2766,13 +2766,13 @@ function WebhooksTab() {
             <code className="flex-1 min-w-0 truncate text-xs font-mono text-[var(--ink-2)] bg-[var(--base)] rounded-lg px-2.5 py-1.5 border border-[var(--line)]">{newSecret}</code>
             <button
               onClick={() => { navigator.clipboard?.writeText(newSecret).then(() => toast.success('Secret copied')).catch(() => {}); }}
-              className="text-xs font-medium px-2.5 py-1.5 rounded-full border border-[var(--line)] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--fill-strong)] transition-colors"
+              className="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--line)] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--fill-strong)] transition-colors"
             >
               Copy
             </button>
             <button
               onClick={() => setNewSecret(null)}
-              className="text-xs font-medium px-2.5 py-1.5 rounded-full text-[var(--ink-3)] hover:text-[var(--ink)] transition-colors"
+              className="text-xs font-medium px-2.5 py-1.5 rounded-lg text-[var(--ink-3)] hover:text-[var(--ink)] transition-colors"
             >
               Done
             </button>
@@ -2787,7 +2787,7 @@ function WebhooksTab() {
       ) : (
         <div className="space-y-2">
           {hooks.map((h) => (
-            <div key={h.id} className="px-4 py-3.5 rounded-2xl border border-[var(--line)] bg-[var(--fill)]">
+            <div key={h.id} className="px-4 py-3.5 rounded-xl border border-[var(--line)] bg-[var(--fill)]">
               <div className="flex items-center gap-3">
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-mono text-[var(--ink)] truncate">{h.url}</p>
@@ -2805,21 +2805,21 @@ function WebhooksTab() {
                   <button
                     disabled={busyId === h.id}
                     onClick={() => test(h)}
-                    className="text-xs font-medium px-2.5 py-1 rounded-full border border-[var(--line)] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--fill-strong)] transition-colors disabled:opacity-40"
+                    className="text-xs font-medium px-2.5 py-1 rounded-lg border border-[var(--line)] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--fill-strong)] transition-colors disabled:opacity-40"
                   >
                     Test
                   </button>
                   <button
                     disabled={busyId === h.id}
                     onClick={() => { setEditingId(h.id); setEditingEvents(h.events); }}
-                    className="text-xs font-medium px-2.5 py-1 rounded-full border border-[var(--line)] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--fill-strong)] transition-colors disabled:opacity-40"
+                    className="text-xs font-medium px-2.5 py-1 rounded-lg border border-[var(--line)] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--fill-strong)] transition-colors disabled:opacity-40"
                   >
                     Edit events
                   </button>
                   <button
                     disabled={busyId === h.id}
                     onClick={() => setConfirmDel(h)}
-                    className="text-xs font-medium px-2.5 py-1 rounded-full border border-[color-mix(in_srgb,var(--fx-danger)_40%,transparent)] text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)] transition-colors disabled:opacity-40"
+                    className="text-xs font-medium px-2.5 py-1 rounded-lg border border-[color-mix(in_srgb,var(--fx-danger)_40%,transparent)] text-[var(--fx-danger)] hover:bg-[color-mix(in_srgb,var(--fx-danger)_10%,transparent)] transition-colors disabled:opacity-40"
                   >
                     Delete
                   </button>
@@ -2827,7 +2827,7 @@ function WebhooksTab() {
               </div>
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {h.events.map((e) => (
-                  <span key={e} className="text-[10px] font-medium text-[var(--ink-3)] bg-[var(--fill-strong)] rounded-full px-2 py-0.5">
+                  <span key={e} className="text-[10px] font-medium text-[var(--ink-3)] bg-[var(--fill-strong)] rounded-lg px-2 py-0.5">
                     {EVENT_LABEL[e] ?? e}
                   </span>
                 ))}
@@ -2850,7 +2850,7 @@ function WebhooksTab() {
 
       {editingId !== null && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50" onClick={() => setEditingId(null)}>
-          <div className="bg-[var(--surface)] rounded-2xl shadow-lg w-96 p-5" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-[var(--surface)] rounded-xl shadow-lg w-96 p-5" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-sm font-semibold text-[var(--ink)] mb-4">Edit webhook events</h3>
             <div className="space-y-2.5 mb-5">
               {events.map((e) => (
@@ -2874,14 +2874,14 @@ function WebhooksTab() {
             <div className="flex gap-2.5 justify-end">
               <button
                 onClick={() => setEditingId(null)}
-                className="text-xs font-medium px-3 py-2 rounded-full border border-[var(--line)] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--fill-strong)] transition-colors"
+                className="text-xs font-medium px-3 py-2 rounded-lg border border-[var(--line)] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--fill-strong)] transition-colors"
               >
                 Cancel
               </button>
               <button
                 disabled={busyId === editingId}
                 onClick={saveEvents}
-                className="text-xs font-medium px-3 py-2 rounded-full bg-[var(--fx-info)] text-white hover:bg-[var(--fx-info-strong)] transition-colors disabled:opacity-40"
+                className="text-xs font-medium px-3 py-2 rounded-lg bg-[var(--fx-info)] text-white hover:bg-[var(--fx-info-strong)] transition-colors disabled:opacity-40"
               >
                 Save
               </button>
@@ -2965,7 +2965,7 @@ function GatewayFormModal({
         role="dialog"
         aria-modal="true"
         aria-label={initial ? 'Edit payment gateway' : 'Add payment gateway'}
-        className="animate-modal-in relative w-full max-w-md rounded-2xl bg-[var(--elevated)] border border-[var(--line-strong)] shadow-2xl p-5"
+        className="animate-modal-in relative w-full max-w-md rounded-xl bg-[var(--elevated)] border border-[var(--line-strong)] shadow-2xl p-5"
       >
         <h2 className="text-base font-semibold text-[var(--ink)]">
           {initial ? 'Edit payment gateway' : 'Add payment gateway'}
@@ -3144,7 +3144,7 @@ function GatewayOnboardModal({
         role="dialog"
         aria-modal="true"
         aria-label="Add payment gateway from Fluxway"
-        className="animate-modal-in relative w-full max-w-md max-h-[85vh] overflow-y-auto rounded-2xl bg-[var(--elevated)] border border-[var(--line-strong)] shadow-2xl p-5"
+        className="animate-modal-in relative w-full max-w-md max-h-[85vh] overflow-y-auto rounded-xl bg-[var(--elevated)] border border-[var(--line-strong)] shadow-2xl p-5"
       >
         <h2 className="text-base font-semibold text-[var(--ink)]">Add payment gateway</h2>
         <p className="text-xs text-[var(--ink-3)] mt-1">
@@ -3166,7 +3166,7 @@ function GatewayOnboardModal({
 
             {Object.keys(props).length > 0 ? (
               <div className="mt-4 pt-3 border-t border-[var(--line)]">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-4)]">Credentials</p>
+                <p className="text-[11px] font-medium  text-[var(--ink-4)]">Credentials</p>
                 {Object.keys(props).map(field)}
               </div>
             ) : (
@@ -3273,7 +3273,7 @@ function PaymentGatewaysTab() {
     }
   };
 
-  const th = 'text-left text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-4)] px-5 py-3.5 whitespace-nowrap';
+  const th = 'text-left text-[11px] font-semibold  text-[var(--ink-4)] px-5 py-3.5 whitespace-nowrap';
   const td = 'px-5 py-4 align-middle';
   const actionBtn = 'text-xs font-medium px-2.5 py-1 rounded-lg border transition-colors disabled:opacity-40';
 
@@ -3302,7 +3302,7 @@ function PaymentGatewaysTab() {
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[var(--line)] bg-[var(--fill)]">
+      <div className="overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--fill)]">
         <table className="w-full border-collapse">
           <thead>
             <tr className="border-b border-[var(--line)] bg-[var(--base)]/40">
@@ -3527,7 +3527,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
           <div className="min-w-0">
             <h2 className="font-display flex items-center gap-2 text-lg font-medium leading-none tracking-tight text-[var(--ink)]">
               Admin
-              <span className="rounded-full bg-[var(--accent)]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--accent-fg)]">
+              <span className="rounded-lg bg-[var(--accent)]/10 px-2 py-0.5 text-[10px] font-semibold  text-[var(--accent-fg)]">
                 Control panel
               </span>
             </h2>
@@ -3536,7 +3536,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
         </div>
         <button
           onClick={onClose}
-          className="flex items-center gap-1.5 rounded-full border border-[var(--line)] px-4 py-1.5 text-sm font-medium text-[var(--ink-3)] transition-colors hover:bg-[var(--fill)] hover:text-[var(--ink)]"
+          className="flex items-center gap-1.5 rounded-lg border border-[var(--line)] px-4 py-1.5 text-sm font-medium text-[var(--ink-3)] transition-colors hover:bg-[var(--fill)] hover:text-[var(--ink)]"
         >
           <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -3550,7 +3550,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
         <nav className="flex flex-shrink-0 gap-1 overflow-x-auto border-b border-[var(--line)] bg-[var(--panel)]/40 p-2 md:w-60 md:flex-col md:gap-0.5 md:overflow-y-auto md:border-b-0 md:border-r md:p-4">
           {groups.map((g) => (
             <div key={g.title} className="flex flex-shrink-0 gap-1 md:block md:space-y-0.5 md:pb-3">
-              <p className="hidden px-3.5 pb-1.5 pt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-4)] md:block">
+              <p className="hidden px-3.5 pb-1.5 pt-2 text-[10px] font-semibold  text-[var(--ink-4)] md:block">
                 {g.title}
               </p>
               {g.items.map((n) => (
@@ -3573,7 +3573,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
                     {navIcon(n.key)}
                     {n.label}
                     {n.key === 'reviews' && reviewCount > 0 && (
-                      <span className="ml-auto min-w-[18px] rounded-full bg-[var(--fx-danger)] px-1.5 py-0.5 text-center text-[10px] font-bold text-white">
+                      <span className="ml-auto min-w-[18px] rounded-lg bg-[var(--fx-danger)] px-1.5 py-0.5 text-center text-[10px] font-bold text-white">
                         {reviewCount}
                       </span>
                     )}

@@ -98,7 +98,7 @@ function applyDensity(d: string) {
 const inputCls =
   'w-full max-w-sm bg-[var(--fill)] border border-[var(--line)] rounded-xl px-4 py-2.5 focus:ring-4 focus:ring-[var(--accent)]/10 text-sm text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)] transition-colors';
 const btnCls =
-  'text-sm font-medium rounded-full bg-[var(--accent)] text-white px-5 py-2 hover:bg-[var(--accent-strong)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors';
+  'text-sm font-medium rounded-lg bg-[var(--accent)] text-white px-5 py-2 hover:bg-[var(--accent-strong)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors';
 const headingCls = 'text-2xl font-semibold tracking-tight text-[var(--ink)]';
 const subCls = 'text-sm text-[var(--ink-3)] mt-1';
 const fieldLabel = 'block text-xs font-medium text-[var(--ink-3)] mb-1.5';
@@ -220,7 +220,7 @@ function TemplatePicker({
           onChange={(e) => setQuery(e.target.value)}
           placeholder={`Search ${APP_TEMPLATES.length} templates…`}
           aria-label="Search templates"
-          className="w-full sm:w-56 flex-shrink-0 rounded-full border border-[var(--line)] bg-[var(--base)] px-3 py-1.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-3)] outline-none focus:border-[var(--line-strong)]"
+          className="w-full sm:w-56 flex-shrink-0 rounded-lg border border-[var(--line)] bg-[var(--base)] px-3 py-1.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-3)] outline-none focus:border-[var(--line-strong)]"
         />
       </div>
 
@@ -388,7 +388,7 @@ function ApiKeysPanel() {
       {/* The only entry point — opens the full Developer Console */}
       <button
         onClick={() => setConsoleOpen(true)}
-        className="btn-shine w-full text-left rounded-2xl border border-[var(--accent)]/40 bg-gradient-to-br from-[var(--accent)]/12 to-transparent p-5 hover:from-[var(--accent)]/16 transition-colors group"
+        className="btn-shine w-full text-left rounded-xl border border-[var(--accent)]/40 bg-gradient-to-br from-[var(--accent)]/12 to-transparent p-5 hover:from-[var(--accent)]/16 transition-colors group"
       >
         <div className="flex items-start gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-[var(--accent)]/15 text-[var(--accent-fg)] flex items-center justify-center flex-shrink-0">
@@ -569,7 +569,7 @@ function PersonasPanel() {
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-medium text-[var(--ink)] truncate">{p.name}</p>
                     {isActive && (
-                      <span className="flex-shrink-0 text-[10px] font-semibold uppercase tracking-wide text-white bg-[var(--accent)] rounded-full px-2 py-0.5">
+                      <span className="flex-shrink-0 text-[10px] font-semibold  text-white bg-[var(--accent)] rounded-lg px-2 py-0.5">
                         Active
                       </span>
                     )}
@@ -972,7 +972,7 @@ export function SettingsModal({
       : 'dark'
   );
   const [accent, setAccent] = useState(
-    (typeof window !== 'undefined' && localStorage.getItem(ACCENT_KEY)) || 'red'
+    (typeof window !== 'undefined' && localStorage.getItem(ACCENT_KEY)) || 'blue'
   );
   const [textSize, setTextSize] = useState(
     (typeof window !== 'undefined' && localStorage.getItem(TEXT_SIZE_KEY)) || 'medium'
@@ -1027,7 +1027,7 @@ export function SettingsModal({
   const syncAppearanceFromStorage = useCallback(() => {
     try {
       setTheme(document.documentElement.classList.contains('light') ? 'light' : 'dark');
-      setAccent(localStorage.getItem(ACCENT_KEY) || 'red');
+      setAccent(localStorage.getItem(ACCENT_KEY) || 'blue');
       setTextSize(localStorage.getItem(TEXT_SIZE_KEY) || 'medium');
       setFont(localStorage.getItem(FONT_KEY) || 'default');
       setCodeFont(localStorage.getItem(CODE_FONT_KEY) || 'default');
@@ -1320,7 +1320,7 @@ export function SettingsModal({
         role="dialog"
         aria-modal="true"
         aria-label="Settings"
-        className="relative flex h-[660px] max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[var(--line-strong)] bg-[var(--elevated)] shadow-2xl shadow-black/40"
+        className="relative flex h-[660px] max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-[var(--line-strong)] bg-[var(--elevated)] shadow-2xl shadow-black/40"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--line)]">
@@ -1339,7 +1339,7 @@ export function SettingsModal({
         <div className="flex flex-col md:flex-row flex-1 min-h-0">
           {/* Nav — horizontal scroll strip on mobile, sidebar column on desktop */}
           <nav className="flex md:flex-col md:w-56 flex-shrink-0 border-b md:border-b-0 md:border-r border-[var(--line)] bg-[var(--base)]/40 p-2 md:p-4 gap-1 md:gap-1.5 overflow-x-auto md:overflow-y-auto">
-            <div className="mb-2 hidden items-center gap-3 rounded-2xl bg-[var(--fill)] p-3 md:flex">
+            <div className="mb-2 hidden items-center gap-3 rounded-xl bg-[var(--fill)] p-3 md:flex">
               <UserAvatar avatar={avatar} name={user?.name} size={36} />
               <div className="min-w-0">
                 <p className="truncate text-[13px] font-medium text-[var(--ink)]">{user?.name}</p>
@@ -1379,7 +1379,7 @@ export function SettingsModal({
                   <p className={subCls}>Manage your profile details.</p>
                 </div>
                 {/* Profile header card — avatar + photo upload + colour presets */}
-                <div className="p-4 mb-6 rounded-2xl border border-[var(--line)] bg-[var(--fill)]">
+                <div className="p-4 mb-6 rounded-xl border border-[var(--line)] bg-[var(--fill)]">
                   <div className="flex items-center gap-4">
                     <UserAvatar
                       avatar={avatar}
@@ -1391,7 +1391,7 @@ export function SettingsModal({
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="text-base font-semibold text-[var(--ink)] truncate">{user?.name}</p>
                         {user?.is_admin && (
-                          <span className="flex-shrink-0 text-[10px] font-semibold uppercase tracking-wide text-[var(--accent-fg)] bg-[var(--accent)]/12 border border-[var(--accent)]/30 rounded-full px-2 py-0.5">
+                          <span className="flex-shrink-0 text-[10px] font-semibold  text-[var(--accent-fg)] bg-[var(--accent)]/12 border border-[var(--accent)]/30 rounded-lg px-2 py-0.5">
                             Admin
                           </span>
                         )}
@@ -1400,7 +1400,7 @@ export function SettingsModal({
                       <div className="flex items-center gap-2 mt-2.5">
                         <button
                           onClick={() => fileRef.current?.click()}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium rounded-full border border-[var(--line)] text-[var(--ink-2)] px-3 py-1.5 hover:bg-[var(--fill-strong)] hover:text-[var(--ink)] transition-colors"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium rounded-lg border border-[var(--line)] text-[var(--ink-2)] px-3 py-1.5 hover:bg-[var(--fill-strong)] hover:text-[var(--ink)] transition-colors"
                         >
                           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
@@ -1516,7 +1516,7 @@ export function SettingsModal({
                           setHtmlTheme(t);
                           setTheme(t);
                         }}
-                        className={`px-3.5 py-1.5 rounded-full text-sm capitalize transition-colors ${
+                        className={`px-3.5 py-1.5 rounded-lg text-sm capitalize transition-colors ${
                           theme === t ? 'bg-[var(--fill-strong)] text-[var(--ink)]' : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
                         }`}
                       >
@@ -1531,7 +1531,7 @@ export function SettingsModal({
                       <button
                         key={code}
                         onClick={() => pickLang(code)}
-                        className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
+                        className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
                           lang === code
                             ? 'bg-[var(--fill-strong)] text-[var(--ink)]'
                             : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
@@ -1548,7 +1548,7 @@ export function SettingsModal({
                       <button
                         key={s}
                         onClick={() => pickTextSize(s)}
-                        className={`px-3 py-1.5 rounded-full text-sm capitalize transition-colors ${
+                        className={`px-3 py-1.5 rounded-lg text-sm capitalize transition-colors ${
                           textSize === s ? 'bg-[var(--fill-strong)] text-[var(--ink)]' : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
                         }`}
                       >
@@ -1563,7 +1563,7 @@ export function SettingsModal({
                       <button
                         key={d}
                         onClick={() => pickDensity(d)}
-                        className={`px-3 py-1.5 rounded-full text-sm capitalize transition-colors ${
+                        className={`px-3 py-1.5 rounded-lg text-sm capitalize transition-colors ${
                           density === d ? 'bg-[var(--fill-strong)] text-[var(--ink)]' : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
                         }`}
                       >
@@ -1576,7 +1576,7 @@ export function SettingsModal({
                   <select
                     value={font}
                     onChange={(e) => pickFont(e.target.value)}
-                    className="bg-[var(--fill)] border border-[var(--line)] rounded-full px-3.5 py-2 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+                    className="bg-[var(--fill)] border border-[var(--line)] rounded-lg px-3.5 py-2 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]"
                   >
                     {FONT_OPTIONS.map((o) => (
                       <option key={o.key} value={o.key}>
@@ -1589,7 +1589,7 @@ export function SettingsModal({
                   <select
                     value={codeFont}
                     onChange={(e) => pickCodeFont(e.target.value)}
-                    className="bg-[var(--fill)] border border-[var(--line)] rounded-full px-3.5 py-2 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+                    className="bg-[var(--fill)] border border-[var(--line)] rounded-lg px-3.5 py-2 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]"
                   >
                     {CODE_FONT_OPTIONS.map((o) => (
                       <option key={o.key} value={o.key}>
@@ -1622,7 +1622,7 @@ export function SettingsModal({
                       <select
                         value={voice}
                         onChange={(e) => pickVoice(e.target.value)}
-                        className="bg-[var(--fill)] border border-[var(--line)] rounded-full px-3.5 py-2 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)] max-w-[180px]"
+                        className="bg-[var(--fill)] border border-[var(--line)] rounded-lg px-3.5 py-2 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)] max-w-[180px]"
                       >
                         {TTS_VOICES.map((v) => (
                           <option key={v.key} value={v.key}>
@@ -1633,7 +1633,7 @@ export function SettingsModal({
                       <button
                         onClick={testVoice}
                         disabled={testingVoice}
-                        className="text-xs text-[var(--ink-3)] hover:text-[var(--ink)] border border-[var(--line)] rounded-full px-3 py-1.5 transition-colors disabled:opacity-50"
+                        className="text-xs text-[var(--ink-3)] hover:text-[var(--ink)] border border-[var(--line)] rounded-lg px-3 py-1.5 transition-colors disabled:opacity-50"
                       >
                         {testingVoice ? '…' : 'Test'}
                       </button>
@@ -1658,7 +1658,7 @@ export function SettingsModal({
                       <button
                         key={s}
                         onClick={() => pickStyle(s)}
-                        className={`px-3 py-1.5 rounded-full text-xs sm:text-sm capitalize transition-colors ${
+                        className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm capitalize transition-colors ${
                           style === s
                             ? 'bg-[var(--fill-strong)] text-[var(--ink)]'
                             : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
@@ -1750,13 +1750,13 @@ export function SettingsModal({
                         toast.error("Couldn't clear local preferences.");
                       }
                     }}
-                    className="text-sm font-medium rounded-full border border-[var(--line)] text-[var(--ink-2)] px-5 py-2 hover:bg-[var(--fill)] hover:text-[var(--ink)] transition-colors"
+                    className="text-sm font-medium rounded-lg border border-[var(--line)] text-[var(--ink-2)] px-5 py-2 hover:bg-[var(--fill)] hover:text-[var(--ink)] transition-colors"
                   >
                     Reset local preferences
                   </button>
                 </Row>
                 <div className="mt-8 pt-5 border-t border-[var(--line)]">
-                  <p className="text-xs font-medium uppercase tracking-wide text-[var(--ink-4)] mb-2">
+                  <p className="text-xs font-medium  text-[var(--ink-4)] mb-2">
                     Danger zone
                   </p>
                   <button

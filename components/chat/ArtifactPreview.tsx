@@ -52,7 +52,7 @@ export function ArtifactPreview({ code, onClose }: { code: string; onClose: () =
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="animate-modal-in flex flex-col w-full h-full max-w-5xl rounded-2xl border border-[var(--line-strong)] bg-[var(--elevated)] shadow-2xl overflow-hidden"
+        className="animate-modal-in flex flex-col w-full h-full max-w-5xl rounded-xl border border-[var(--line-strong)] bg-[var(--elevated)] shadow-2xl overflow-hidden"
       >
         {/* Header bar */}
         <div className="flex items-center gap-3 px-4 py-2.5 border-b border-[var(--line)] flex-shrink-0">

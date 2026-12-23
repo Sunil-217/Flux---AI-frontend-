@@ -1,6 +1,5 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { useT } from '@/lib/i18n';
 
 interface Props {
@@ -10,18 +9,14 @@ interface Props {
 export function NewChatButton({ onClick }: Props) {
   const t = useT();
   return (
-    <motion.button
+    <button
       onClick={onClick}
-      whileHover={{ y: -1 }}
-      whileTap={{ scale: 0.98 }}
-      className="group flex w-full items-center gap-2.5 rounded-full border border-[var(--accent)]/30 bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)]/60 hover:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)]"
+      className="flex w-full items-center gap-2 rounded-lg border border-[var(--line-strong)] bg-[var(--elevated)] px-3 py-2 text-sm font-medium text-[var(--ink)] transition-colors hover:bg-[var(--fill-hover)]"
     >
-      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[var(--accent)] to-[var(--accent-strong)] shadow shadow-red-500/30 transition-transform group-hover:rotate-90">
-        <svg className="h-3 w-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M12 4v16m8-8H4" />
-        </svg>
-      </span>
+      <svg className="h-4 w-4 text-[var(--ink-3)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+      </svg>
       {t('New chat')}
-    </motion.button>
+    </button>
   );
 }

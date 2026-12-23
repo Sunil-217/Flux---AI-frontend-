@@ -836,7 +836,7 @@ export function CodeView({
                 <button
                   onClick={openFolder}
                   disabled={loadingFolder}
-                  className="fx-press mt-7 inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_var(--fx-halo-strong)] transition hover:bg-[var(--accent-strong)] disabled:opacity-60"
+                  className="fx-press mt-7 inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_var(--fx-halo-strong)] transition hover:bg-[var(--accent-strong)] disabled:opacity-60"
                 >
                   <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" /></svg>
                   {loadingFolder ? 'Reading…' : 'Open folder'}
@@ -848,7 +848,7 @@ export function CodeView({
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.15 + i * 0.07, duration: 0.4 }}
-                      className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] px-3 py-3 text-left"
+                      className="rounded-xl border border-[var(--line)] bg-[var(--fill)] px-3 py-3 text-left"
                     >
                       <p className="text-[13px] font-medium text-[var(--ink)]">{t}</p>
                       <p className="mt-0.5 text-[11px] leading-snug text-[var(--ink-4)]">{d}</p>
@@ -883,7 +883,7 @@ export function CodeView({
               {messages.map((m) => (
                 <div key={m.id} className={m.role === 'user' ? 'flex justify-end' : ''}>
                   <div
-                    className={`text-[13px] leading-relaxed rounded-xl px-3.5 py-2.5 ${m.role === 'user' ? 'fx-msg-user bg-[var(--fill-strong)] text-[var(--ink)] max-w-[85%] !rounded-2xl !rounded-br-md' : 'fx-msg-ai w-full text-[var(--ink-2)]'}`}
+                    className={`text-[13px] leading-relaxed rounded-xl px-3.5 py-2.5 ${m.role === 'user' ? 'fx-msg-user bg-[var(--fill-strong)] text-[var(--ink)] max-w-[85%] !rounded-xl !rounded-br-md' : 'fx-msg-ai w-full text-[var(--ink-2)]'}`}
                     data-streaming={m.role === 'assistant' && busy && m.id === messages[messages.length - 1]?.id ? 'true' : 'false'}
                   >
                     {m.role === 'assistant' ? <Markdown>{m.text}</Markdown> : m.text}

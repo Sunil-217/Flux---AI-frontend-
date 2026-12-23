@@ -84,7 +84,7 @@ function relTime(ts?: number): string {
 }
 
 const heading =
-  'flex items-baseline gap-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--ink-4)]';
+  'flex items-baseline gap-1.5 text-[10px] font-semibold  text-[var(--ink-4)]';
 const statLine = 'text-[11px] leading-relaxed text-[var(--ink-3)]';
 const verb = 'text-[10px] font-medium text-[var(--accent-fg)] hover:opacity-75 transition-opacity';
 
@@ -214,13 +214,7 @@ export function ContextRail({
     <aside className="fx-rail hidden xl:flex flex-col flex-shrink-0 w-72 border-l border-[var(--line)] bg-[var(--panel)] overflow-y-auto">
       {/* Presence header — this panel is the AI's working state */}
       <div className="flex items-center justify-between px-4 pt-4 pb-1">
-        <h2 className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-2)]">
-          <span className="relative flex w-1.5 h-1.5">
-            <span className="absolute inline-flex w-full h-full rounded-full bg-[var(--accent)] opacity-60 animate-ping [animation-duration:2.6s]" />
-            <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-          </span>
-          <span className="fx-label !tracking-[0.2em] !text-[var(--ink-2)]">Intelligence Context</span>
-        </h2>
+        <h2 className="text-[13px] font-semibold text-[var(--ink)]">Details</h2>
         <button
           onClick={toggle}
           title="Collapse panel"
@@ -231,13 +225,12 @@ export function ContextRail({
         </button>
       </div>
 
-      {/* ── Agent pipeline ──
-          Reflects stages the backend actually reported over SSE. Nothing is
-          modelled or predicted here: an unlit node means the run never touched
-          that agent, and "Awaiting data" is the honest resting state. */}
-      <div className="px-4 pt-1 pb-3">
-        <AgentNetwork status={status} running={running} />
-      </div>
+      {/* Agent stages, only while a run is reporting them. */}
+      {running && status && (
+        <div className="px-4 pt-1 pb-3">
+          <AgentNetwork status={status} running={running} />
+        </div>
+      )}
 
       <div className="px-4 pb-5 divide-y divide-[var(--line)]">
         {/* ── Session ── */}

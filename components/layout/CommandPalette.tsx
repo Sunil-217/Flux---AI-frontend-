@@ -95,7 +95,7 @@ export function CommandPalette({
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
-        className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-[var(--line-strong)] bg-[var(--elevated)] shadow-2xl shadow-black/40"
+        className="relative w-full max-w-xl overflow-hidden rounded-xl border border-[var(--line-strong)] bg-[var(--elevated)] shadow-2xl shadow-black/40"
       >
         <div className="flex items-center gap-3 border-b border-[var(--line)] px-5">
           <svg className="h-4 w-4 flex-shrink-0 text-[var(--ink-4)]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
@@ -128,7 +128,7 @@ export function CommandPalette({
               return (
                 <div key={key}>
                   {heading && (
-                    <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-4)]">{heading}</p>
+                    <p className="px-3 pb-1 pt-2 text-[10px] font-semibold  text-[var(--ink-4)]">{heading}</p>
                   )}
                   <button
                     role="option"
@@ -136,14 +136,14 @@ export function CommandPalette({
                     ref={active ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
                     onMouseEnter={() => setIdx(i)}
                     onClick={() => run(i)}
-                    className={`relative flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm transition-colors ${
+                    className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${
                       active ? 'text-[var(--ink)]' : 'text-[var(--ink-2)]'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="palette-active"
-                        className="absolute inset-0 rounded-2xl bg-[var(--fill-strong)]"
+                        className="absolute inset-0 rounded-xl bg-[var(--fill-strong)]"
                         transition={{ type: 'spring', stiffness: 500, damping: 40 }}
                       />
                     )}

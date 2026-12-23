@@ -1,11 +1,8 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import toast from 'react-hot-toast';
-import { AICore } from '@/components/fx/AICore';
-import { trackLocalPointer } from '@/components/fx/Environment';
 import { Logo } from '@/components/layout/Logo';
 import { useAuth } from './AuthProvider';
 import {
@@ -23,7 +20,7 @@ import {
 type Mode = 'signin' | 'signup' | 'otp' | 'forgot' | 'reset' | 'invite';
 
 const inputCls =
-  'w-full bg-[var(--fill)] border border-[var(--line)] rounded-2xl px-4 py-3 text-[15px] text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)]/70 focus:ring-4 focus:ring-[var(--accent)]/10 transition-[border-color,box-shadow]';
+  'w-full bg-[var(--fill)] border border-[var(--line)] rounded-xl px-4 py-3 text-[15px] text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)]/70 focus:ring-4 focus:ring-[var(--accent)]/10 transition-[border-color,box-shadow]';
 
 function Field({ label, ...props }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
   return (
@@ -252,55 +249,26 @@ function Stage() {
   return (
     /* Bounded to the left field — it stops where the sign-in column begins, so
        nothing here can ever slide under the card at any width. */
-    <div className="pointer-events-none absolute inset-y-0 left-0 right-[44%] hidden lg:block" aria-hidden>
-      {/* Layer 1 — the core, low and centred in the field, behind the copy. */}
-      <div className="absolute left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2 opacity-95 xl:scale-110 2xl:scale-125">
-        <AICore state="idle" size={440} />
-      </div>
-
-      {/* Layer 3 — copy at the top, capability modules at the foot. Flexbox
-          keeps them apart at every height instead of guessing percentages. */}
-      {/* Top padding clears the pinned wordmark rather than guessing a
-          percentage that collides at short viewport heights. */}
-      <div className="absolute inset-0 flex flex-col justify-between px-[9%] pt-28 pb-[9%] xl:pt-32">
-        <div className="fx-seq max-w-[34rem]">
-          <p className="fx-label mb-4">Flux Intelligence · Document Intelligence</p>
-          <h2 className="fx-display text-[2.4rem] leading-[1.04] xl:text-[3.2rem] 2xl:text-[4rem]">
-            <span className="bg-gradient-to-r from-[var(--accent-fg)] via-[var(--ink)] to-[var(--ink-3)] bg-clip-text text-transparent">
-              The next
-              <br />
-              intelligence layer.
+    <div className="hidden w-[46%] max-w-[640px] flex-col justify-center border-r border-[var(--line)] bg-[var(--panel)] px-14 lg:flex" aria-hidden>
+      <h2 className="text-[2rem] font-semibold leading-tight tracking-tight text-[var(--ink)]">
+        Answers grounded in your own documents.
+      </h2>
+      <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[var(--ink-3)]">
+        Upload files, pages or repositories and ask. Close AI reads them, reasons over them and cites what it used.
+      </p>
+      <ul className="mt-10 max-w-md space-y-5">
+        {FEATURES.map((f) => (
+          <li key={f.title} className="flex gap-3">
+            <span className="flex size-9 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--elevated)]">
+              <FeatureIcon>{f.icon}</FeatureIcon>
             </span>
-          </h2>
-          <p className="mt-5 max-w-sm text-[14px] leading-relaxed text-[var(--ink-3)] xl:text-[15px]">
-            Upload anything and ask away. Close AI reads, reasons, and cites — so every answer is grounded in your own sources.
-          </p>
-        </div>
-
-        {/* Real features, numbered as an index — not a metric. The third is
-            held back until there is width for it. */}
-        <ul className="flex gap-2.5">
-          {FEATURES.map((f, i) => (
-            <motion.li
-              key={f.title}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 + i * 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className={`fx-glass pointer-events-auto fx-lift fx-sheen w-[12rem] p-3 ${i === 2 ? 'hidden 2xl:block' : ''}`}
-              onPointerMove={trackLocalPointer}
-            >
-              <div className="flex items-start justify-between">
-                <FeatureIcon>{f.icon}</FeatureIcon>
-                <span className="fx-label tabular-nums pt-0.5">{String(i + 1).padStart(2, '0')}</span>
-              </div>
-              <p className="mt-2.5 text-[12.5px] font-semibold text-[var(--ink)]">{f.title}</p>
-              <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--ink-3)]">{f.desc}</p>
-            </motion.li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="grain-overlay" />
+            <span>
+              <span className="block text-sm font-medium text-[var(--ink)]">{f.title}</span>
+              <span className="block text-[13px] leading-relaxed text-[var(--ink-3)]">{f.desc}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -322,33 +290,6 @@ export function AuthScreen() {
   const [inviteToken] = useState(readInviteToken);
   const [mode, setMode] = useState<Mode>(inviteToken ? 'invite' : 'signin');
   const [loading, setLoading] = useState(false);
-
-  // ── 3D tilt: the card subtly follows the cursor (GPU transform only, rAF-
-  // throttled). Max ±4° keeps it premium rather than gimmicky; resets on leave.
-  const cardRef = useRef<HTMLDivElement>(null);
-  const rafRef = useRef<number>(0);
-  const onTilt = (e: React.MouseEvent<HTMLDivElement>) => {
-    const card = cardRef.current;
-    if (!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const { clientX, clientY } = e;
-    cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(() => {
-      const r = card.getBoundingClientRect();
-      const px = (clientX - r.left) / r.width; // 0..1
-      const py = (clientY - r.top) / r.height;
-      card.style.setProperty('--rx', `${((0.5 - py) * 3).toFixed(2)}deg`);
-      card.style.setProperty('--ry', `${((px - 0.5) * 3).toFixed(2)}deg`);
-      card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
-      card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
-    });
-  };
-  const resetTilt = () => {
-    const card = cardRef.current;
-    if (!card) return;
-    cancelAnimationFrame(rafRef.current);
-    card.style.setProperty('--rx', '0deg');
-    card.style.setProperty('--ry', '0deg');
-  };
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -500,73 +441,26 @@ export function AuthScreen() {
   };
 
   const btn =
-    'btn-shine w-full py-3 rounded-full text-sm font-semibold text-white bg-[var(--accent)] hover:bg-[var(--accent-strong)] hover:shadow-[0_8px_28px_-10px_color-mix(in_srgb,var(--accent)_65%,transparent)] hover:-translate-y-px transition-all active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed';
+    'w-full rounded-lg bg-[var(--accent)] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong)] disabled:cursor-not-allowed disabled:opacity-50';
   const linkCls = 'fx-touch-text text-[var(--accent-fg)] font-medium hover:underline';
 
   return (
-    <div className="fx-shell relative flex min-h-screen w-full overflow-hidden text-[var(--ink)]">
+    <div className="fx-shell relative flex min-h-screen w-full text-[var(--ink)]">
       {/* ── The stage: one composed viewport (≥ lg) ── */}
       <Stage />
 
-      {/* Wordmark pinned top-left on every size. */}
-      <div className="absolute left-5 top-5 z-10 flex items-center gap-3 sm:left-8 sm:top-7 lg:left-[7%] lg:top-[7%] xl:left-[9%]">
-        <div style={{ filter: 'drop-shadow(0 8px 16px var(--fx-halo-strong))' }}>
-          <Logo size={32} />
-        </div>
-        <span className="text-[17px] font-semibold tracking-tight text-[var(--ink)]">Close AI</span>
-        <span className="fx-label ml-1 pt-[3px]">Fluxera</span>
-      </div>
+      <main className="relative flex flex-1 flex-col items-center justify-center px-5 py-10 sm:px-8">
+        <div className="w-full max-w-[400px]">
+          <div className="mb-8">
+            <div className="mb-6 flex items-center gap-2.5">
+              <Logo size={30} />
+              <span className="text-[16px] font-semibold tracking-tight">Close AI</span>
+            </div>
+            <h1 className="text-2xl font-semibold tracking-tight">{titles[mode][0]}</h1>
+            <p className="mt-1.5 text-sm text-[var(--ink-3)]">{titles[mode][1]}</p>
+          </div>
 
-      {/* Trust line pinned bottom-right on desktop, under the card on phones. */}
-      <div className="absolute bottom-6 right-6 z-10 hidden items-center gap-2 text-xs text-[var(--ink-4)] lg:flex lg:right-[8%]">
-        <span>Powered by</span>
-        <span className="font-medium text-[var(--accent-fg)]">Fluxera</span>
-        <span aria-hidden>·</span>
-        <span>Enterprise-grade privacy</span>
-      </div>
-
-      {/* ── Sign-in column: centred on phones, floated right on the stage ── */}
-      <main className="relative flex flex-1 flex-col items-center justify-center px-5 pt-20 pb-8 sm:px-8 lg:flex-row lg:justify-end lg:px-0 lg:pr-[8%] lg:pt-0 lg:pb-0">
-        {/* Phone / tablet composition: the core sits in the gap between the
-            wordmark and the card, fully visible, instead of hiding behind it.
-            One low-density instance; the desktop stage is not rendered here. */}
-        <div className="mb-4 lg:hidden" aria-hidden>
-          <AICore state="idle" size={200} />
-        </div>
-        {/* Card: entrance + cursor-follow 3D tilt + specular highlight. */}
-        <div
-          ref={cardRef}
-          onMouseMove={onTilt}
-          onMouseLeave={resetTilt}
-          className="relative w-full max-w-md animate-card-in"
-          style={{
-            transform: 'perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))',
-            transition: 'transform 0.18s ease-out',
-            transformStyle: 'preserve-3d',
-          }}
-        >
-          <div className="fx-glass fx-glass--xl relative w-full p-8">
-            {/* Specular highlight that follows the cursor */}
-            <div
-              className="absolute inset-0 rounded-2xl pointer-events-none"
-              aria-hidden
-              style={{ background: 'radial-gradient(420px circle at var(--mx, 50%) var(--my, 28%), rgba(255,255,255,0.075), transparent 46%)' }}
-            />
-            <div className="relative">
-              <div className="flex flex-col items-center mb-7">
-                <div style={{ filter: 'drop-shadow(0 14px 22px color-mix(in srgb, var(--accent) 30%, transparent))' }}>
-                  <Logo size={52} />
-                </div>
-                <h1 className="mt-4 text-xl font-semibold tracking-tight">{titles[mode][0]}</h1>
-                <p className="text-sm text-[var(--ink-3)] mt-1 text-center">{titles[mode][1]}</p>
-              </div>
-
-              <motion.div
-                key={mode}
-                initial={{ opacity: 0, x: 14 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              >
+              <div key={mode} className="animate-fade-in">
               {mode === 'signin' && (
                 <form onSubmit={doSignin} className="space-y-4 auth-stagger">
                   <Field label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
@@ -654,13 +548,9 @@ export function AuthScreen() {
                 </form>
               )}
 
-              </motion.div>
+              </div>
 
-              <p className="mt-7 pt-5 border-t border-[var(--line)] text-center text-[11px] text-[var(--ink-4)] lg:hidden">
-                Powered by <span className="text-[var(--accent-fg)] font-medium">Fluxera</span>
-              </p>
-            </div>
-          </div>
+          <p className="mt-10 text-center text-xs text-[var(--ink-4)]">Powered by Fluxera</p>
         </div>
       </main>
     </div>

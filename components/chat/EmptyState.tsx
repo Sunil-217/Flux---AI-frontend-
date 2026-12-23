@@ -14,8 +14,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/components/auth/AuthProvider';
-import { AICore } from '@/components/fx/AICore';
-import { useIsMobile } from '@/hooks/useIsMobile';
 import { Logo } from '@/components/layout/Logo';
 import { Agenda, deriveAgenda } from './Agenda';
 import { useT } from '@/lib/i18n';
@@ -102,7 +100,7 @@ const KIND_LABEL: Record<string, [string, string]> = {
 };
 
 const sectionHead =
-  'text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--ink-4)] mb-2';
+  'text-[10px] font-semibold  text-[var(--ink-4)] mb-2';
 
 export function EmptyState({
   hasSession,
@@ -115,9 +113,6 @@ export function EmptyState({
   onPickPrompt,
 }: Props) {
   const t = useT();
-  // The core is scaled, not dropped, on a phone: a 300px canvas on a 375px
-  // screen is most of the viewport, and the shader cost scales with area.
-  const isMobile = useIsMobile();
   const [facts, setFacts] = useState<string[]>([]);
   const { user } = useAuth();
   const firstName = (user?.name ?? '').trim().split(/\s+/)[0] ?? '';
@@ -203,23 +198,17 @@ export function EmptyState({
     return (
       <div className="relative h-full select-none overflow-y-auto overflow-x-hidden">
         <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center px-5 py-10 sm:px-8">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-6 flex"
-            aria-hidden
-          >
-            <AICore state="idle" size={isMobile ? 84 : 104} />
-          </motion.div>
+          <div className="mb-5">
+            <Logo size={44} />
+          </div>
 
           <motion.h2
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-            className="text-[2.1rem] font-semibold leading-[1.1] tracking-tight sm:text-[3rem]"
+            className="text-[1.6rem] font-semibold leading-tight tracking-tight sm:text-[2rem]"
           >
-            <span className="bg-gradient-to-r from-[var(--accent-fg)] via-[var(--ink)] to-[var(--ink-3)] bg-clip-text text-transparent">
+            <span className="text-[var(--ink)]">
               {greeting}
               {firstName ? `, ${firstName}` : ''}
             </span>
@@ -228,7 +217,7 @@ export function EmptyState({
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-2 text-[1.4rem] font-medium tracking-tight text-[var(--ink-3)] sm:text-[1.9rem]"
+            className="mt-2 text-[1rem] text-[var(--ink-3)]"
           >
             {uploadedFile ? (
               <>
@@ -244,7 +233,7 @@ export function EmptyState({
           {!hasSession && (
             <button
               onClick={onNewChat}
-              className="fx-press mt-8 w-fit rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_var(--fx-halo-strong)] transition-colors hover:bg-[var(--accent-strong)]"
+              className="fx-press mt-8 w-fit rounded-lg bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_var(--fx-halo-strong)] transition-colors hover:bg-[var(--accent-strong)]"
             >
               Start a new chat
             </button>
@@ -260,14 +249,13 @@ export function EmptyState({
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.45, delay: 0.2 + i * 0.07, ease: [0.22, 1, 0.36, 1] }}
-                  whileHover={{ y: -4 }}
                   whileTap={{ scale: 0.98 }}
-                  className="group flex h-36 flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4 text-left transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--fill-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+                  className="group flex h-28 flex-col justify-between rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4 text-left transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--fill-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
                 >
                   <span className="text-[13.5px] font-medium leading-snug text-[var(--ink)]">{st.label}</span>
                   <span className="flex items-end justify-between gap-2">
                     <span className="text-[11.5px] leading-snug text-[var(--ink-3)]">{st.hint}</span>
-                    <span className="flex size-8 flex-shrink-0 items-center justify-center rounded-full bg-[var(--base)] text-[var(--accent-fg)] transition-transform group-hover:scale-110">
+                    <span className="flex size-8 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--fill)] text-[var(--ink-3)]">
                       <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden>
                         {st.icon}
                       </svg>
@@ -284,14 +272,9 @@ export function EmptyState({
 
   // ── Returning user: the Workspace Home ──
   const ease = [0.22, 1, 0.36, 1] as const;
-  const tile = 'rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4';
+  const tile = 'rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4';
   return (
     <div className="relative h-full overflow-y-auto select-none">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-80 opacity-60"
-        style={{ background: 'radial-gradient(60% 70% at 30% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)' }}
-      />
       <div className="relative mx-auto w-full max-w-3xl px-5 py-10 sm:px-8">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }}>
           <div className="mb-5 flex items-center gap-3">
@@ -301,8 +284,8 @@ export function EmptyState({
               {firstName ? `, ${firstName}` : ''}
             </p>
           </div>
-          <h2 className="text-[2rem] font-semibold leading-[1.1] tracking-tight sm:text-[2.6rem]">
-            <span className="bg-gradient-to-r from-[var(--accent-fg)] via-[var(--ink)] to-[var(--ink-3)] bg-clip-text text-transparent">
+          <h2 className="text-[1.5rem] font-semibold leading-tight tracking-tight sm:text-[1.8rem]">
+            <span className="text-[var(--ink)]">
               {t('What are we working on?')}
             </span>
           </h2>
@@ -319,10 +302,9 @@ export function EmptyState({
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, delay: 0.1 + i * 0.05, ease }}
-                whileHover={{ y: -2 }}
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--fill)] px-3.5 py-2 text-[13px] text-[var(--ink-2)] transition-colors hover:bg-[var(--fill-hover)] hover:text-[var(--ink)]"
+                className="inline-flex items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--fill)] px-3.5 py-2 text-[13px] text-[var(--ink-2)] transition-colors hover:bg-[var(--fill-hover)] hover:text-[var(--ink)]"
               >
-                <svg className="h-4 w-4 text-[var(--accent-fg)]" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden>
+                <svg className="h-4 w-4 text-[var(--ink-3)]" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden>
                   {st.icon}
                 </svg>
                 {st.label}
@@ -351,8 +333,7 @@ export function EmptyState({
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4, delay: 0.15 + i * 0.06, ease }}
-                  whileHover={{ y: -3 }}
-                  className="group flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4 text-left transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--fill-hover)]"
+                  className="group flex flex-col gap-3 rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4 text-left transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--fill-hover)]"
                 >
                   <span className="line-clamp-2 text-[14px] font-medium leading-snug text-[var(--ink)]">{r.title}</span>
                   <span className="mt-auto flex items-center justify-between gap-2 text-[11.5px] text-[var(--ink-4)]">
@@ -390,7 +371,7 @@ export function EmptyState({
           </section>
 
           <section className={tile}>
-            <p className={sectionHead}>Recent intelligence</p>
+            <p className={sectionHead}>Recent research</p>
             <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">
               {home.lastReport ? (
                 <>

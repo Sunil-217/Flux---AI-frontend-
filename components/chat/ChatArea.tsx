@@ -309,7 +309,7 @@ export function ChatArea({
       {/* Drag-and-drop overlay */}
       {dragging && (
         <div className="absolute inset-0 z-40 flex items-center justify-center bg-[var(--base)]/80 backdrop-blur-sm pointer-events-none">
-          <div className="flex flex-col items-center gap-3 px-10 py-8 rounded-2xl border-2 border-dashed border-[var(--accent)] bg-[var(--elevated)] shadow-2xl">
+          <div className="flex flex-col items-center gap-3 px-10 py-8 rounded-xl border-2 border-dashed border-[var(--accent)] bg-[var(--elevated)] shadow-2xl">
             <svg className="w-9 h-9 text-[var(--accent-fg)]" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 16V4m0 0L8 8m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
             </svg>
@@ -336,7 +336,7 @@ export function ChatArea({
             {session ? session.title : 'Close AI'}
           </h1>
           {session && (
-            <p className="fx-label truncate leading-none mt-1 !tracking-[0.16em]">
+            <p className="truncate text-xs leading-none mt-1 text-[var(--ink-4)]">
               {session.temporary
                 ? 'Temporary · not saved · not remembered'
                 : uploadedFiles.length > 1
@@ -365,7 +365,7 @@ export function ChatArea({
             </button>
             {docOpen && (
               <div className="absolute right-0 top-11 z-50 w-64 max-h-72 overflow-y-auto rounded-xl bg-[var(--elevated)] border border-[var(--line-strong)] shadow-xl py-1.5">
-                <p className="px-3 py-1 text-[10px] uppercase tracking-wide text-[var(--ink-4)]">Search in</p>
+                <p className="px-3 py-1 text-[10px]  text-[var(--ink-4)]">Search in</p>
                 {uploadedFiles.map((f) => {
                   const on = selectedDocs.includes(f);
                   return (

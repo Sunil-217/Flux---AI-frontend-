@@ -111,12 +111,12 @@ function CreateAppModal({
 
   return createPortal(
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 backdrop-blur-md px-4">
-      <div className="animate-modal-in relative w-full max-w-md rounded-3xl border border-[var(--line-strong)] bg-[var(--elevated)] shadow-2xl p-6 space-y-5 overflow-hidden">
+      <div className="animate-modal-in relative w-full max-w-md rounded-xl border border-[var(--line-strong)] bg-[var(--elevated)] shadow-2xl p-6 space-y-5 overflow-hidden">
         <div className="grain-overlay" />
         {!freshKey ? (
           <>
             <div className="relative flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-[var(--accent)]/12 text-[var(--accent-fg)] flex items-center justify-center flex-shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-[var(--accent)]/12 text-[var(--accent-fg)] flex items-center justify-center flex-shrink-0">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
               </div>
               <div>
@@ -149,7 +149,7 @@ function CreateAppModal({
         ) : (
           <>
             <div className="relative flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-[color-mix(in_srgb,var(--fx-ok)_12%,transparent)] text-[var(--fx-ok)] flex items-center justify-center flex-shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-[color-mix(in_srgb,var(--fx-ok)_12%,transparent)] text-[var(--fx-ok)] flex items-center justify-center flex-shrink-0">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
               </div>
               <div>
@@ -158,7 +158,7 @@ function CreateAppModal({
               </div>
             </div>
             <div className="relative rounded-xl border border-[color-mix(in_srgb,var(--fx-warn)_30%,transparent)] bg-[color-mix(in_srgb,var(--fx-warn)_8%,transparent)] p-3.5 space-y-2">
-              <p className="text-[10px] font-semibold text-[var(--fx-warn)] uppercase tracking-wider">Secret key · server-side use</p>
+              <p className="text-[10px] font-semibold text-[var(--fx-warn)] ">Secret key · server-side use</p>
               <div className="flex items-center gap-2">
                 <code className="flex-1 break-all text-[11px] font-mono text-[var(--ink)] bg-[var(--base)] rounded-lg px-2.5 py-2 border border-[var(--line)] select-all">
                   {freshKey.key}
@@ -237,13 +237,13 @@ function KnowledgeTab({ kb, onChange }: { kb: KbInfo; onChange: () => void }) {
   return (
     <div className="space-y-5">
       {/* Usage meter */}
-      <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] px-4 py-3.5">
+      <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)] px-4 py-3.5">
         <div className="flex items-center justify-between mb-2.5">
           <div className="flex items-baseline gap-1.5">
             <span className="text-sm font-semibold text-[var(--ink)] tabular-nums">{kb.doc_count}</span>
             <span className="text-xs text-[var(--ink-4)]">/ {unlimited ? '∞' : kb.doc_limit} documents</span>
           </div>
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-fg)] bg-[var(--accent)]/10 rounded-full px-2 py-0.5 capitalize">
+          <span className="text-[10px] font-semibold  text-[var(--accent-fg)] bg-[var(--accent)]/10 rounded-lg px-2 py-0.5 capitalize">
             {kb.plan} plan
           </span>
         </div>
@@ -259,7 +259,7 @@ function KnowledgeTab({ kb, onChange }: { kb: KbInfo; onChange: () => void }) {
       <div
         role="button"
         tabIndex={0}
-        className={`rounded-2xl border-2 border-dashed p-9 text-center transition-all ${
+        className={`rounded-xl border-2 border-dashed p-9 text-center transition-all ${
           atLimit
             ? 'border-[var(--line)] opacity-60 cursor-not-allowed'
             : dragOver
@@ -290,7 +290,7 @@ function KnowledgeTab({ kb, onChange }: { kb: KbInfo; onChange: () => void }) {
           </p>
         ) : (
           <div className="space-y-2.5">
-            <div className="w-12 h-12 rounded-2xl bg-[var(--accent)]/10 text-[var(--accent-fg)] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-xl bg-[var(--accent)]/10 text-[var(--accent-fg)] flex items-center justify-center mx-auto">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
               </svg>
@@ -525,7 +525,7 @@ function IntegrationTab({ kb }: { kb: KbInfo }) {
         <div className="space-y-1.5">
           <p className="text-xs font-semibold text-[var(--ink)] flex items-center gap-2">
             1 · Add the chat bubble to your site
-            <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--accent-fg)] bg-[var(--accent)]/12 rounded-full px-1.5 py-0.5">Recommended</span>
+            <span className="text-[9px] font-bold  text-[var(--accent-fg)] bg-[var(--accent)]/12 rounded-lg px-1.5 py-0.5">Recommended</span>
           </p>
           <p className="text-[11px] text-[var(--ink-4)]">
             One line, anywhere on your site. A floating button appears bottom-right and opens the assistant — like Intercom.
@@ -548,7 +548,7 @@ function IntegrationTab({ kb }: { kb: KbInfo }) {
       {/* Live preview */}
       <div className="lg:sticky lg:top-0">
         <p className="text-xs font-semibold text-[var(--ink)] mb-2">Live preview</p>
-        <div className="rounded-2xl border border-[var(--line-strong)] bg-[var(--base)] p-2 shadow-2xl shadow-black/40">
+        <div className="rounded-xl border border-[var(--line-strong)] bg-[var(--base)] p-2 shadow-2xl shadow-black/40">
           <iframe
             key={kb.widget_token}
             src={embedUrl}
@@ -586,7 +586,7 @@ function PlansTab({ kb, plans }: { kb: KbInfo; plans: PlanTier[] }) {
           return (
             <div
               key={p.key}
-              className={`relative rounded-2xl border p-4 flex flex-col overflow-hidden ${
+              className={`relative rounded-xl border p-4 flex flex-col overflow-hidden ${
                 current
                   ? 'border-[var(--accent)]/60 bg-gradient-to-br from-[var(--accent)]/12 to-transparent'
                   : popular
@@ -595,12 +595,12 @@ function PlansTab({ kb, plans }: { kb: KbInfo; plans: PlanTier[] }) {
               }`}
             >
               {popular && !current && (
-                <span className="absolute top-3 right-3 text-[9px] font-bold uppercase tracking-wider text-[var(--accent-fg)] bg-[var(--accent)]/12 rounded-full px-1.5 py-0.5">Popular</span>
+                <span className="absolute top-3 right-3 text-[9px] font-bold  text-[var(--accent-fg)] bg-[var(--accent)]/12 rounded-lg px-1.5 py-0.5">Popular</span>
               )}
               <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold text-[var(--ink)]">{p.label}</p>
                 {current && (
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--accent-fg)] bg-[var(--accent)]/15 rounded-full px-1.5 py-0.5">Current</span>
+                  <span className="text-[9px] font-bold  text-[var(--accent-fg)] bg-[var(--accent)]/15 rounded-lg px-1.5 py-0.5">Current</span>
                 )}
               </div>
               <p className="text-2xl font-semibold text-[var(--ink)] mt-1.5 tabular-nums">{p.price}</p>
@@ -637,7 +637,7 @@ function CssStatusBadge({ status, hasCss }: { status: string; hasCss: boolean })
   };
   const s = map[status];
   if (!s || (status === 'approved' && !hasCss)) return null;
-  return <span className={`text-[10px] font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 ${s.cls}`}>{s.label}</span>;
+  return <span className={`text-[10px] font-semibold  rounded-lg px-2 py-0.5 ${s.cls}`}>{s.label}</span>;
 }
 
 function AppearanceTab({ kb }: { kb: KbInfo }) {
@@ -765,7 +765,7 @@ function AppearanceTab({ kb }: { kb: KbInfo }) {
 
   const inputCls =
     'w-full bg-[var(--fill)] border border-[var(--line)] rounded-lg px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-4)] outline-none focus:border-[var(--accent)] transition-colors';
-  const labelCls = 'text-[11px] font-medium uppercase tracking-wide text-[var(--ink-4)]';
+  const labelCls = 'text-[11px] font-medium  text-[var(--ink-4)]';
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
@@ -1011,7 +1011,7 @@ function AppearanceTab({ kb }: { kb: KbInfo }) {
       {/* Live preview */}
       <div className="lg:sticky lg:top-0">
         <p className="text-xs font-semibold text-[var(--ink)] mb-2">Live preview</p>
-        <div className="rounded-2xl border border-[var(--line-strong)] bg-[var(--base)] p-2 shadow-2xl shadow-black/40">
+        <div className="rounded-xl border border-[var(--line-strong)] bg-[var(--base)] p-2 shadow-2xl shadow-black/40">
           <iframe
             ref={iframeRef}
             key={kb.widget_token}
@@ -1086,14 +1086,14 @@ function InsightsTab({ kb }: { kb: KbInfo }) {
                 { label: 'Leads', value: analytics.leads },
                 { label: `Last ${analytics.days}d`, value: analytics.window_questions },
               ].map((k) => (
-                <div key={k.label} className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4">
+                <div key={k.label} className="rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4">
                   <p className="text-[28px] leading-none font-semibold text-[var(--ink)] tabular-nums">{k.value}</p>
                   <p className="text-xs text-[var(--ink-3)] mt-2">{k.label}</p>
                 </div>
               ))}
             </div>
 
-            <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4">
               <p className="text-sm font-medium text-[var(--ink)] mb-3">Questions · last {analytics.days} days</p>
               {analytics.by_day.length === 0 ? (
                 <p className="text-xs text-[var(--ink-4)]">No questions yet. Once visitors use your widget, activity shows here.</p>
@@ -1109,7 +1109,7 @@ function InsightsTab({ kb }: { kb: KbInfo }) {
               )}
             </div>
 
-            <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4">
               <p className="text-sm font-medium text-[var(--ink)] mb-3">Top questions</p>
               {analytics.top_questions.length === 0 ? (
                 <p className="text-xs text-[var(--ink-4)]">No data yet.</p>
@@ -1127,7 +1127,7 @@ function InsightsTab({ kb }: { kb: KbInfo }) {
 
             {/* Helpfulness + content gaps */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4">
+              <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4">
                 <p className="text-sm font-medium text-[var(--ink)] mb-3">Answer quality</p>
                 <div className="flex items-center gap-4 text-sm">
                   <span className="text-[var(--fx-ok)]">👍 {analytics.helpful} helpful</span>
@@ -1135,7 +1135,7 @@ function InsightsTab({ kb }: { kb: KbInfo }) {
                 </div>
                 <p className="text-xs text-[var(--ink-4)] mt-2">{analytics.unanswered} answer{analytics.unanswered === 1 ? '' : 's'} had no matching content.</p>
               </div>
-              <div className="rounded-2xl border border-[var(--line)] bg-[var(--fill)] p-4">
+              <div className="rounded-xl border border-[var(--line)] bg-[var(--fill)] p-4">
                 <p className="text-sm font-medium text-[var(--ink)] mb-1">Content gaps</p>
                 <p className="text-[11px] text-[var(--ink-4)] mb-2">Questions your docs couldn&apos;t answer — add these topics.</p>
                 {analytics.content_gaps.length === 0 ? (
@@ -1324,7 +1324,7 @@ export function DeveloperConsole({ onClose }: { onClose: () => void }) {
           <div className="min-w-0">
             <h2 className="text-lg font-display font-medium tracking-tight leading-none flex items-center gap-2">
               <span className="text-gradient">Developer Platform</span>
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--accent-fg)] bg-[var(--accent)]/10 rounded-full px-2 py-0.5">
+              <span className="text-[10px] font-semibold  text-[var(--accent-fg)] bg-[var(--accent)]/10 rounded-lg px-2 py-0.5">
                 RAG apps
               </span>
             </h2>
@@ -1392,7 +1392,7 @@ export function DeveloperConsole({ onClose }: { onClose: () => void }) {
                 <div className="relative w-7 h-7 rounded-full border-2 border-[var(--accent)] border-t-transparent animate-spin" />
               ) : (
                 <div className="relative text-center max-w-sm space-y-4 animate-card-in">
-                  <div className="w-16 h-16 rounded-3xl bg-[var(--accent)]/10 border border-[var(--accent)]/15 flex items-center justify-center mx-auto p-4 text-[var(--accent-fg)]/70">
+                  <div className="w-16 h-16 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/15 flex items-center justify-center mx-auto p-4 text-[var(--accent-fg)]/70">
                     {CHAT_ICON}
                   </div>
                   <h3 className="text-2xl font-display font-medium text-[var(--ink)]">Create your first <span className="text-gradient">AI app</span></h3>
@@ -1414,7 +1414,7 @@ export function DeveloperConsole({ onClose }: { onClose: () => void }) {
               {/* App header */}
               <div className="flex items-start justify-between gap-3 mb-6">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-11 h-11 rounded-2xl bg-[var(--accent)]/12 text-[var(--accent-fg)] flex items-center justify-center flex-shrink-0 text-lg font-semibold">
+                  <div className="w-11 h-11 rounded-xl bg-[var(--accent)]/12 text-[var(--accent-fg)] flex items-center justify-center flex-shrink-0 text-lg font-semibold">
                     {appGlyph(kb.name)}
                   </div>
                   <div className="min-w-0">

@@ -25,7 +25,7 @@ import { DENSITY_KEY, applyDensity, clearTemplateMark } from '@/lib/appTemplates
 
 type Density = 'compact' | 'comfortable' | 'spacious';
 
-const heading = 'text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--ink-4)] mb-2.5';
+const heading = 'text-[10px] font-semibold  text-[var(--ink-4)] mb-2.5';
 const help = 'text-[12px] leading-relaxed text-[var(--ink-3)]';
 
 function Seg<T extends string>({
