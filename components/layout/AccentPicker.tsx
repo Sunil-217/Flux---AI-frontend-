@@ -22,7 +22,7 @@ export const ACCENTS: Record<string, Accent> = {
   ocean:    { label: 'Ocean',    vars: { '--accent': '#0e7490', '--accent-strong': '#155e75', '--accent-fg': '#22d3ee', '--grad-from': '#22d3ee', '--grad-mid': '#0891b2', '--grad-to': '#155e75' } },
   cyan:     { label: 'Cyan',     vars: { '--accent': '#22d3ee', '--accent-strong': '#0891b2', '--accent-fg': '#22d3ee', '--grad-from': '#67e8f9', '--grad-mid': '#22d3ee', '--grad-to': '#06b6d4' } },
   sky:      { label: 'Sky',      vars: { '--accent': '#38bdf8', '--accent-strong': '#0284c7', '--accent-fg': '#38bdf8', '--grad-from': '#7dd3fc', '--grad-mid': '#38bdf8', '--grad-to': '#0ea5e9' } },
-  blue:     { label: 'Blue',     vars: { '--accent': '#2f6fed', '--accent-strong': '#2558c4', '--accent-fg': '#4f8df9', '--grad-from': '#7aa7ff', '--grad-mid': '#4f8df9', '--grad-to': '#2f6fed' } },
+  blue:     { label: 'Blue',     vars: { '--accent': '#60a5fa', '--accent-strong': '#2563eb', '--accent-fg': '#60a5fa', '--grad-from': '#93c5fd', '--grad-mid': '#60a5fa', '--grad-to': '#3b82f6' } },
   iris:     { label: 'Iris',     vars: { '--accent': '#7c83fd', '--accent-strong': '#4338ca', '--accent-fg': '#7c83fd', '--grad-from': '#a5b4fc', '--grad-mid': '#7c83fd', '--grad-to': '#4f46e5' } },
   indigo:   { label: 'Indigo',   vars: { '--accent': '#818cf8', '--accent-strong': '#4f46e5', '--accent-fg': '#818cf8', '--grad-from': '#a5b4fc', '--grad-mid': '#818cf8', '--grad-to': '#6366f1' } },
   violet:   { label: 'Violet',   vars: { '--accent': '#8b5cf6', '--accent-strong': '#6d28d9', '--accent-fg': '#8b5cf6', '--grad-from': '#a78bfa', '--grad-mid': '#8b5cf6', '--grad-to': '#7c3aed' } },
@@ -149,13 +149,13 @@ export function applyCodeFont(key: string) {
   else document.documentElement.style.removeProperty('--code-font');
 }
 
-/** The saved accent, falling back to 'blue' when unset or unrecognised. */
+/** The saved accent, falling back to 'red' when unset or unrecognised. */
 function readAccent(): string {
   try {
-    const saved = localStorage.getItem(ACCENT_KEY) || 'blue';
-    return ACCENTS[saved] ? saved : 'blue';
+    const saved = localStorage.getItem(ACCENT_KEY) || 'red';
+    return ACCENTS[saved] ? saved : 'red';
   } catch {
-    return 'blue';
+    return 'red';
   }
 }
 

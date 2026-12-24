@@ -12,42 +12,41 @@
   color-scheme: dark;
 
   /* Full black — sleek & premium */
-  --base: #0e0f11;
-  --panel: #141518;
-  --elevated: #1b1d21;
+  --base: #000000;
+  --panel: rgba(10, 10, 12, 0.72);
+  --elevated: #161618;
 
-  --fill: rgba(255, 255, 255, 0.04);
-  --fill-hover: rgba(255, 255, 255, 0.075);
-  --fill-strong: rgba(255, 255, 255, 0.06);
+  --fill: rgba(255, 255, 255, 0.05);
+  --fill-hover: rgba(255, 255, 255, 0.09);
+  --fill-strong: rgba(255, 255, 255, 0.07);
 
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.15);
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.16);
 
-  --bubble: #1f2126;
-  --code: #141518;
+  --bubble: rgba(255, 255, 255, 0.06);
+  --code: rgba(255, 255, 255, 0.04);
 
-  --ink: #ededf0;
-  --ink-2: #cbccd2;
-  --ink-3: #999ca5;
-  --ink-4: #777a84;
+  --ink: #fafafa;
+  --ink-2: #d4d4d4;
+  --ink-3: #9a9a9a;
+  --ink-4: #6a6a6a;
 
-  --accent-fg: #7aa7ff;
-  --accent: #2f6fed;
-  --accent-strong: #2558c4;
+  --accent-fg: #f87171;
+  --accent: #f87171;
+  --accent-strong: #dc2626;
 
-  --grad-from: #7aa7ff;
-  --grad-mid: #4f8df9;
-  --grad-to: #2f6fed;
+  --grad-from: #fca5a5;
+  --grad-mid: #f87171;
+  --grad-to: #ef4444;
 
   /* Ambient glow — the large top-right wash follows the user-picked accent so
      the whole surface (most visibly the near-empty home page) re-tints when the
      accent changes. var(--accent) resolves lazily, so no JS needs to set this. */
-  --glow:
-    none;
+  --glow: none;
 
-  --ring-offset: #0e0f11;
-  --scroll-thumb: rgba(255, 255, 255, 0.12);
-  --scroll-thumb-hover: rgba(255, 255, 255, 0.22);
+  --ring-offset: #000000;
+  --scroll-thumb: rgba(245, 240, 230, 0.13);
+  --scroll-thumb-hover: rgba(245, 240, 230, 0.24);
 }
 
 /* ── Light theme ── */
@@ -55,39 +54,38 @@
   color-scheme: light;
 
   /* Warm paper — Claude's signature calm light theme */
-  --base: #ffffff;
-  --panel: #f7f7f8;
-  --elevated: #ffffff;
+  --base: #faf9f5;
+  --panel: rgba(244, 242, 235, 0.82);
+  --elevated: #fffefb;
 
-  --fill: rgba(17, 20, 30, 0.035);
-  --fill-hover: rgba(17, 20, 30, 0.065);
-  --fill-strong: rgba(17, 20, 30, 0.05);
+  --fill: rgba(60, 54, 42, 0.05);
+  --fill-hover: rgba(60, 54, 42, 0.085);
+  --fill-strong: rgba(60, 54, 42, 0.065);
 
-  --line: rgba(17, 20, 30, 0.10);
-  --line-strong: rgba(17, 20, 30, 0.18);
+  --line: rgba(60, 50, 38, 0.12);
+  --line-strong: rgba(60, 50, 38, 0.20);
 
-  --bubble: #f1f2f4;
-  --code: #f5f6f8;
+  --bubble: #f0ece1;
+  --code: rgba(50, 42, 28, 0.05);
 
-  --ink: #17181c;
-  --ink-2: #383a42;
-  --ink-3: #5f626c;
-  --ink-4: #7a7d87;
+  --ink: #2b2925;
+  --ink-2: #4b483f;
+  --ink-3: #6d695f;
+  --ink-4: #9b968a;
 
-  --accent-fg: #1d4ed8;
-  --accent: #2563eb;
-  --accent-strong: #1d4ed8;
+  --accent-fg: #c2410c;
+  --accent: #ea580c;
+  --accent-strong: #b91c1c;
 
-  --grad-from: #2563eb;
-  --grad-mid: #2563eb;
-  --grad-to: #1d4ed8;
+  --grad-from: #ea580c;
+  --grad-mid: #dc2626;
+  --grad-to: #b91c1c;
 
-  --glow:
-    none;
+  --glow: none;
 
-  --ring-offset: #ffffff;
-  --scroll-thumb: rgba(17, 20, 30, 0.18);
-  --scroll-thumb-hover: rgba(17, 20, 30, 0.30);
+  --ring-offset: #faf9f5;
+  --scroll-thumb: rgba(50, 42, 28, 0.18);
+  --scroll-thumb-hover: rgba(50, 42, 28, 0.30);
 }
 
 *,

@@ -972,7 +972,7 @@ export function SettingsModal({
       : 'dark'
   );
   const [accent, setAccent] = useState(
-    (typeof window !== 'undefined' && localStorage.getItem(ACCENT_KEY)) || 'blue'
+    (typeof window !== 'undefined' && localStorage.getItem(ACCENT_KEY)) || 'red'
   );
   const [textSize, setTextSize] = useState(
     (typeof window !== 'undefined' && localStorage.getItem(TEXT_SIZE_KEY)) || 'medium'
@@ -1027,7 +1027,7 @@ export function SettingsModal({
   const syncAppearanceFromStorage = useCallback(() => {
     try {
       setTheme(document.documentElement.classList.contains('light') ? 'light' : 'dark');
-      setAccent(localStorage.getItem(ACCENT_KEY) || 'blue');
+      setAccent(localStorage.getItem(ACCENT_KEY) || 'red');
       setTextSize(localStorage.getItem(TEXT_SIZE_KEY) || 'medium');
       setFont(localStorage.getItem(FONT_KEY) || 'default');
       setCodeFont(localStorage.getItem(CODE_FONT_KEY) || 'default');
