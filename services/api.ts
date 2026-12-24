@@ -24,8 +24,29 @@ export function clearToken(): void {
 client.interceptors.request.use((cfg) => {
   const t = getToken();
   if (t) cfg.headers.Authorization = `Bearer ${t}`;
+  // Not for /v1/: the widget's CORS rules do not allow this header.
+  if (!cfg.url?.startsWith('/v1/')) Object.assign(cfg.headers, modelHeader());
   return cfg;
 });
+
+export const MODEL_KEY = 'close_ai_model';
+
+/** The user's model pick, sent with every request. Empty means the server decides. */
+function modelHeader(): Record<string, string> {
+  const id = typeof window === 'undefined' ? '' : localStorage.getItem(MODEL_KEY);
+  return id ? { 'X-Model': id } : {};
+}
+
+export interface ModelChoice {
+  id: string;
+  label: string;
+  hint: string;
+}
+
+export async function listModels(): Promise<ModelChoice[]> {
+  const res = await client.get<{ models: ModelChoice[] }>('/models');
+  return res.data.models ?? [];
+}
 
 export const UNAUTHORIZED_EVENT = 'close_ai:unauthorized';
 
@@ -575,6 +596,7 @@ export async function streamQuestion(
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...modelHeader(),
     },
     body: JSON.stringify({
       chat_id: chatId,

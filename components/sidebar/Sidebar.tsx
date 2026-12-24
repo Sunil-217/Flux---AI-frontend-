@@ -4,6 +4,7 @@ import { useT } from '@/lib/i18n';
 import { PromptModal, ConfirmModal } from '@/components/layout/Dialogs';
 import { NewChatButton } from './NewChatButton';
 import { ChatListItem } from './ChatListItem';
+import { ModelPicker } from './ModelPicker';
 import { Logo } from '@/components/layout/Logo';
 import { SettingsModal } from '@/components/layout/SettingsModal';
 import { AdminPanel } from '@/components/layout/AdminPanel';
@@ -607,6 +608,8 @@ export function Sidebar({
           ))}
         </div>
       </div>
+
+      <ModelPicker />
 
       {/* Admin Panel — only rendered for platform admins */}
       {user?.is_admin && (
