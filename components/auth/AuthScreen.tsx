@@ -129,7 +129,9 @@ function OtpInput({
   };
 
   const onBox = (i: number, raw: string) => {
-    const digits = raw.replace(/\D/g, '');
+    let digits = raw.replace(/\D/g, '');
+    // Typing into a filled box without selecting it gives old + new: keep the new one.
+    if (value[i] && digits.length === 2) digits = digits.replace(value[i], '');
     if (!digits) return; // clears are handled in keydown
     commit(value.slice(0, i) + digits + value.slice(i + 1));
     focus(Math.min(i + digits.length, 5));
@@ -175,7 +177,7 @@ function OtpInput({
           disabled={disabled}
           inputMode="numeric"
           autoComplete={i === 0 ? 'one-time-code' : 'off'}
-          maxLength={1}
+          maxLength={6} // phone autofill puts the whole code into one box; onBox spreads it
           aria-label={`Digit ${i + 1}`}
           autoFocus={i === 0}
           className={`w-full aspect-square min-w-0 text-center text-xl font-semibold rounded-xl bg-[var(--fill)] text-[var(--ink)] outline-none transition-all focus:bg-[var(--fill-hover)] focus:border-[var(--accent)]/70 focus:scale-[1.04] ${
@@ -332,7 +334,15 @@ export function AuthScreen() {
       toast.success(`Welcome back, ${r.user.name}!`);
       login(r.access_token, r.user);
     } catch (err) {
-      toast.error(apiError(err, 'Sign in failed.'));
+      const message = apiError(err, 'Sign in failed.');
+      // An account left unverified had no way back to the code screen.
+      if (message.startsWith('Please verify your email')) {
+        setCode('');
+        setMode('otp');
+        await resend('otp');
+        return;
+      }
+      toast.error(message);
     }
   });
 

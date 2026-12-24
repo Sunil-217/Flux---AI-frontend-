@@ -48,8 +48,13 @@ client.interceptors.response.use(undefined, (error: AxiosError) => {
 
 /** Pull the human-readable message out of a FastAPI error response. */
 export function apiError(e: unknown, fallback = 'Something went wrong. Please try again.'): string {
-  const detail = (e as AxiosError<{ detail?: string }>)?.response?.data?.detail;
-  return typeof detail === 'string' ? detail : fallback;
+  const err = e as AxiosError<{ detail?: string | { msg?: string; loc?: (string | number)[] }[] }>;
+  const detail = err?.response?.data?.detail;
+  if (typeof detail === 'string') return detail;
+  // FastAPI's validation errors are a list, e.g. an email address it will not accept.
+  if (Array.isArray(detail) && detail[0]?.msg) return `${detail[0].loc?.at(-1) ?? 'Input'}: ${detail[0].msg}`;
+  if (err?.request && !err.response) return 'Could not reach the server. Please wait a few seconds and try again.';
+  return fallback;
 }
 
 // ── Auth ──
