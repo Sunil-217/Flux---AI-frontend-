@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ragChat, apiError, getPublicWidgetConfig, submitWidgetLead, submitWidgetFeedback } from '@/services/api';
+import { ragChat, apiError, getPublicWidgetConfig, InactiveWidgetError, submitWidgetLead, submitWidgetFeedback } from '@/services/api';
 import {
   DEFAULT_WIDGET_CONFIG,
   mergeWidgetConfig,
@@ -46,6 +46,7 @@ function EmbedChatInner() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [inactive, setInactive] = useState(false);
   const [sessionId] = useState(() =>
     typeof crypto !== 'undefined' && crypto.randomUUID
       ? crypto.randomUUID()
@@ -87,7 +88,7 @@ function EmbedChatInner() {
     if (!widgetToken) return;
     getPublicWidgetConfig(widgetToken)
       .then((c) => setCfg(mergeWidgetConfig(c)))
-      .catch(() => {});
+      .catch((e) => { if (e instanceof InactiveWidgetError) setInactive(true); });
   }, [widgetToken]);
 
   // Live preview: the Developer Console (same origin) posts draft config as the
@@ -151,6 +152,14 @@ function EmbedChatInner() {
     return (
       <div className="flex h-screen items-center justify-center bg-[#0a0a0b] text-neutral-500 text-sm px-4 text-center">
         No app token provided. Add <code className="text-neutral-400 mx-1">?app=wk_...</code> to the URL.
+      </div>
+    );
+  }
+
+  if (inactive) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-[#0a0a0b] text-neutral-500 text-sm px-4 text-center">
+        This assistant is no longer available.
       </div>
     );
   }

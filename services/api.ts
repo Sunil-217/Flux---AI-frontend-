@@ -1176,8 +1176,12 @@ export async function submitWidgetCss(keyId: number, css: string): Promise<Owner
 }
 
 /** Public — read a widget's appearance by its public token (used by the embed page). */
+/** The widget token is unknown or its app was deleted. */
+export class InactiveWidgetError extends Error {}
+
 export async function getPublicWidgetConfig(token: string): Promise<Partial<WidgetConfig>> {
-  const res = await client.get<{ config: Partial<WidgetConfig> }>('/v1/rag/config', { params: { app: token } });
+  const res = await client.get<{ config: Partial<WidgetConfig>; active?: boolean }>('/v1/rag/config', { params: { app: token } });
+  if (res.data.active === false) throw new InactiveWidgetError();
   return res.data.config ?? {};
 }
 
